@@ -271,6 +271,7 @@ body {
 .stat-warning { background: linear-gradient(135deg, #ff9f43, #FFBC67); }
 .stat-danger { background: linear-gradient(135deg, #ea5455, #F08182); }
 .stat-info { background: linear-gradient(135deg, #00cfe8, #1CE7FF); }
+.stat-secondary { background: linear-gradient(135deg, #6e7d8c, #9ba8b3); }
 .stat-dark { background: linear-gradient(135deg, #1a1a2e, #16213e); }
 .stat-teal { background: linear-gradient(135deg, #3ECFCF, #5DDDDD); }
 .stat-purple { background: linear-gradient(135deg, #9B59B6, #B07CC6); }

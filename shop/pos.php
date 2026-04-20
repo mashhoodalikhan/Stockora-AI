@@ -96,7 +96,7 @@ shopHeader('POS Billing', 'pos');
                     <?php endif; ?>
                 </div>
                 <div class="product-card-name"><?= htmlspecialchars($p['name']) ?></div>
-                <div class="product-card-price" id="price_<?= $p['id'] ?>"><?= CURRENCY_SYMBOL ?> <?= number_format($p['retail_price'], 2) ?></div>
+                <div class="product-card-price" id="price_<?= $p['id'] ?>"><?= formatCurrency($p['retail_price']) ?></div>
                 <div class="product-card-stock <?= $p['stock_quantity'] <= ($p['min_stock_alert'] ?? 5) ? 'stock-low' : '' ?>">
                     <?php if ($p['stock_quantity'] <= 0): ?>
                     <i class="bi bi-x-circle me-1"></i>Out of Stock
@@ -127,7 +127,7 @@ shopHeader('POS Billing', 'pos');
                 <span class="fw-bold">Cart (<span id="cartCountBadge">0</span> items)</span>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <span class="fw-bold text-success" id="mobileCartTotal">Rs. 0.00</span>
+                <span class="fw-bold text-success" id="mobileCartTotal">Rs. 0</span>
                 <i class="bi bi-chevron-up" id="cartChevron"></i>
             </div>
         </div>
@@ -182,15 +182,15 @@ shopHeader('POS Billing', 'pos');
             <!-- Totals -->
             <div class="cart-summary-row">
                 <span>Subtotal</span>
-                <span id="subtotalDisplay">Rs. 0.00</span>
+                <span id="subtotalDisplay">Rs. 0</span>
             </div>
             <div class="cart-summary-row" id="discountRow" style="display:none;">
                 <span>Discount</span>
-                <span id="discountDisplay" class="text-danger">-Rs. 0.00</span>
+                <span id="discountDisplay" class="text-danger">-Rs. 0</span>
             </div>
             <div class="cart-total-row">
                 <span>Total</span>
-                <span id="grandTotalDisplay">Rs. 0.00</span>
+                <span id="grandTotalDisplay">Rs. 0</span>
             </div>
 
             <!-- Payment -->
@@ -207,7 +207,7 @@ shopHeader('POS Billing', 'pos');
             </div>
             <div class="cart-summary-row" id="changeRow" style="display:none;">
                 <span>Change</span>
-                <span id="changeDisplay" class="text-success fw-bold">Rs. 0.00</span>
+                <span id="changeDisplay" class="text-success fw-bold">Rs. 0</span>
             </div>
             
             <button class="btn-checkout" id="checkoutBtn" onclick="processCheckout()" disabled>
@@ -435,7 +435,7 @@ function setSaleType(type) {
     document.querySelectorAll('.product-card').forEach(card => {
         const price = type === 'wholesale' ? card.dataset.wholesale : card.dataset.retail;
         const priceEl = document.getElementById(`price_${card.dataset.id}`);
-        if (priceEl) priceEl.textContent = 'Rs. ' + parseFloat(price).toFixed(2);
+        if (priceEl) priceEl.textContent = 'Rs. ' + fmtNum(price);
     });
     
     // Show/hide customer selects
@@ -542,8 +542,8 @@ function showReceipt(sale) {
         <tr>
             <td>${i.product_name}</td>
             <td style="text-align:center;">${i.quantity}</td>
-            <td style="text-align:right;">Rs.${parseFloat(i.unit_price).toFixed(2)}</td>
-            <td style="text-align:right;">Rs.${parseFloat(i.total_price).toFixed(2)}</td>
+            <td style="text-align:right;">Rs.${fmtNum(i.unit_price)}</td>
+            <td style="text-align:right;">Rs.${fmtNum(i.total_price)}</td>
         </tr>
     `).join('');
     
@@ -569,11 +569,11 @@ function showReceipt(sale) {
                     <tbody>${itemsHtml}</tbody>
                 </table>
                 <div style="border-top:1px dashed #ccc;margin-top:0.5rem;padding-top:0.5rem;">
-                    <div class="invoice-total-row"><span>Subtotal:</span><span>Rs.${parseFloat(sale.subtotal).toFixed(2)}</span></div>
-                    ${sale.discount > 0 ? `<div class="invoice-total-row"><span>Discount:</span><span style="color:#ea5455;">-Rs.${parseFloat(sale.discount).toFixed(2)}</span></div>` : ''}
-                    <div class="invoice-total-row invoice-grand-total"><span>TOTAL:</span><span>Rs.${parseFloat(sale.grand_total).toFixed(2)}</span></div>
-                    <div class="invoice-total-row"><span>Paid:</span><span>Rs.${parseFloat(sale.amount_paid).toFixed(2)}</span></div>
-                    ${sale.change_amount > 0 ? `<div class="invoice-total-row"><span>Change:</span><span>Rs.${parseFloat(sale.change_amount).toFixed(2)}</span></div>` : ''}
+                    <div class="invoice-total-row"><span>Subtotal:</span><span>Rs.${fmtNum(sale.subtotal)}</span></div>
+                    ${sale.discount > 0 ? `<div class="invoice-total-row"><span>Discount:</span><span style="color:#ea5455;">-Rs.${fmtNum(sale.discount)}</span></div>` : ''}
+                    <div class="invoice-total-row invoice-grand-total"><span>TOTAL:</span><span>Rs.${fmtNum(sale.grand_total)}</span></div>
+                    <div class="invoice-total-row"><span>Paid:</span><span>Rs.${fmtNum(sale.amount_paid)}</span></div>
+                    ${sale.change_amount > 0 ? `<div class="invoice-total-row"><span>Change:</span><span>Rs.${fmtNum(sale.change_amount)}</span></div>` : ''}
                     <div class="invoice-total-row"><span>Payment:</span><span>${sale.payment_method.toUpperCase()}</span></div>
                 </div>
             </div>
@@ -589,7 +589,7 @@ function showReceipt(sale) {
     
     // WhatsApp share
     document.getElementById('waShareBtn').onclick = () => {
-        const msg = `*${SHOP.name}* - Receipt\nInvoice: ${sale.invoice_no}\nTotal: Rs.${parseFloat(sale.grand_total).toFixed(2)}\nPaid: Rs.${parseFloat(sale.amount_paid).toFixed(2)}\nThank you!`;
+        const msg = `*${SHOP.name}* - Receipt\nInvoice: ${sale.invoice_no}\nTotal: Rs.${fmtNum(sale.grand_total)}\nPaid: Rs.${fmtNum(sale.amount_paid)}\nThank you!`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
     

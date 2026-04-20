@@ -6,7 +6,7 @@ if (!defined('DB_PATH')) define('DB_PATH', __DIR__ . '/../database/stockora.db')
 if (!defined('APP_NAME')) define('APP_NAME', 'Stockora POS Pro');
 if (!defined('APP_VERSION')) define('APP_VERSION', '1.0.0');
 if (!defined('CURRENCY')) define('CURRENCY', 'PKR');
-if (!defined('CURRENCY_SYMBOL')) define('CURRENCY_SYMBOL', 'Rs.');
+if (!defined('PKR_SYMBOL')) define('PKR_SYMBOL', 'Rs.');
 if (!defined('SUBSCRIPTION_PRICE')) define('SUBSCRIPTION_PRICE', 10000);
 if (!defined('BASE_URL')) define('BASE_URL', 'http://' . ($_SERVER['HTTP_HOST'] ?? 'localhost:3000'));
 if (!defined('UPLOAD_PATH')) define('UPLOAD_PATH', __DIR__ . '/../assets/uploads/');

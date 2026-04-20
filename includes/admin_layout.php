@@ -46,6 +46,9 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
         </a>
         
         <div class="nav-section-label">Reports</div>
+        <a href="/admin/analytics.php" class="nav-item-link <?= $activePage === 'analytics' ? 'active' : '' ?>">
+            <i class="bi bi-graph-up-arrow nav-icon"></i> Platform Analytics
+        </a>
         <a href="/admin/revenue.php" class="nav-item-link <?= $activePage === 'revenue' ? 'active' : '' ?>">
             <i class="bi bi-graph-up-arrow nav-icon"></i> Revenue Reports
         </a>

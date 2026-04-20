@@ -79,14 +79,25 @@ function generateInvoiceNo(int $shopId): string {
     return 'INV-' . $shopId . '-' . str_pad($count, 6, '0', STR_PAD_LEFT);
 }
 
-// Format Currency
+// Format Currency — no .00 decimals (shows as Rs. 2,200 not Rs. 2,200.00)
 function formatCurrency(float $amount): string {
-    return CURRENCY_SYMBOL . ' ' . number_format($amount, 2);
+    // Show decimals only if amount has meaningful cents (e.g. 2200.50 → Rs. 2,200.50)
+    $rounded = round($amount, 2);
+    $int = (int)$rounded;
+    if ($rounded == $int) {
+        return PKR_SYMBOL . ' ' . number_format($int);
+    }
+    return PKR_SYMBOL . ' ' . number_format($rounded, 2);
 }
 
-// Format Number
-function formatNumber(float $num, int $decimals = 2): string {
-    return number_format($num, $decimals);
+// Format Number — no trailing .00
+function formatNumber(float $num, int $decimals = 0): string {
+    $rounded = round($num, $decimals);
+    $int = (int)$rounded;
+    if ($decimals === 0 || $rounded == $int) {
+        return number_format($int);
+    }
+    return number_format($rounded, $decimals);
 }
 
 // Safe Input

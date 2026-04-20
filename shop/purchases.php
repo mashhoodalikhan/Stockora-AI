@@ -117,7 +117,7 @@ shopHeader('Purchase Entry', 'purchases');
                     <div class="mb-2 mt-2">
                         <div class="bg-light rounded p-2 text-center">
                             <small class="text-muted">Total Amount:</small>
-                            <div class="fw-bold text-primary" id="purTotal">Rs. 0.00</div>
+                            <div class="fw-bold text-primary" id="purTotal">Rs. 0</div>
                         </div>
                     </div>
                     <div class="mb-2">
@@ -188,7 +188,7 @@ function updateProductInfo(sel) {
 function calcTotal() {
     const qty = parseFloat(document.getElementById('purQty').value) || 0;
     const price = parseFloat(document.getElementById('purUnitPrice').value) || 0;
-    document.getElementById('purTotal').textContent = 'Rs. ' + (qty * price).toFixed(2);
+    document.getElementById('purTotal').textContent = 'Rs. ' + fmtNum(qty * price);
 }
 document.getElementById('purQty').addEventListener('input', calcTotal);
 if (<?= $preProductId ?>) {

@@ -145,7 +145,7 @@ adminHeader('Subscriptions', 'subscriptions');
     <div class="col-6 col-md-3">
         <div class="stat-card stat-warning">
             <div class="stat-card-icon"><i class="bi bi-calendar-month"></i></div>
-            <div class="stat-card-value">Rs.<?= number_format($thisMonthRev/1000, 1) ?>K</div>
+            <div class="stat-card-value">Rs.<?= number_format($thisMonthRev/1000, 0) ?>K</div>
             <div class="stat-card-label">This Month</div>
         </div>
     </div>

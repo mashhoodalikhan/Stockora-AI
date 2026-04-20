@@ -97,9 +97,20 @@ function confirmAction(message, callback) {
     };
 }
 
-// Format currency
+// Format number — no trailing .00 (2200 → "2,200", 2200.50 → "2,200.50")
+function fmtNum(amount) {
+    const n = parseFloat(amount || 0);
+    const rounded = Math.round(n * 100) / 100;
+    const int = Math.floor(rounded);
+    if (rounded === int) {
+        return int.toLocaleString('en-PK');
+    }
+    return rounded.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Format currency — Rs. prefix, no trailing .00
 function formatCurrency(amount) {
-    return 'Rs. ' + parseFloat(amount || 0).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return 'Rs. ' + fmtNum(amount);
 }
 
 // Format number

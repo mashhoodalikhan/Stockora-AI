@@ -54,7 +54,7 @@ adminHeader('Dashboard', 'dashboard');
     <div class="col-6 col-lg-3">
         <div class="stat-card stat-success">
             <div class="stat-card-icon"><i class="bi bi-cash-coin"></i></div>
-            <div class="stat-card-value"><?= number_format($stats['total_revenue']/1000, 1) ?>K</div>
+            <div class="stat-card-value"><?= number_format($stats['total_revenue']/1000, 0) ?>K</div>
             <div class="stat-card-label">Total Revenue</div>
             <div class="stat-card-change"><i class="bi bi-currency-rupee me-1"></i>PKR <?= number_format($stats['monthly_revenue']) ?> this month</div>
         </div>

@@ -66,14 +66,14 @@ shopHeader('Sales History', 'sales');
     <div class="col-6 col-md-3">
         <div class="stat-card stat-success">
             <div class="stat-card-icon"><i class="bi bi-cash"></i></div>
-            <div class="stat-card-value"><?= number_format($summary['total']/1000, 1) ?>K</div>
+            <div class="stat-card-value"><?= number_format($summary['total']/1000, 0) ?>K</div>
             <div class="stat-card-label">Total Sales</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="stat-card stat-warning">
             <div class="stat-card-icon"><i class="bi bi-graph-up"></i></div>
-            <div class="stat-card-value"><?= number_format($totalProfit/1000, 1) ?>K</div>
+            <div class="stat-card-value"><?= number_format($totalProfit/1000, 0) ?>K</div>
             <div class="stat-card-label">Total Profit</div>
         </div>
     </div>
