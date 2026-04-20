@@ -122,6 +122,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: /admin/shops.php?msg=Status+updated&type=success');
         exit;
     }
+    
+    // SA-NEW-1: Suspend shop with reason
+    if ($postAction === 'suspend_shop') {
+        $id = safeInt($_POST['shop_id'] ?? 0);
+        $reason = sanitize($_POST['suspend_reason'] ?? 'No reason given');
+        $db->prepare("UPDATE shops SET status='suspended', notes=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$reason, $id]);
+        $msg = ['type' => 'success', 'text' => 'Shop suspended. Reason saved.'];
+        $action = 'list';
+    }
+    
+    // SA-NEW-2: Unsuspend shop
+    if ($postAction === 'unsuspend_shop') {
+        $id = safeInt($_POST['shop_id'] ?? 0);
+        $db->prepare("UPDATE shops SET status='active', notes=NULL, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$id]);
+        $msg = ['type' => 'success', 'text' => 'Shop reactivated successfully!'];
+        $action = 'list';
+    }
+    
+    // SA-NEW-3: Reset shop owner password
+    if ($postAction === 'reset_password') {
+        $id = safeInt($_POST['shop_id'] ?? 0);
+        $newPass = trim($_POST['new_password'] ?? '');
+        if (strlen($newPass) < 6) {
+            $msg = ['type' => 'error', 'text' => 'Password must be at least 6 characters.'];
+        } else {
+            $db->prepare("UPDATE users SET password=?, updated_at=CURRENT_TIMESTAMP WHERE shop_id=? AND role='owner'")->execute([hashPassword($newPass), $id]);
+            $msg = ['type' => 'success', 'text' => "Password reset successfully! New password: {$newPass}"];
+        }
+        $action = 'list';
+    }
+    
+    // SA-NEW-4: Quick payment recording
+    if ($postAction === 'quick_payment') {
+        $id = safeInt($_POST['shop_id'] ?? 0);
+        $amt = safeFloat($_POST['payment_amount'] ?? 0);
+        $method = sanitize($_POST['payment_method'] ?? 'cash');
+        $ref = sanitize($_POST['payment_ref'] ?? '');
+        $months = safeInt($_POST['payment_months'] ?? 1);
+        $notes = sanitize($_POST['payment_notes'] ?? '');
+        if ($amt <= 0) {
+            $msg = ['type' => 'error', 'text' => 'Invalid payment amount.'];
+        } else {
+            // Find latest subscription to extend from
+            $latestSub = $db->prepare("SELECT * FROM subscriptions WHERE shop_id=? ORDER BY end_date DESC LIMIT 1");
+            $latestSub->execute([$id]);
+            $sub = $latestSub->fetch();
+            $startDate = ($sub && $sub['end_date'] >= date('Y-m-d')) ? $sub['end_date'] : date('Y-m-d');
+            $endDate = date('Y-m-d', strtotime("{$startDate} +{$months} months"));
+            $db->beginTransaction();
+            try {
+                $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, months, start_date, end_date, status, created_by) VALUES (?,?,?,?,?,?,'active',?)")
+                    ->execute([$id, 'Monthly x'.$months, $amt, $months, $startDate, $endDate, $_SESSION['admin_id']]);
+                $subId = $db->lastInsertId();
+                $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND id != ?")->execute([$id, $subId]);
+                $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, method, reference_no, notes, payment_date, status, created_by) VALUES (?,?,?,?,?,?,?,'completed',?)")
+                    ->execute([$id, $subId, $amt, $method, $ref, $notes, date('Y-m-d'), $_SESSION['admin_id']]);
+                $db->commit();
+                $msg = ['type' => 'success', 'text' => "Payment recorded! Subscription extended to " . date('d M Y', strtotime($endDate))];
+            } catch (Exception $e) {
+                $db->rollback();
+                $msg = ['type' => 'error', 'text' => 'Error: ' . $e->getMessage()];
+            }
+        }
+        $action = 'list';
+    }
 }
 
 // Get shop for edit
@@ -231,20 +296,32 @@ adminHeader('Manage Shops', 'shops');
                     </td>
                     <td>
                         <div class="d-flex gap-1 flex-wrap">
-                            <button onclick="editShop(<?= htmlspecialchars(json_encode($shop)) ?>)" class="btn btn-xs btn-outline-primary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Edit">
+                            <button onclick="editShop(<?= htmlspecialchars(json_encode($shop)) ?>)" class="btn btn-xs btn-outline-primary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Edit Shop">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <a href="/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Subscription">
+                            <a href="/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Manage Subscription">
                                 <i class="bi bi-calendar-plus"></i>
                             </a>
+                            <button onclick="quickPayment(<?= $shop['id'] ?>, '<?= htmlspecialchars(addslashes($shop['name'])) ?>')" class="btn btn-xs btn-outline-info" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Quick Payment">
+                                <i class="bi bi-cash"></i>
+                            </button>
+                            <button onclick="resetPassword(<?= $shop['id'] ?>, '<?= htmlspecialchars(addslashes($shop['name'])) ?>')" class="btn btn-xs btn-outline-warning" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Reset Password">
+                                <i class="bi bi-key"></i>
+                            </button>
+                            <?php if ($shop['status'] === 'suspended'): ?>
                             <form method="POST" style="display:inline;">
-                                <input type="hidden" name="action" value="toggle_status">
+                                <input type="hidden" name="action" value="unsuspend_shop">
                                 <input type="hidden" name="shop_id" value="<?= $shop['id'] ?>">
-                                <button type="submit" class="btn btn-xs btn-outline-warning" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Toggle Status">
-                                    <i class="bi bi-toggle-<?= $shop['status']==='active'?'on':'off' ?>"></i>
+                                <button type="submit" class="btn btn-xs btn-success" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Reactivate">
+                                    <i class="bi bi-play-circle"></i>
                                 </button>
                             </form>
-                            <button onclick="deleteShop(<?= $shop['id'] ?>, '<?= htmlspecialchars($shop['name']) ?>')" class="btn btn-xs btn-outline-danger" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Delete">
+                            <?php else: ?>
+                            <button onclick="suspendShop(<?= $shop['id'] ?>, '<?= htmlspecialchars(addslashes($shop['name'])) ?>')" class="btn btn-xs btn-outline-danger" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Suspend Shop">
+                                <i class="bi bi-slash-circle"></i>
+                            </button>
+                            <?php endif; ?>
+                            <button onclick="deleteShop(<?= $shop['id'] ?>, '<?= htmlspecialchars(addslashes($shop['name'])) ?>')" class="btn btn-xs btn-outline-danger" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Delete">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>
@@ -413,7 +490,139 @@ adminHeader('Manage Shops', 'shops');
     </div>
 </div>
 
+<!-- Suspend Shop Modal -->
+<div class="modal fade" id="suspendModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-slash-circle me-2"></i>Suspend Shop</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="action" value="suspend_shop">
+                <input type="hidden" name="shop_id" id="suspendShopId">
+                <div class="modal-body">
+                    <p>Suspending: <strong id="suspendShopName"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Reason for Suspension *</label>
+                        <select class="form-select mb-2" id="suspendReasonSelect" onchange="if(this.value) document.getElementById('suspendReason').value=this.value;">
+                            <option value="">-- Select reason --</option>
+                            <option value="Payment overdue">Payment overdue</option>
+                            <option value="Violation of terms">Violation of terms</option>
+                            <option value="Fraudulent activity">Fraudulent activity</option>
+                            <option value="Request by owner">Request by owner</option>
+                            <option value="Temporary hold">Temporary hold</option>
+                        </select>
+                        <textarea class="form-control" name="suspend_reason" id="suspendReason" rows="3" placeholder="Enter suspension reason..." required></textarea>
+                    </div>
+                    <div class="alert alert-warning py-2 mb-0">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        Shop owner will not be able to login until unsuspended.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-slash-circle me-1"></i>Suspend Shop</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPassModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-key me-2"></i>Reset Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="action" value="reset_password">
+                <input type="hidden" name="shop_id" id="resetPassShopId">
+                <div class="modal-body">
+                    <p class="text-muted small">Shop: <strong id="resetPassShopName"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">New Password *</label>
+                        <input type="text" class="form-control" name="new_password" id="resetPassInput" required placeholder="Min 6 characters">
+                        <div class="form-text">This will immediately replace the shop owner's password.</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('resetPassInput').value=generatePass()">
+                        <i class="bi bi-shuffle me-1"></i>Generate Password
+                    </button>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-key me-1"></i>Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Payment Modal -->
+<div class="modal fade" id="quickPayModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-2"></i>Quick Payment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="action" value="quick_payment">
+                <input type="hidden" name="shop_id" id="qpShopId">
+                <div class="modal-body">
+                    <p class="mb-3">Recording payment for: <strong id="qpShopName" class="text-success"></strong></p>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Months *</label>
+                            <select class="form-select" name="payment_months" id="qpMonths" onchange="calcQpAmount()">
+                                <option value="1">1 Month</option>
+                                <option value="3">3 Months</option>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Amount (Rs.) *</label>
+                            <input type="number" class="form-control" name="payment_amount" id="qpAmount" min="1" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Payment Method</label>
+                            <select class="form-select" name="payment_method">
+                                <option value="cash">Cash</option>
+                                <option value="bank">Bank Transfer</option>
+                                <option value="easypaisa">EasyPaisa</option>
+                                <option value="jazzcash">JazzCash</option>
+                                <option value="online">Online</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Reference No.</label>
+                            <input type="text" class="form-control" name="payment_ref" placeholder="Optional">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Notes</label>
+                            <textarea class="form-control" name="payment_notes" rows="2" placeholder="Optional notes"></textarea>
+                        </div>
+                    </div>
+                    <div class="alert alert-info mt-3 py-2 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Subscription will be automatically extended from current expiry date.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i>Record Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
+const SUBSCRIPTION_PRICE = <?= SUBSCRIPTION_PRICE ?>;
+
 function showCreateModal() {
     new bootstrap.Modal(document.getElementById('createShopModal')).show();
 }
@@ -433,6 +642,43 @@ function deleteShop(id, name) {
     document.getElementById('deleteShopId').value = id;
     document.getElementById('deleteShopName').textContent = name;
     new bootstrap.Modal(document.getElementById('deleteShopModal')).show();
+}
+
+function suspendShop(id, name) {
+    document.getElementById('suspendShopId').value = id;
+    document.getElementById('suspendShopName').textContent = name;
+    document.getElementById('suspendReason').value = '';
+    new bootstrap.Modal(document.getElementById('suspendModal')).show();
+}
+
+function resetPassword(id, name) {
+    document.getElementById('resetPassShopId').value = id;
+    document.getElementById('resetPassShopName').textContent = name;
+    document.getElementById('resetPassInput').value = '';
+    new bootstrap.Modal(document.getElementById('resetPassModal')).show();
+}
+
+function quickPayment(id, name) {
+    document.getElementById('qpShopId').value = id;
+    document.getElementById('qpShopName').textContent = name;
+    calcQpAmount();
+    new bootstrap.Modal(document.getElementById('quickPayModal')).show();
+}
+
+function calcQpAmount() {
+    const months = parseInt(document.getElementById('qpMonths').value) || 1;
+    let base = SUBSCRIPTION_PRICE * months;
+    if (months === 3) base = Math.round(base * 0.95);
+    else if (months === 6) base = Math.round(base * 0.90);
+    else if (months === 12) base = Math.round(base * 0.85);
+    document.getElementById('qpAmount').value = base;
+}
+
+function generatePass() {
+    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let pass = '';
+    for (let i = 0; i < 8; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+    return pass;
 }
 </script>
 

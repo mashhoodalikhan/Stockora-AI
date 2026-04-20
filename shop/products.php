@@ -273,21 +273,21 @@ shopHeader('Products', 'products');
                             <label class="form-label">Company Purchase Price <small class="text-danger">(Hidden from customer)</small></label>
                             <div class="input-group">
                                 <span class="input-group-text">Rs.</span>
-                                <input type="number" class="form-control" name="company_price" id="pCompanyPrice" min="0" step="0.01" placeholder="0.00">
+                                <input type="number" class="form-control" name="company_price" id="pCompanyPrice" min="0" step="0.01" placeholder="e.g. 2200">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Retail Price *</label>
                             <div class="input-group">
                                 <span class="input-group-text">Rs.</span>
-                                <input type="number" class="form-control" name="retail_price" id="pRetailPrice" min="0" step="0.01" required placeholder="0.00">
+                                <input type="number" class="form-control" name="retail_price" id="pRetailPrice" min="0" step="0.01" required placeholder="e.g. 2200">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Wholesale Price</label>
                             <div class="input-group">
                                 <span class="input-group-text">Rs.</span>
-                                <input type="number" class="form-control" name="wholesale_price" id="pWholesalePrice" min="0" step="0.01" placeholder="0.00">
+                                <input type="number" class="form-control" name="wholesale_price" id="pWholesalePrice" min="0" step="0.01" placeholder="e.g. 2200">
                             </div>
                         </div>
                         <div class="col-md-4">

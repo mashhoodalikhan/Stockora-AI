@@ -43,6 +43,12 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
         <a href="/shop/index.php" class="nav-item-link <?= $activePage === 'dashboard' ? 'active' : '' ?>">
             <i class="bi bi-speedometer2 nav-icon"></i> Dashboard
         </a>
+        <a href="/shop/analytics.php" class="nav-item-link <?= $activePage === 'analytics' ? 'active' : '' ?>">
+            <i class="bi bi-bar-chart-line nav-icon"></i> Analytics & Tools
+        </a>
+        <a href="/shop/daily_target.php" class="nav-item-link <?= $activePage === 'target' ? 'active' : '' ?>">
+            <i class="bi bi-bullseye nav-icon"></i> Daily Target
+        </a>
         <a href="/shop/pos.php" class="nav-item-link <?= $activePage === 'pos' ? 'active' : '' ?>">
             <i class="bi bi-cart3 nav-icon"></i> POS Billing
         </a>

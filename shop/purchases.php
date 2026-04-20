@@ -111,7 +111,7 @@ shopHeader('Purchase Entry', 'purchases');
                         </div>
                         <div class="col-6">
                             <label class="form-label">Unit Price (Rs.)</label>
-                            <input type="number" class="form-control" name="unit_price" id="purUnitPrice" min="0" step="0.01" placeholder="0.00" oninput="calcTotal()">
+                            <input type="number" class="form-control" name="unit_price" id="purUnitPrice" min="0" step="1" placeholder="e.g. 500" oninput="calcTotal()">
                         </div>
                     </div>
                     <div class="mb-2 mt-2">
