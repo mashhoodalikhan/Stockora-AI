@@ -51,10 +51,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Create subscription
                     if ($subMonths > 0) {
                         $startDate = date('Y-m-d');
-                        $endDate = date('Y-m-d', strtotime("+{$subMonths} months"));
+                        // Use proper calendar months via DateInterval
+                        $endDt = new DateTime($startDate);
+                        $endDt->add(new DateInterval("P{$subMonths}M"));
+                        $endDate = $endDt->format('Y-m-d');
                         $amount = SUBSCRIPTION_PRICE * $subMonths;
+                        $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
+                        $planLabel = $planNames[$subMonths] ?? $subMonths.' Months';
                         $stmt = $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, created_by) VALUES (?, ?, ?, ?, ?, 'active', ?)");
-                        $stmt->execute([$newShopId, 'Monthly x'.$subMonths, $amount, $startDate, $endDate, $_SESSION['admin_id']]);
+                        $stmt->execute([$newShopId, $planLabel, $amount, $startDate, $endDate, $_SESSION['admin_id']]);
                         $subId = $db->lastInsertId();
                         
                         // Record payment
@@ -169,11 +174,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $latestSub->execute([$id]);
             $sub = $latestSub->fetch();
             $startDate = ($sub && $sub['end_date'] >= date('Y-m-d')) ? $sub['end_date'] : date('Y-m-d');
-            $endDate = date('Y-m-d', strtotime("{$startDate} +{$months} months"));
+            // Use proper calendar months via DateInterval
+            $endDt2 = new DateTime($startDate);
+            $endDt2->add(new DateInterval("P{$months}M"));
+            $endDate = $endDt2->format('Y-m-d');
+            $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
+            $planLabel = $planNames[$months] ?? $months.' Months';
             $db->beginTransaction();
             try {
                 $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, months, start_date, end_date, status, created_by) VALUES (?,?,?,?,?,?,'active',?)")
-                    ->execute([$id, 'Monthly x'.$months, $amt, $months, $startDate, $endDate, $_SESSION['admin_id']]);
+                    ->execute([$id, $planLabel, $amt, $months, $startDate, $endDate, $_SESSION['admin_id']]);
                 $subId = $db->lastInsertId();
                 $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND id != ?")->execute([$id, $subId]);
                 $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, method, reference_no, notes, payment_date, status, created_by) VALUES (?,?,?,?,?,?,?,'completed',?)")

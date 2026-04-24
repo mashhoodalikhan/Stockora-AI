@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/config.php';
 require_once '../includes/functions.php';
+require_once '../includes/admin_layout.php';
 requireAdmin();
 $db = getDB();
 
@@ -10,17 +11,8 @@ $shopId = safeInt($_GET['shop_id'] ?? 0);
 
 // If specific payment
 if ($paymentId) {
-    $payment = $db->prepare("
-        SELECT p.*, s.name as shop_name, s.phone as shop_phone, s.email as shop_email,
-               s.address as shop_address, s.city as shop_city,
-               sub.plan_name, sub.start_date, sub.end_date, sub.months
-        FROM payments p
-        JOIN shops s ON p.shop_id = s.id
-        LEFT JOIN subscriptions sub ON p.subscription_id = sub.id
-        WHERE p.id = ?
-    ")->execute([$paymentId]) ? null : null;
     $stmt = $db->prepare("
-        SELECT p.*, s.name as shop_name, s.phone as shop_phone, s.email as shop_email,
+        SELECT p.*, p.payment_method as method, s.name as shop_name, s.phone as shop_phone, s.email as shop_email,
                s.address as shop_address, s.city as shop_city,
                sub.plan_name, sub.start_date, sub.end_date, sub.months
         FROM payments p
@@ -33,7 +25,7 @@ if ($paymentId) {
 } elseif ($shopId) {
     // Last payment for this shop
     $stmt = $db->prepare("
-        SELECT p.*, s.name as shop_name, s.phone as shop_phone, s.email as shop_email,
+        SELECT p.*, p.payment_method as method, s.name as shop_name, s.phone as shop_phone, s.email as shop_email,
                s.address as shop_address, s.city as shop_city,
                sub.plan_name, sub.start_date, sub.end_date, sub.months
         FROM payments p
@@ -48,7 +40,7 @@ if ($paymentId) {
 
 // List all invoices
 $allPayments = $db->query("
-    SELECT p.id, p.amount, p.method, p.reference_no, p.created_at, p.status,
+    SELECT p.id, p.amount, p.payment_method as method, p.reference_no, p.created_at, p.status,
            s.name as shop_name, s.city as shop_city,
            sub.plan_name, sub.months, sub.end_date
     FROM payments p

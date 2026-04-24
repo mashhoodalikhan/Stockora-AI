@@ -29,7 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $today = date('Y-m-d');
             // If last sub is still valid, extend from its end date; else start from today
             $startDate = ($lastSub && $lastSub['end_date'] > $today) ? $lastSub['end_date'] : $today;
-            $endDate = date('Y-m-d', strtotime($startDate . " +{$months} months"));
+            // Use proper calendar months via DateInterval (1 month = calendar month, 12 months = 1 year = 365/366 days)
+            $startDt = new DateTime($startDate);
+            $startDt->add(new DateInterval("P{$months}M"));
+            $endDate = $startDt->format('Y-m-d');
 
             $db->beginTransaction();
             try {
