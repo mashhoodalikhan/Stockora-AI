@@ -37,10 +37,10 @@ $db->prepare("INSERT INTO shops (id, name, owner_name, email, phone, address, ci
 $db->prepare("INSERT INTO users (shop_id, name, email, password, role, status) VALUES (1, 'Muhammad Ahmed', 'ahmed@demo.com', ?, 'owner', 'active')")->execute([password_hash('shop123', PASSWORD_BCRYPT)]);
 
 // Subscription for shop 1
-$db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, payment_method, created_by) VALUES (1, 'Monthly x3', 30000, DATE('now','-60 days'), DATE('now','+30 days'), 'active', 'cash', 1)")->execute();
+$db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, payment_method, created_by) VALUES (1, 'Monthly x3', 30000, DATE_SUB(CURDATE(), INTERVAL 60 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'active', 'cash', 1)")->execute();
 
 // Payment for subscription
-$db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_date, payment_method, status, created_by) VALUES (1, 1, 30000, DATE('now','-60 days'), 'cash', 'completed', 1)")->execute();
+$db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_date, payment_method, status, created_by) VALUES (1, 1, 30000, DATE_SUB(CURDATE(), INTERVAL 60 DAY), 'cash', 'completed', 1)")->execute();
 
 // ==============================
 // Create Demo Shop 2
@@ -49,9 +49,9 @@ $db->prepare("INSERT INTO shops (id, name, owner_name, email, phone, address, ci
 
 $db->prepare("INSERT INTO users (shop_id, name, email, password, role, status) VALUES (2, 'Ali Hassan', 'ali@demo.com', ?, 'owner', 'active')")->execute([password_hash('shop123', PASSWORD_BCRYPT)]);
 
-$db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, payment_method, created_by) VALUES (2, 'Monthly x1', 10000, DATE('now','-15 days'), DATE('now','+15 days'), 'active', 'bank', 1)")->execute();
+$db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, payment_method, created_by) VALUES (2, 'Monthly x1', 10000, DATE_SUB(CURDATE(), INTERVAL 15 DAY), DATE('now','+15 days'), 'active', 'bank', 1)")->execute();
 
-$db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_date, payment_method, status, created_by) VALUES (2, 2, 10000, DATE('now','-15 days'), 'bank', 'completed', 1)")->execute();
+$db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_date, payment_method, status, created_by) VALUES (2, 2, 10000, DATE_SUB(CURDATE(), INTERVAL 15 DAY), 'bank', 'completed', 1)")->execute();
 
 // ==============================
 // Categories for Shop 1

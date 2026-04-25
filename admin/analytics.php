@@ -20,7 +20,7 @@ for ($i = $period - 1; $i >= 0; $i--) {
 $revTrend = [];
 for ($i = 11; $i >= 0; $i--) {
     $m = date('Y-m', strtotime("-{$i} months"));
-    $st = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND strftime('%Y-%m',payment_date)=?");
+    $st = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND DATE_FORMAT(payment_date, '%Y-%m')=?");
     $st->execute([$m]);
     $revTrend[] = ['month' => date('M Y', strtotime("-{$i} months")), 'total' => (float)$st->fetch()['t']];
 }
@@ -29,7 +29,7 @@ for ($i = 11; $i >= 0; $i--) {
 $shopGrowth = [];
 for ($i = 5; $i >= 0; $i--) {
     $m = date('Y-m', strtotime("-{$i} months"));
-    $st = $db->prepare("SELECT COUNT(*) as c FROM shops WHERE strftime('%Y-%m',created_at)=?");
+    $st = $db->prepare("SELECT COUNT(*) as c FROM shops WHERE DATE_FORMAT(created_at, '%Y-%m')=?");
     $st->execute([$m]);
     $shopGrowth[] = ['month' => date('M', strtotime("-{$i} months")), 'count' => (int)$st->fetch()['c']];
 }
@@ -49,7 +49,7 @@ $avgRevenuePerShop = $activeShops > 0 ? $totalRevenue / $activeShops : 0;
 
 // Subscription renewal rate
 $totalSubsEver = (int)$db->query("SELECT COUNT(DISTINCT shop_id) FROM subscriptions")->fetchColumn();
-$shopsWithMultiple = (int)$db->query("SELECT COUNT(*) FROM (SELECT shop_id FROM subscriptions GROUP BY shop_id HAVING COUNT(*)>1)")->fetchColumn();
+$shopsWithMultiple = (int)$db->query("SELECT COUNT(*) FROM (SELECT shop_id FROM subscriptions GROUP BY shop_id HAVING COUNT(*)>1) AS t")->fetchColumn();
 $renewalRate = $totalSubsEver > 0 ? round($shopsWithMultiple / $totalSubsEver * 100) : 0;
 
 adminHeader('Platform Analytics', 'analytics');

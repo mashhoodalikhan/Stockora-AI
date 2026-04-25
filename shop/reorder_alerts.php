@@ -22,13 +22,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->prepare("UPDATE products SET stock_quantity = stock_quantity + ?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")
                    ->execute([$qty, $productId, $shopId]);
                 
-                // Log stock movement
-$curQty = (int)$db->prepare("SELECT stock_quantity FROM products WHERE id=?")->execute([$productId]) ? 0 : 0;
-                $curStmt = $db->prepare("SELECT stock_quantity FROM products WHERE id=?");
-                $curStmt->execute([$productId]);
-                $curQty = (int)$curStmt->fetchColumn();
+                // Log stock movement — get BEFORE quantity first (before the UPDATE)
+                $curStmt = $db->prepare("SELECT stock_quantity FROM products WHERE id=? AND shop_id=?");
+                $curStmt->execute([$productId, $shopId]);
+                $beforeQty = (int)$curStmt->fetchColumn();
+                $afterQty  = $beforeQty + $qty;
                 $db->prepare("INSERT INTO stock_movements (shop_id, product_id, movement_type, quantity, before_quantity, after_quantity, notes, created_at) VALUES (?,?,'in',?,?,?,?,CURRENT_TIMESTAMP)")
-                   ->execute([$shopId, $productId, $qty, $curQty, $curQty + $qty, "Quick restock. Supplier: $supplier"]);
+                   ->execute([$shopId, $productId, $qty, $beforeQty, $afterQty, "Quick restock. Supplier: " . ($supplier ?: 'N/A')]);
                 
                 // Add purchase record if price provided
                 if ($unitPrice > 0) {
@@ -56,8 +56,8 @@ $curQty = (int)$db->prepare("SELECT stock_quantity FROM products WHERE id=?")->e
 // Get products below stock alert level
 $lowStock = $db->prepare("
     SELECT p.*, c.name as cat_name,
-           COALESCE((SELECT SUM(si.quantity) FROM sale_items si JOIN sales s ON si.sale_id=s.id WHERE si.product_id=p.id AND s.sale_date >= DATE('now','-30 days')),0) as sold_30d,
-           COALESCE((SELECT SUM(si.quantity) FROM sale_items si JOIN sales s ON si.sale_id=s.id WHERE si.product_id=p.id AND s.sale_date >= DATE('now','-7 days')),0) as sold_7d
+           COALESCE((SELECT SUM(si.quantity) FROM sale_items si JOIN sales s ON si.sale_id=s.id WHERE si.product_id=p.id AND s.sale_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)),0) as sold_30d,
+           COALESCE((SELECT SUM(si.quantity) FROM sale_items si JOIN sales s ON si.sale_id=s.id WHERE si.product_id=p.id AND s.sale_date >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)),0) as sold_7d
     FROM products p
     LEFT JOIN categories c ON p.category_id = c.id
     WHERE p.shop_id = ? AND p.stock_quantity <= p.min_stock_alert AND p.status = 'active'
@@ -205,13 +205,14 @@ shopHeader('Low Stock & Reorder Alerts', 'reorder_alerts');
     <div class="card-header fw-bold"><i class="bi bi-clock-history me-2"></i>Recent Restock History</div>
     <div class="table-responsive">
         <table class="table table-sm">
-            <thead><tr><th>Product</th><th>Qty Added</th><th>Unit Price</th><th>Notes</th><th>Date</th></tr></thead>
+            <thead><tr><th>Product</th><th>Qty Added</th><th>Before</th><th>After</th><th>Notes</th><th>Date</th></tr></thead>
             <tbody>
                 <?php foreach ($restockHistory as $r): ?>
                 <tr>
                     <td class="fw-semibold small"><?= htmlspecialchars($r['product_name']) ?></td>
                     <td><span class="badge bg-success">+<?= $r['quantity'] ?></span></td>
-                    <td><?= $r['unit_price'] > 0 ? formatCurrency($r['unit_price']) : '—' ?></td>
+                    <td><small class="text-muted"><?= $r['before_quantity'] ?></small></td>
+                    <td><small class="text-success fw-bold"><?= $r['after_quantity'] ?></small></td>
                     <td><small class="text-muted"><?= htmlspecialchars(substr($r['notes'] ?? '', 0, 40)) ?></small></td>
                     <td><small><?= date('d M, h:i A', strtotime($r['created_at'])) ?></small></td>
                 </tr>

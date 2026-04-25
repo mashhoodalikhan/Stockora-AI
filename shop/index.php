@@ -15,12 +15,12 @@ $recentSales->execute([$shopId]);
 $recentSales = $recentSales->fetchAll();
 
 // Top products
-$topProducts = $db->prepare("SELECT p.name, SUM(si.quantity) as total_qty, SUM(si.total_price) as total_rev FROM sale_items si JOIN sales s ON s.id=si.sale_id JOIN products p ON p.id=si.product_id WHERE s.shop_id=? AND DATE(s.sale_date) >= DATE('now','-30 days') GROUP BY si.product_id ORDER BY total_qty DESC LIMIT 5");
+$topProducts = $db->prepare("SELECT p.name, SUM(si.quantity) as total_qty, SUM(si.total_price) as total_rev FROM sale_items si JOIN sales s ON s.id=si.sale_id JOIN products p ON p.id=si.product_id WHERE s.shop_id=? AND DATE(s.sale_date) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) GROUP BY si.product_id ORDER BY total_qty DESC LIMIT 5");
 $topProducts->execute([$shopId]);
 $topProducts = $topProducts->fetchAll();
 
 // Monthly comparison
-$lastMonth = $db->prepare("SELECT COALESCE(SUM(grand_total),0) as t FROM sales WHERE shop_id=? AND DATE(sale_date) >= DATE('now','-60 days') AND DATE(sale_date) < DATE('now','-30 days')");
+$lastMonth = $db->prepare("SELECT COALESCE(SUM(grand_total),0) as t FROM sales WHERE shop_id=? AND DATE(sale_date) >= DATE_SUB(CURDATE(), INTERVAL 60 DAY) AND DATE(sale_date) < DATE_SUB(CURDATE(), INTERVAL 30 DAY)");
 $lastMonth->execute([$shopId]);
 $lastMonthTotal = $lastMonth->fetch()['t'];
 $growthPct = $lastMonthTotal > 0 ? (($stats['monthly_sales'] - $lastMonthTotal) / $lastMonthTotal * 100) : 100;

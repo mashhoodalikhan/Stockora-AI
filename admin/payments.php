@@ -11,7 +11,7 @@ $filterShop = safeInt($_GET['shop'] ?? 0);
 
 $where = "WHERE p.status='completed'";
 $params = [];
-if ($filterMonth) { $where .= " AND strftime('%Y-%m', p.payment_date) = ?"; $params[] = $filterMonth; }
+if ($filterMonth) { $where .= " AND DATE_FORMAT(p.payment_date, '%Y-%m') = ?"; $params[] = $filterMonth; }
 if ($filterShop) { $where .= " AND p.shop_id = ?"; $params[] = $filterShop; }
 
 $stmt = $db->prepare("SELECT p.*, s.name as shop_name, s.phone as shop_phone FROM payments p JOIN shops s ON s.id=p.shop_id $where ORDER BY p.payment_date DESC");
@@ -26,7 +26,7 @@ $monthlyData = [];
 for ($i = 11; $i >= 0; $i--) {
     $m = date('Y-m', strtotime("-{$i} months"));
     $label = date('M Y', strtotime("-{$i} months"));
-    $stmt2 = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND strftime('%Y-%m',payment_date)=?");
+    $stmt2 = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND DATE_FORMAT(payment_date, '%Y-%m')=?");
     $stmt2->execute([$m]);
     $monthlyData[] = ['label' => $label, 'total' => (float)$stmt2->fetch()['t']];
 }

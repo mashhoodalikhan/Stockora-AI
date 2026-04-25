@@ -7,18 +7,18 @@ $shopId = (int)$_SESSION['shop_id'];
 $db = getDB();
 $msg = '';
 
-// Ensure customer_credit table has shop_id column (for legacy compatibility)
+// Ensure customer_credit table exists (MySQL compatible)
 try {
     $db->exec("CREATE TABLE IF NOT EXISTS customer_credit (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        shop_id INTEGER NOT NULL,
-        customer_id INTEGER NOT NULL,
-        amount REAL NOT NULL,
-        type TEXT NOT NULL DEFAULT 'credit',
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        shop_id INT NOT NULL,
+        customer_id INT NOT NULL,
+        amount DECIMAL(10,2) NOT NULL,
+        type VARCHAR(20) NOT NULL DEFAULT 'credit',
         description TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (customer_id) REFERENCES customers(id)
-    )");
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 } catch (Exception $e) { /* table exists */ }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

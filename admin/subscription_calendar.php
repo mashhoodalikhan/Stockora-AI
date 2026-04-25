@@ -15,8 +15,8 @@ $subs = $db->prepare("
     FROM subscriptions s
     JOIN shops sh ON sh.id = s.shop_id
     WHERE (s.start_date <= ? AND s.end_date >= ?)
-       OR strftime('%Y-%m', s.end_date) = ?
-       OR strftime('%Y-%m', s.start_date) = ?
+       OR DATE_FORMAT(s.end_date, '%Y-%m') = ?
+       OR DATE_FORMAT(s.start_date, '%Y-%m') = ?
     ORDER BY s.end_date ASC
 ");
 $subs->execute([$monthEnd, $monthStart, $viewMonth, $viewMonth]);
@@ -26,7 +26,7 @@ $subs = $subs->fetchAll();
 $expiring7 = $db->query("
     SELECT s.*, sh.name as shop_name, sh.phone as shop_phone, sh.email
     FROM subscriptions s JOIN shops sh ON sh.id=s.shop_id
-    WHERE s.status='active' AND s.end_date BETWEEN DATE('now') AND DATE('now','+7 days')
+    WHERE s.status='active' AND s.end_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
     ORDER BY s.end_date ASC
 ")->fetchAll();
 
@@ -34,7 +34,7 @@ $expiring7 = $db->query("
 $expired = $db->query("
     SELECT s.*, sh.name as shop_name
     FROM subscriptions s JOIN shops sh ON sh.id=s.shop_id
-    WHERE (s.status='expired' OR (s.status='active' AND s.end_date < DATE('now')))
+    WHERE (s.status='expired' OR (s.status='active' AND s.end_date < CURDATE()))
     ORDER BY s.end_date DESC LIMIT 10
 ")->fetchAll();
 

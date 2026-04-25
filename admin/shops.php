@@ -51,10 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Create subscription
                     if ($subMonths > 0) {
                         $startDate = date('Y-m-d');
-                        // Use proper calendar months via DateInterval
-                        $endDt = new DateTime($startDate);
-                        $endDt->add(new DateInterval("P{$subMonths}M"));
-                        $endDate = $endDt->format('Y-m-d');
+                        // Exact fixed days: 1M=30d, 3M=90d, 6M=180d, 12M=365d
+                        $planDays = [1=>30, 3=>90, 6=>180, 12=>365];
+                        $daysToAdd = $planDays[$subMonths] ?? ($subMonths * 30);
+                        $endDate = date('Y-m-d', strtotime($startDate) + ($daysToAdd * 86400));
                         $amount = SUBSCRIPTION_PRICE * $subMonths;
                         $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
                         $planLabel = $planNames[$subMonths] ?? $subMonths.' Months';
@@ -174,10 +174,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $latestSub->execute([$id]);
             $sub = $latestSub->fetch();
             $startDate = ($sub && $sub['end_date'] >= date('Y-m-d')) ? $sub['end_date'] : date('Y-m-d');
-            // Use proper calendar months via DateInterval
-            $endDt2 = new DateTime($startDate);
-            $endDt2->add(new DateInterval("P{$months}M"));
-            $endDate = $endDt2->format('Y-m-d');
+            // Exact fixed days: 1M=30d, 3M=90d, 6M=180d, 12M=365d
+            $planDays = [1=>30, 3=>90, 6=>180, 12=>365];
+            $daysToAdd = $planDays[$months] ?? ($months * 30);
+            $endDate = date('Y-m-d', strtotime($startDate) + ($daysToAdd * 86400));
             $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
             $planLabel = $planNames[$months] ?? $months.' Months';
             $db->beginTransaction();
@@ -185,8 +185,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, months, start_date, end_date, status, created_by) VALUES (?,?,?,?,?,?,'active',?)")
                     ->execute([$id, $planLabel, $amt, $months, $startDate, $endDate, $_SESSION['admin_id']]);
                 $subId = $db->lastInsertId();
-                $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND id != ?")->execute([$id, $subId]);
-                $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, method, reference_no, notes, payment_date, status, created_by) VALUES (?,?,?,?,?,?,?,'completed',?)")
+                // Mark only truly expired subs as expired (not future stacked ones)
+                $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND end_date < ? AND status='active'")->execute([$id, date('Y-m-d')]);
+                // Reactivate shop
+                $db->prepare("UPDATE shops SET status='active' WHERE id=?")->execute([$id]);
+                $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_method, reference_no, notes, payment_date, status, created_by) VALUES (?,?,?,?,?,?,?,'completed',?)")
                     ->execute([$id, $subId, $amt, $method, $ref, $notes, date('Y-m-d'), $_SESSION['admin_id']]);
                 $db->commit();
                 $msg = ['type' => 'success', 'text' => "Payment recorded! Subscription extended to " . date('d M Y', strtotime($endDate))];

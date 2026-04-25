@@ -4,87 +4,161 @@ requireAdmin();
 require_once '../includes/admin_layout.php';
 
 $db = getDB();
-$msg = '';
 $filterShopId = safeInt($_GET['shop_id'] ?? 0);
 
+// ─── Handle POST (PRG pattern – always redirect after POST) ───────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postAction = $_POST['action'] ?? '';
 
+    // ── Add / Renew Subscription ──────────────────────────────────────────────
     if ($postAction === 'add_subscription' || $postAction === 'renew_subscription') {
-        $shopId = safeInt($_POST['shop_id'] ?? 0);
-        $months = safeInt($_POST['months'] ?? 1);
-        $amount = safeFloat($_POST['amount'] ?? SUBSCRIPTION_PRICE);
-        $payMethod = sanitize($_POST['payment_method'] ?? 'cash');
-        $notes = sanitize($_POST['notes'] ?? '');
-        $refNo = sanitize($_POST['reference_no'] ?? '');
+        $shopId   = safeInt($_POST['shop_id'] ?? 0);
+        $months   = safeInt($_POST['months'] ?? 1);
+        $amount   = safeFloat($_POST['amount'] ?? SUBSCRIPTION_PRICE);
+        $payMethod= sanitize($_POST['payment_method'] ?? 'cash');
+        $notes    = sanitize($_POST['notes'] ?? '');
+        $refNo    = sanitize($_POST['reference_no'] ?? '');
 
         if ($shopId < 1) {
-            $msg = ['type' => 'error', 'text' => 'Please select a shop.'];
+            $_SESSION['flash'] = ['type'=>'error','text'=>'Please select a shop.'];
         } else {
-            // Get last subscription end date for renewal (extend from last expiry if future)
-            $stmt = $db->prepare("SELECT end_date FROM subscriptions WHERE shop_id=? AND status='active' ORDER BY end_date DESC LIMIT 1");
-            $stmt->execute([$shopId]);
-            $lastSub = $stmt->fetch();
-
             $today = date('Y-m-d');
-            // If last sub is still valid, extend from its end date; else start from today
-            $startDate = ($lastSub && $lastSub['end_date'] > $today) ? $lastSub['end_date'] : $today;
-            // Use proper calendar months via DateInterval (1 month = calendar month, 12 months = 1 year = 365/366 days)
-            $startDt = new DateTime($startDate);
-            $startDt->add(new DateInterval("P{$months}M"));
-            $endDate = $startDt->format('Y-m-d');
+
+            // Get latest ACTIVE (non-cancelled) subscription end date
+            $stmt = $db->prepare("SELECT end_date FROM subscriptions
+                                   WHERE shop_id=? AND status='active' AND end_date >= ?
+                                   ORDER BY end_date DESC LIMIT 1");
+            $stmt->execute([$shopId, $today]);
+            $lastActive = $stmt->fetch();
+
+            // Start from last active end date if still in future, otherwise today
+            $startDate  = ($lastActive && $lastActive['end_date'] > $today)
+                          ? $lastActive['end_date']
+                          : $today;
+
+            $planDays  = [1=>30, 3=>90, 6=>180, 12=>365];
+            $daysToAdd = $planDays[$months] ?? ($months * 30);
+            $endDate   = date('Y-m-d', strtotime($startDate) + ($daysToAdd * 86400));
+
+            $planLabel = match($months) {
+                1  => '1 Month',
+                3  => '3 Months',
+                6  => '6 Months',
+                12 => '12 Months',
+                default => $months.' Months'
+            };
 
             $db->beginTransaction();
             try {
-                // Expire old subscriptions for this shop
-                $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND end_date < ?")->execute([$shopId, $today]);
+                // Mark truly expired ones (end_date in past) as expired – leave cancelled alone
+                $db->prepare("UPDATE subscriptions SET status='expired'
+                               WHERE shop_id=? AND status='active' AND end_date < ?")
+                   ->execute([$shopId, $today]);
 
-                $planLabel = $months == 1 ? '1 Month' : ($months == 3 ? '3 Months' : ($months == 6 ? '6 Months' : '12 Months'));
-                $stmt = $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, payment_method, notes, created_by) VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)");
-                $stmt->execute([$shopId, $planLabel, $amount, $startDate, $endDate, $payMethod, $notes, $_SESSION['admin_id']]);
+                // Insert new subscription
+                $stmt = $db->prepare("INSERT INTO subscriptions
+                    (shop_id, plan_name, amount, start_date, end_date, status,
+                     payment_method, notes, created_by)
+                    VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)");
+                $stmt->execute([
+                    $shopId, $planLabel, $amount, $startDate, $endDate,
+                    $payMethod, $notes, $_SESSION['admin_id']
+                ]);
                 $subId = $db->lastInsertId();
 
                 // Record payment
-                $stmt = $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_date, payment_method, reference_no, status, created_by) VALUES (?, ?, ?, ?, ?, ?, 'completed', ?)");
-                $stmt->execute([$shopId, $subId, $amount, $today, $payMethod, $refNo, $_SESSION['admin_id']]);
+                $db->prepare("INSERT INTO payments
+                    (shop_id, subscription_id, amount, payment_date,
+                     payment_method, reference_no, status, created_by)
+                    VALUES (?, ?, ?, ?, ?, ?, 'completed', ?)")
+                   ->execute([$shopId, $subId, $amount, $today,
+                              $payMethod, $refNo, $_SESSION['admin_id']]);
 
                 // Activate shop
-                $db->prepare("UPDATE shops SET status='active' WHERE id=?")->execute([$shopId]);
+                $db->prepare("UPDATE shops SET status='active' WHERE id=?")
+                   ->execute([$shopId]);
 
                 $db->commit();
-                $verb = $postAction === 'renew_subscription' ? 'Renewed' : 'Added';
-                $msg = ['type' => 'success', 'text' => "Subscription {$verb}! Valid from " . date('d M Y', strtotime($startDate)) . " to " . date('d M Y', strtotime($endDate)) . ". Amount: Rs. " . number_format($amount)];
+
+                $verb = ($postAction === 'renew_subscription') ? 'Renewed' : 'Added';
+                $_SESSION['flash'] = [
+                    'type' => 'success',
+                    'text' => "Subscription {$verb}! Valid from "
+                              . date('d M Y', strtotime($startDate))
+                              . " to " . date('d M Y', strtotime($endDate))
+                              . ". Amount: Rs. " . number_format($amount)
+                ];
             } catch (Exception $e) {
                 $db->rollback();
-                $msg = ['type' => 'error', 'text' => 'Error: ' . $e->getMessage()];
+                $_SESSION['flash'] = ['type'=>'error','text'=>'Error: '.$e->getMessage()];
             }
         }
     }
 
-    if ($postAction === 'cancel_sub') {
+    // ── Cancel Subscription ───────────────────────────────────────────────────
+    elseif ($postAction === 'cancel_sub') {
         $subId = safeInt($_POST['sub_id'] ?? 0);
-        $db->prepare("UPDATE subscriptions SET status='cancelled' WHERE id=?")->execute([$subId]);
-        $msg = ['type' => 'success', 'text' => 'Subscription cancelled.'];
+        $db->prepare("UPDATE subscriptions SET status='cancelled' WHERE id=?")
+           ->execute([$subId]);
+        $_SESSION['flash'] = ['type'=>'success','text'=>'Subscription cancelled.'];
     }
 
-    if ($postAction === 'suspend_shop') {
-        $shopId = safeInt($_POST['shop_id'] ?? 0);
-        $db->prepare("UPDATE shops SET status='suspended' WHERE id=?")->execute([$shopId]);
-        $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND status='active'")->execute([$shopId]);
-        $msg = ['type' => 'success', 'text' => 'Shop suspended successfully.'];
+    // ── Delete Subscription (superadmin only) ─────────────────────────────────
+    elseif ($postAction === 'delete_sub') {
+        $subId = safeInt($_POST['sub_id'] ?? 0);
+        if ($subId > 0) {
+            $db->beginTransaction();
+            try {
+                // Delete linked payments first
+                $db->prepare("DELETE FROM payments WHERE subscription_id=?")
+                   ->execute([$subId]);
+                // Delete subscription
+                $db->prepare("DELETE FROM subscriptions WHERE id=?")
+                   ->execute([$subId]);
+                $db->commit();
+                $_SESSION['flash'] = ['type'=>'success','text'=>'Subscription deleted permanently.'];
+            } catch (Exception $e) {
+                $db->rollback();
+                $_SESSION['flash'] = ['type'=>'error','text'=>'Delete failed: '.$e->getMessage()];
+            }
+        }
     }
+
+    // ── Suspend Shop ──────────────────────────────────────────────────────────
+    elseif ($postAction === 'suspend_shop') {
+        $shopId = safeInt($_POST['shop_id'] ?? 0);
+        $db->prepare("UPDATE shops SET status='suspended' WHERE id=?")
+           ->execute([$shopId]);
+        $db->prepare("UPDATE subscriptions SET status='expired'
+                       WHERE shop_id=? AND status='active'")
+           ->execute([$shopId]);
+        $_SESSION['flash'] = ['type'=>'success','text'=>'Shop suspended successfully.'];
+    }
+
+    // ─── PRG: redirect to prevent duplicate on F5 / reload ───────────────────
+    $qs = $filterShopId ? '?shop_id='.$filterShopId : '';
+    header('Location: subscriptions.php'.$qs);
+    exit;
 }
 
-// Get all subscriptions with shop info
-$query = "SELECT s.*, sh.name as shop_name, sh.phone as shop_phone, sh.status as shop_status FROM subscriptions s JOIN shops sh ON sh.id=s.shop_id";
-if ($filterShopId) { $query .= " WHERE s.shop_id=" . (int)$filterShopId; }
+// ─── Flash message (set by POST redirect) ────────────────────────────────────
+$msg = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+
+// ─── Data ─────────────────────────────────────────────────────────────────────
+$today = date('Y-m-d');
+
+$query = "SELECT s.*, sh.name as shop_name, sh.phone as shop_phone, sh.status as shop_status
+          FROM subscriptions s
+          JOIN shops sh ON sh.id = s.shop_id";
+if ($filterShopId) {
+    $query .= " WHERE s.shop_id = " . (int)$filterShopId;
+}
 $query .= " ORDER BY s.created_at DESC";
 $subscriptions = $db->query($query)->fetchAll();
 
-// Get ALL shops (including suspended) for dropdown
 $shops = $db->query("SELECT id, name, status FROM shops ORDER BY name")->fetchAll();
 
-// Selected shop info
 $selectedShop = null;
 if ($filterShopId) {
     $stmt = $db->prepare("SELECT * FROM shops WHERE id=?");
@@ -93,14 +167,12 @@ if ($filterShopId) {
 }
 
 // Stats
-$today = date('Y-m-d');
-$totalActive = count(array_filter($subscriptions, fn($s) => $s['status'] === 'active' && $s['end_date'] >= $today));
-$totalExpired = count(array_filter($subscriptions, fn($s) => $s['end_date'] < $today || $s['status'] === 'expired'));
-$totalRevenue = (float)$db->query("SELECT COALESCE(SUM(amount),0) FROM payments WHERE status='completed'")->fetchColumn();
-$thisMonthRev = (float)$db->prepare("SELECT COALESCE(SUM(amount),0) FROM payments WHERE status='completed' AND strftime('%Y-%m',payment_date)=?")->execute([date('Y-m')]) ? 0 : 0;
-$stmtM = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND strftime('%Y-%m',payment_date)=?");
+$totalActive   = count(array_filter($subscriptions, fn($s)=>$s['status']==='active' && $s['end_date']>=$today));
+$totalExpired  = count(array_filter($subscriptions, fn($s)=>$s['end_date']<$today || $s['status']==='expired'));
+$totalRevenue  = (float)$db->query("SELECT COALESCE(SUM(amount),0) FROM payments WHERE status='completed'")->fetchColumn();
+$stmtM = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND DATE_FORMAT(payment_date, '%Y-%m')=?");
 $stmtM->execute([date('Y-m')]);
-$thisMonthRev = (float)$stmtM->fetch()['t'];
+$thisMonthRev  = (float)$stmtM->fetch()['t'];
 
 adminHeader('Subscriptions', 'subscriptions');
 ?>
@@ -108,7 +180,8 @@ adminHeader('Subscriptions', 'subscriptions');
 <?php if ($msg): ?>
 <div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
     <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <?= htmlspecialchars($msg['text']) ?>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 </div>
 <?php endif; ?>
 
@@ -141,14 +214,14 @@ adminHeader('Subscriptions', 'subscriptions');
     <div class="col-6 col-md-3">
         <div class="stat-card stat-primary">
             <div class="stat-card-icon"><i class="bi bi-cash-stack"></i></div>
-            <div class="stat-card-value">Rs.<?= number_format($totalRevenue/1000, 0) ?>K</div>
+            <div class="stat-card-value">Rs.<?= number_format($totalRevenue/1000,0) ?>K</div>
             <div class="stat-card-label">Total Revenue</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="stat-card stat-warning">
             <div class="stat-card-icon"><i class="bi bi-calendar-month"></i></div>
-            <div class="stat-card-value">Rs.<?= number_format($thisMonthRev/1000, 0) ?>K</div>
+            <div class="stat-card-value">Rs.<?= number_format($thisMonthRev/1000,0) ?>K</div>
             <div class="stat-card-label">This Month</div>
         </div>
     </div>
@@ -157,19 +230,25 @@ adminHeader('Subscriptions', 'subscriptions');
 <!-- Filter & Table -->
 <div class="card">
     <div class="card-header d-flex gap-2 flex-wrap align-items-center">
-        <span class="me-auto"><i class="bi bi-list me-2"></i>Subscription History
+        <span class="me-auto">
+            <i class="bi bi-list me-2"></i>Subscription History
             <?php if ($selectedShop): ?>
-            - <strong><?= htmlspecialchars($selectedShop['name']) ?></strong>
-            <a href="subscriptions.php" class="btn btn-xs btn-outline-secondary ms-2" style="padding:0.15rem 0.4rem;font-size:0.75rem;">× Clear</a>
+            – <strong><?= htmlspecialchars($selectedShop['name']) ?></strong>
+            <a href="subscriptions.php" class="btn btn-xs btn-outline-secondary ms-2"
+               style="padding:0.15rem 0.4rem;font-size:0.75rem;">× Clear</a>
             <?php endif; ?>
         </span>
-        <select class="form-select form-select-sm w-auto" onchange="window.location='/admin/subscriptions.php?shop_id='+this.value">
+        <select class="form-select form-select-sm w-auto"
+                onchange="window.location='/admin/subscriptions.php?shop_id='+this.value">
             <option value="">All Shops</option>
             <?php foreach ($shops as $sh): ?>
-            <option value="<?= $sh['id'] ?>" <?= $filterShopId==$sh['id']?'selected':'' ?>><?= htmlspecialchars($sh['name']) ?></option>
+            <option value="<?= $sh['id'] ?>" <?= $filterShopId==$sh['id']?'selected':'' ?>>
+                <?= htmlspecialchars($sh['name']) ?>
+            </option>
             <?php endforeach; ?>
         </select>
     </div>
+
     <div class="table-responsive">
         <table class="table">
             <thead>
@@ -187,49 +266,91 @@ adminHeader('Subscriptions', 'subscriptions');
             </thead>
             <tbody>
                 <?php foreach ($subscriptions as $i => $sub): ?>
-                <?php $isExpired = $sub['end_date'] < $today; ?>
-                <?php $daysLeft = $isExpired ? 0 : (int)((strtotime($sub['end_date']) - time()) / 86400); ?>
-                <tr class="<?= $isExpired || $sub['status']==='expired' ? 'table-danger' : ($sub['status']==='active' ? 'table-success' : '') ?>">
+                <?php
+                    $isExpired  = ($sub['end_date'] < $today) || $sub['status']==='expired';
+                    $isCancelled= $sub['status'] === 'cancelled';
+                    $isActive   = $sub['status'] === 'active' && !$isExpired;
+                    $daysLeft   = $isActive ? max(0,(int)((strtotime($sub['end_date'])-time())/86400)) : 0;
+
+                    // Row colour
+                    if ($isActive)           $rowClass = 'table-success';
+                    elseif ($isCancelled)    $rowClass = 'table-secondary';
+                    elseif ($isExpired)      $rowClass = 'table-danger';
+                    else                     $rowClass = '';
+                ?>
+                <tr class="<?= $rowClass ?>">
                     <td><?= $i+1 ?></td>
                     <td>
                         <a href="?shop_id=<?= $sub['shop_id'] ?>" class="fw-semibold text-decoration-none">
                             <?= htmlspecialchars($sub['shop_name']) ?>
                         </a>
-                        <?php if ($sub['shop_status'] === 'suspended'): ?>
+                        <?php if ($sub['shop_status']==='suspended'): ?>
                         <span class="badge bg-secondary ms-1" style="font-size:0.65rem;">Suspended</span>
                         <?php endif; ?>
                     </td>
                     <td><?= htmlspecialchars($sub['plan_name']) ?></td>
-                    <td class="fw-bold">Rs. <?= number_format($sub['amount'], 0) ?></td>
+                    <td class="fw-bold">Rs. <?= number_format($sub['amount'],0) ?></td>
                     <td><?= date('d M Y', strtotime($sub['start_date'])) ?></td>
                     <td>
                         <?= date('d M Y', strtotime($sub['end_date'])) ?>
-                        <?php if ($isExpired || $sub['status']==='expired'): ?>
-                        <span class="badge bg-danger ms-1" style="font-size:0.65rem;">EXPIRED</span>
-                        <?php elseif ($sub['status']==='active'): ?>
-                        <span class="badge <?= $daysLeft <= 7 ? 'bg-warning text-dark' : 'bg-success' ?> ms-1" style="font-size:0.65rem;"><?= $daysLeft ?>d left</span>
+                        <?php if ($isExpired): ?>
+                            <span class="badge bg-danger ms-1" style="font-size:0.65rem;">EXPIRED</span>
+                        <?php elseif ($isCancelled): ?>
+                            <span class="badge bg-secondary ms-1" style="font-size:0.65rem;">CANCELLED</span>
+                        <?php elseif ($isActive): ?>
+                            <span class="badge <?= $daysLeft<=7?'bg-warning text-dark':'bg-success' ?> ms-1"
+                                  style="font-size:0.65rem;"><?= $daysLeft ?>d left</span>
                         <?php endif; ?>
                     </td>
                     <td><small><?= htmlspecialchars($sub['payment_method'] ?? 'Cash') ?></small></td>
                     <td>
-                        <span class="badge <?= ($isExpired || $sub['status']==='expired') ? 'status-expired' : ($sub['status']==='active'?'status-active':($sub['status']==='pending'?'status-pending':'status-inactive')) ?>">
-                            <?= ucfirst(($isExpired && $sub['status']==='active') ? 'expired' : $sub['status']) ?>
-                        </span>
+                        <?php
+                        if ($isActive)        echo '<span class="badge status-active">Active</span>';
+                        elseif ($isCancelled) echo '<span class="badge bg-secondary">Cancelled</span>';
+                        elseif ($isExpired)   echo '<span class="badge status-expired">Expired</span>';
+                        else                  echo '<span class="badge bg-secondary">'.ucfirst($sub['status']).'</span>';
+                        ?>
                     </td>
                     <td>
                         <div class="d-flex gap-1 flex-wrap">
-                            <button onclick="renewSub(<?= $sub['shop_id'] ?>, '<?= htmlspecialchars(addslashes($sub['shop_name'])) ?>', <?= $isExpired || $sub['status']==='expired' ? 'true' : 'false' ?>)"
-                                    class="btn btn-xs btn-<?= $isExpired || $sub['status']==='expired' ? 'warning' : 'outline-success' ?>"
-                                    style="padding:0.2rem 0.5rem;font-size:0.72rem;" title="Renew subscription">
-                                <i class="bi bi-arrow-repeat"></i> <?= $isExpired || $sub['status']==='expired' ? 'Renew Now' : 'Extend' ?>
+                            <?php if ($isActive): ?>
+                            <!-- Extend active subscription -->
+                            <button onclick="renewSub(<?= $sub['shop_id'] ?>, '<?= htmlspecialchars(addslashes($sub['shop_name'])) ?>', false)"
+                                    class="btn btn-xs btn-outline-success"
+                                    style="padding:0.2rem 0.5rem;font-size:0.72rem;">
+                                <i class="bi bi-arrow-repeat"></i> Extend
                             </button>
-                            <?php if ($sub['status']==='active' && !$isExpired): ?>
-                            <form method="POST" style="display:inline;" onsubmit="return confirm('Cancel this subscription?')">
-                                <input type="hidden" name="action" value="cancel_sub">
-                                <input type="hidden" name="sub_id" value="<?= $sub['id'] ?>">
-                                <button type="submit" class="btn btn-xs btn-outline-danger" style="padding:0.2rem 0.5rem;font-size:0.72rem;">Cancel</button>
+                            <!-- Cancel active subscription -->
+                            <form method="POST" style="display:inline;"
+                                  onsubmit="return confirm('Cancel this subscription?')">
+                                <input type="hidden" name="action"  value="cancel_sub">
+                                <input type="hidden" name="sub_id"  value="<?= $sub['id'] ?>">
+                                <button type="submit" class="btn btn-xs btn-outline-danger"
+                                        style="padding:0.2rem 0.5rem;font-size:0.72rem;">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
                             </form>
+
+                            <?php elseif ($isExpired || $isCancelled): ?>
+                            <!-- Renew expired/cancelled subscription -->
+                            <button onclick="renewSub(<?= $sub['shop_id'] ?>, '<?= htmlspecialchars(addslashes($sub['shop_name'])) ?>', true)"
+                                    class="btn btn-xs btn-warning"
+                                    style="padding:0.2rem 0.5rem;font-size:0.72rem;">
+                                <i class="bi bi-arrow-repeat"></i> Renew Now
+                            </button>
                             <?php endif; ?>
+
+                            <!-- Delete button (always visible for superadmin) -->
+                            <form method="POST" style="display:inline;"
+                                  onsubmit="return confirm('⚠️ Permanently DELETE this subscription and its payment record?\n\nThis cannot be undone!')">
+                                <input type="hidden" name="action"  value="delete_sub">
+                                <input type="hidden" name="sub_id"  value="<?= $sub['id'] ?>">
+                                <button type="submit" class="btn btn-xs btn-danger"
+                                        style="padding:0.2rem 0.5rem;font-size:0.72rem;"
+                                        title="Delete permanently">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
@@ -247,16 +368,17 @@ adminHeader('Subscriptions', 'subscriptions');
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="subModalTitle"><i class="bi bi-calendar-plus me-2"></i>Add / Renew Subscription</h5>
+                <h5 class="modal-title" id="subModalTitle">
+                    <i class="bi bi-calendar-plus me-2"></i>Add / Renew Subscription
+                </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST">
                 <input type="hidden" name="action" id="subAction" value="add_subscription">
                 <div class="modal-body">
-                    <!-- Expired alert (hidden by default) -->
                     <div id="expiredAlert" class="alert alert-warning py-2 d-none">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                        <strong>Subscription Expired!</strong> This will renew from today.
+                        <strong>Renewing from today</strong> – previous subscription was expired/cancelled.
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Select Shop <span class="text-danger">*</span></label>
@@ -265,7 +387,7 @@ adminHeader('Subscriptions', 'subscriptions');
                             <?php foreach ($shops as $sh): ?>
                             <option value="<?= $sh['id'] ?>" <?= $filterShopId==$sh['id']?'selected':'' ?>>
                                 <?= htmlspecialchars($sh['name']) ?>
-                                <?= $sh['status'] === 'suspended' ? ' [Suspended]' : '' ?>
+                                <?= $sh['status']==='suspended' ? ' [Suspended]' : '' ?>
                             </option>
                             <?php endforeach; ?>
                         </select>
@@ -273,18 +395,20 @@ adminHeader('Subscriptions', 'subscriptions');
                     <div class="row g-3">
                         <div class="col-6">
                             <label class="form-label fw-semibold">Duration</label>
-                            <select class="form-select" name="months" id="subMonths" onchange="updateSubAmount()">
+                            <select class="form-select" name="months" id="subMonths"
+                                    onchange="updateSubAmount()">
                                 <option value="1">1 Month</option>
-                                <option value="3">3 Months (-5%)</option>
-                                <option value="6">6 Months (-10%)</option>
-                                <option value="12">12 Months (-15%)</option>
+                                <option value="3">3 Months (−5%)</option>
+                                <option value="6">6 Months (−10%)</option>
+                                <option value="12">12 Months (−15%)</option>
                             </select>
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold">Amount (PKR) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text fw-bold">Rs.</span>
-                                <input type="number" class="form-control" name="amount" id="subAmount" value="10000" required min="0" step="100">
+                                <input type="number" class="form-control" name="amount"
+                                       id="subAmount" value="10000" required min="0" step="100">
                             </div>
                         </div>
                     </div>
@@ -301,14 +425,15 @@ adminHeader('Subscriptions', 'subscriptions');
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-semibold">Reference No.</label>
-                            <input type="text" class="form-control" name="reference_no" placeholder="TXN ID / Receipt No.">
+                            <input type="text" class="form-control" name="reference_no"
+                                   placeholder="TXN ID / Receipt No.">
                         </div>
                     </div>
                     <div class="mt-3">
                         <label class="form-label fw-semibold">Notes</label>
-                        <textarea class="form-control" name="notes" rows="2" placeholder="Optional notes..."></textarea>
+                        <textarea class="form-control" name="notes" rows="2"
+                                  placeholder="Optional notes..."></textarea>
                     </div>
-                    <!-- Price summary -->
                     <div class="mt-3 p-3 rounded-3" style="background:#f0f4ff;border:1px solid #dde4ff;">
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="text-muted">Total Payable:</span>
@@ -318,8 +443,11 @@ adminHeader('Subscriptions', 'subscriptions');
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-circle me-1"></i>Confirm &amp; Save</button>
+                    <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4" id="subSubmitBtn">
+                        <i class="bi bi-check-circle me-1"></i>Confirm &amp; Save
+                    </button>
                 </div>
             </form>
         </div>
@@ -330,6 +458,11 @@ adminHeader('Subscriptions', 'subscriptions');
 const PRICE_PER_MONTH = <?= SUBSCRIPTION_PRICE ?>;
 
 function showAddSubModal(shopId = null, shopName = null, isExpired = false) {
+    // Reset double-submit guard each time modal is opened
+    const btn = document.getElementById('subSubmitBtn');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Confirm &amp; Save'; }
+    document.querySelector('#subForm')?.removeAttribute('data-submitted');
+
     const modal = new bootstrap.Modal(document.getElementById('addSubModal'));
     if (shopId) {
         document.getElementById('subShopSelect').value = shopId;
@@ -352,8 +485,8 @@ function renewSub(shopId, shopName, isExpired) {
 function updateSubAmount() {
     const months = parseInt(document.getElementById('subMonths').value);
     let discount = 0;
-    if (months === 3) discount = 0.05;
-    else if (months === 6) discount = 0.10;
+    if (months === 3)  discount = 0.05;
+    else if (months === 6)  discount = 0.10;
     else if (months === 12) discount = 0.15;
     const total = Math.round(PRICE_PER_MONTH * months * (1 - discount));
     document.getElementById('subAmount').value = total;
@@ -362,7 +495,21 @@ function updateSubAmount() {
     document.getElementById('subDateInfo').textContent = planLabel + ' plan — valid from today';
 }
 
-// Initial calc
 updateSubAmount();
+
+// JS double-submit guard (server-side PRG is the primary protection)
+const subForm = document.getElementById('addSubModal')?.querySelector('form');
+if (subForm) {
+    subForm.id = 'subForm';
+    subForm.addEventListener('submit', function() {
+        const btn = document.getElementById('subSubmitBtn');
+        if (this.dataset.submitted) { return false; }
+        this.dataset.submitted = 'true';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+        }
+    });
+}
 </script>
 <?php adminFooter(); ?>

@@ -74,7 +74,7 @@ $todayExpenses = $expensesToday->fetchColumn();
 
 // Hourly sales
 $hourlySales = $db->prepare("
-    SELECT strftime('%H', sale_date) as hour, COUNT(*) as cnt, SUM(grand_total) as total
+    SELECT HOUR(sale_date) as hour, COUNT(*) as cnt, SUM(grand_total) as total
     FROM sales WHERE shop_id = ? AND DATE(sale_date) = ?
     GROUP BY hour ORDER BY hour
 ");

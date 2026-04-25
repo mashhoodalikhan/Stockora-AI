@@ -9,33 +9,33 @@ $db = getDB();
 $days7 = $db->query("
     SELECT s.id, s.name, s.phone, s.email, u.email as owner_email,
            sub.end_date, sub.plan_name, sub.amount, sub.months,
-           CAST((julianday(sub.end_date) - julianday('now')) AS INTEGER) as days_left
+           DATEDIFF(sub.end_date, CURDATE()) as days_left
     FROM subscriptions sub
     JOIN shops s ON sub.shop_id = s.id
     LEFT JOIN users u ON u.shop_id = s.id AND u.role = 'owner'
-    WHERE sub.status = 'active' AND sub.end_date BETWEEN DATE('now') AND DATE('now','+7 days')
+    WHERE sub.status = 'active' AND sub.end_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
     ORDER BY sub.end_date ASC
 ")->fetchAll();
 
 $days14 = $db->query("
     SELECT s.id, s.name, s.phone, s.email, u.email as owner_email,
            sub.end_date, sub.plan_name, sub.amount, sub.months,
-           CAST((julianday(sub.end_date) - julianday('now')) AS INTEGER) as days_left
+           DATEDIFF(sub.end_date, CURDATE()) as days_left
     FROM subscriptions sub
     JOIN shops s ON sub.shop_id = s.id
     LEFT JOIN users u ON u.shop_id = s.id AND u.role = 'owner'
-    WHERE sub.status = 'active' AND sub.end_date BETWEEN DATE('now','+7 days') AND DATE('now','+14 days')
+    WHERE sub.status = 'active' AND sub.end_date BETWEEN DATE_ADD(CURDATE(), INTERVAL 7 DAY) AND DATE_ADD(CURDATE(), INTERVAL 14 DAY)
     ORDER BY sub.end_date ASC
 ")->fetchAll();
 
 $expired = $db->query("
     SELECT s.id, s.name, s.phone, u.email as owner_email,
            sub.end_date, sub.plan_name, sub.amount,
-           CAST((julianday('now') - julianday(sub.end_date)) AS INTEGER) as days_expired
+           DATEDIFF(CURDATE(), sub.end_date) as days_expired
     FROM subscriptions sub
     JOIN shops s ON sub.shop_id = s.id
     LEFT JOIN users u ON u.shop_id = s.id AND u.role = 'owner'
-    WHERE sub.status = 'expired' OR (sub.status = 'active' AND sub.end_date < DATE('now'))
+    WHERE sub.status = 'expired' OR (sub.status = 'active' AND sub.end_date < CURDATE())
     GROUP BY s.id
     ORDER BY sub.end_date DESC
     LIMIT 20

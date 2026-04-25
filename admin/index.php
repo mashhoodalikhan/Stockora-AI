@@ -10,7 +10,7 @@ $stats = getAdminDashboardStats();
 $revenueData = [];
 for ($i = 5; $i >= 0; $i--) {
     $month = date('Y-m', strtotime("-{$i} months"));
-    $stmt = $db->prepare("SELECT COALESCE(SUM(amount),0) as total FROM payments WHERE status='completed' AND strftime('%Y-%m',payment_date)=?");
+    $stmt = $db->prepare("SELECT COALESCE(SUM(amount),0) as total FROM payments WHERE status='completed' AND DATE_FORMAT(payment_date, '%Y-%m')=?");
     $stmt->execute([$month]);
     $revenueData[] = ['month' => date('M', strtotime("-{$i} months")), 'total' => (float)$stmt->fetch()['total']];
 }
@@ -27,9 +27,9 @@ $recentShops = $db->query("
     ORDER BY s.created_at DESC LIMIT 6")->fetchAll();
 
 // ── Subscription breakdown ─────────────────────────────────
-$activeSubs  = (int)$db->query("SELECT COUNT(*) FROM subscriptions WHERE status='active' AND end_date>=DATE('now')")->fetchColumn();
-$expiredSubs = (int)$db->query("SELECT COUNT(*) FROM subscriptions WHERE status='expired' OR (status='active' AND end_date<DATE('now'))")->fetchColumn();
-$expiringSoon = (int)$db->query("SELECT COUNT(*) FROM subscriptions WHERE status='active' AND end_date BETWEEN DATE('now') AND DATE('now','+7 days')")->fetchColumn();
+$activeSubs  = (int)$db->query("SELECT COUNT(*) FROM subscriptions WHERE status='active' AND end_date>=CURDATE()")->fetchColumn();
+$expiredSubs = (int)$db->query("SELECT COUNT(*) FROM subscriptions WHERE status='expired' OR (status='active' AND end_date<CURDATE())")->fetchColumn();
+$expiringSoon = (int)$db->query("SELECT COUNT(*) FROM subscriptions WHERE status='active' AND end_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)")->fetchColumn();
 
 // ── Platform GMV (total sales across all shops) ───────────
 $totalGMV = (float)$db->query("SELECT COALESCE(SUM(grand_total),0) FROM sales")->fetchColumn();

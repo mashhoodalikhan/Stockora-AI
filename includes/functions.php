@@ -53,12 +53,16 @@ function requireShop(): void {
 
 function getSubscriptionStatus(int $shopId): string {
     $db = getDB();
-    $stmt = $db->prepare("SELECT status, end_date FROM subscriptions WHERE shop_id = ? ORDER BY end_date DESC LIMIT 1");
-    $stmt->execute([$shopId]);
+    // Check if there's any active subscription (status=active AND end_date >= today)
+    $stmt = $db->prepare("SELECT status, end_date FROM subscriptions WHERE shop_id = ? AND status = 'active' AND end_date >= ? ORDER BY end_date DESC LIMIT 1");
+    $stmt->execute([$shopId, date('Y-m-d')]);
     $sub = $stmt->fetch();
-    if (!$sub) return 'no_subscription';
-    if ($sub['end_date'] < date('Y-m-d')) return 'expired';
-    return $sub['status'];
+    if ($sub) return 'active';
+    // No active sub — check if there was any subscription ever
+    $stmt2 = $db->prepare("SELECT id FROM subscriptions WHERE shop_id = ? ORDER BY end_date DESC LIMIT 1");
+    $stmt2->execute([$shopId]);
+    if (!$stmt2->fetch()) return 'no_subscription';
+    return 'expired';
 }
 
 // Password Hashing

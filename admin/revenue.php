@@ -9,7 +9,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     $filterShop = safeInt($_GET['shop'] ?? 0);
     $where = "WHERE p.status='completed'";
     $params = [];
-    if ($filterMonth) { $where .= " AND strftime('%Y-%m',p.payment_date)=?"; $params[] = $filterMonth; }
+    if ($filterMonth) { $where .= " AND DATE_FORMAT(p.payment_date, '%Y-%m')=?"; $params[] = $filterMonth; }
     if ($filterShop) { $where .= " AND p.shop_id=?"; $params[] = $filterShop; }
     $stmt = $db->prepare("SELECT p.*, s.name as shop_name FROM payments p JOIN shops s ON s.id=p.shop_id $where ORDER BY p.payment_date DESC");
     $stmt->execute($params);
@@ -36,7 +36,7 @@ $shopRevenue = $db->query("SELECT s.name, COALESCE(SUM(p.amount),0) as total FRO
 $yearlyStats = [];
 for ($m = 1; $m <= 12; $m++) {
     $month = date('Y') . '-' . str_pad($m, 2, '0', STR_PAD_LEFT);
-    $stmt = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND strftime('%Y-%m',payment_date)=?");
+    $stmt = $db->prepare("SELECT COALESCE(SUM(amount),0) as t FROM payments WHERE status='completed' AND DATE_FORMAT(payment_date, '%Y-%m')=?");
     $stmt->execute([$month]);
     $yearlyStats[] = ['m' => date('M', mktime(0,0,0,$m,1)), 'v' => (float)$stmt->fetch()['t']];
 }

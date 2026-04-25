@@ -68,7 +68,7 @@ $todayRow = $stmtT->fetch();
 $todaySales = (float)$todayRow['t'];
 $todayCount = (int)$todayRow['c'];
 
-$stmtM = $db->prepare("SELECT COALESCE(SUM(grand_total),0) as t, COUNT(*) as c FROM sales WHERE shop_id=? AND DATE(sale_date)>=DATE('now','-30 days')");
+$stmtM = $db->prepare("SELECT COALESCE(SUM(grand_total),0) as t, COUNT(*) as c FROM sales WHERE shop_id=? AND DATE(sale_date)>=DATE_SUB(CURDATE(), INTERVAL 30 DAY)");
 $stmtM->execute([$shopId]);
 $monthRow = $stmtM->fetch();
 $monthlySales  = (float)$monthRow['t'];
@@ -80,7 +80,7 @@ $stmtTP->execute([$shopId, $today]);
 $todayProfit = (float)$stmtTP->fetch()['p'];
 
 // Monthly profit
-$stmtMP = $db->prepare("SELECT COALESCE(SUM(si.profit),0) as p FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE s.shop_id=? AND DATE(s.sale_date)>=DATE('now','-30 days')");
+$stmtMP = $db->prepare("SELECT COALESCE(SUM(si.profit),0) as p FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE s.shop_id=? AND DATE(s.sale_date)>=DATE_SUB(CURDATE(), INTERVAL 30 DAY)");
 $stmtMP->execute([$shopId]);
 $monthlyProfit = (float)$stmtMP->fetch()['p'];
 
@@ -103,7 +103,7 @@ $topProducts = $db->prepare("SELECT p.name, p.retail_price, p.company_price, p.s
     FROM sale_items si
     JOIN sales s ON s.id=si.sale_id
     JOIN products p ON p.id=si.product_id
-    WHERE s.shop_id=? AND DATE(s.sale_date)>=DATE('now','-30 days')
+    WHERE s.shop_id=? AND DATE(s.sale_date)>=DATE_SUB(CURDATE(), INTERVAL 30 DAY)
     GROUP BY si.product_id ORDER BY qty_sold DESC LIMIT 10");
 $topProducts->execute([$shopId]);
 $topProducts = $topProducts->fetchAll();
@@ -503,7 +503,7 @@ shopHeader('Analytics & Tools', 'analytics');
 <div class="row g-3 mb-4">
     <div class="col-12 col-md-6">
         <?php
-        $payMethods = $db->prepare("SELECT payment_method, COUNT(*) as cnt, COALESCE(SUM(grand_total),0) as amt FROM sales WHERE shop_id=? AND DATE(sale_date)>=DATE('now','-30 days') GROUP BY payment_method");
+        $payMethods = $db->prepare("SELECT payment_method, COUNT(*) as cnt, COALESCE(SUM(grand_total),0) as amt FROM sales WHERE shop_id=? AND DATE(sale_date)>=DATE_SUB(CURDATE(), INTERVAL 30 DAY) GROUP BY payment_method");
         $payMethods->execute([$shopId]);
         $payMethods = $payMethods->fetchAll();
         $totalPayAmt = array_sum(array_column($payMethods,'amt')) ?: 1;
@@ -539,7 +539,7 @@ shopHeader('Analytics & Tools', 'analytics');
     </div>
     <div class="col-12 col-md-6">
         <?php
-        $custTypes = $db->prepare("SELECT sale_type as customer_type, COUNT(*) as cnt, COALESCE(SUM(grand_total),0) as amt FROM sales WHERE shop_id=? AND DATE(sale_date)>=DATE('now','-30 days') GROUP BY sale_type");
+        $custTypes = $db->prepare("SELECT sale_type as customer_type, COUNT(*) as cnt, COALESCE(SUM(grand_total),0) as amt FROM sales WHERE shop_id=? AND DATE(sale_date)>=DATE_SUB(CURDATE(), INTERVAL 30 DAY) GROUP BY sale_type");
         $custTypes->execute([$shopId]);
         $custTypes = $custTypes->fetchAll();
         $totalCustAmt = array_sum(array_column($custTypes,'amt')) ?: 1;

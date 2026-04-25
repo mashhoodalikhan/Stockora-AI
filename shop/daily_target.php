@@ -33,7 +33,7 @@ $last7 = $db->prepare("
            COALESCE(SUM(s.grand_total),0) as achieved
     FROM daily_targets dt
     LEFT JOIN sales s ON s.shop_id=? AND DATE(s.sale_date)=dt.target_date
-    WHERE dt.shop_id=? AND dt.target_date >= DATE('now','-6 days')
+    WHERE dt.shop_id=? AND dt.target_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
     GROUP BY dt.target_date
     ORDER BY dt.target_date ASC
 ");
