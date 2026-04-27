@@ -150,7 +150,10 @@ function getShopSetting(int $shopId, string $key, string $default = ''): string 
 // Set shop settings
 function setShopSetting(int $shopId, string $key, string $value): void {
     $db = getDB();
-    $stmt = $db->prepare("INSERT OR REPLACE INTO settings (shop_id, setting_key, setting_value, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP)");
+    $stmt = $db->prepare("INSERT INTO settings (shop_id, setting_key, setting_value)
+                          VALUES (?, ?, ?)
+                          ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value),
+                                                  updated_at = CURRENT_TIMESTAMP");
     $stmt->execute([$shopId, $key, $value]);
 }
 

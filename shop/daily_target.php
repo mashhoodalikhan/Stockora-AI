@@ -11,7 +11,8 @@ $today = date('Y-m-d');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'set_target') {
     $amount = safeFloat($_POST['target_amount'] ?? 0);
     $date   = sanitize($_POST['target_date'] ?? $today);
-    $db->prepare("INSERT OR REPLACE INTO daily_targets (shop_id,target_date,target_amount) VALUES (?,?,?)")
+    $db->prepare("INSERT INTO daily_targets (shop_id,target_date,target_amount) VALUES (?,?,?)
+                  ON DUPLICATE KEY UPDATE target_amount=VALUES(target_amount)")
        ->execute([$shopId, $date, $amount]);
     header('Location: /shop/daily_target.php?msg=Target+set+successfully&type=success');
     exit;

@@ -68,8 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     
                     $db->commit();
-                    $msg = ['type' => 'success', 'text' => "Shop '{$name}' created successfully! Login: {$email} / {$password}"];
-                    $action = 'list';
+                    // PRG: redirect after successful creation to prevent duplicate on reload
+                    $_SESSION['flash'] = ['type'=>'success','text'=>"Shop '{$name}' created successfully! Login: {$email} / {$password}"];
+                    header('Location: shops.php');
+                    exit;
                 } catch (Exception $e) {
                     $db->rollback();
                     $msg = ['type' => 'error', 'text' => 'Error: ' . $e->getMessage()];
@@ -221,6 +223,11 @@ $shops = $db->query("SELECT s.*, u.email as owner_email, u.last_login,
     ORDER BY s.created_at DESC")->fetchAll();
 
 adminHeader('Manage Shops', 'shops');
+// Also show any flash messages set by PRG
+if (empty($msg) && isset($_SESSION['flash'])) {
+    $msg = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+}
 ?>
 
 <?php if ($msg): ?>

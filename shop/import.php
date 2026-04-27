@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['import_file']['name
             if ($category) {
                 $catKey = strtolower($category);
                 if (!isset($catCache[$catKey])) {
-                    $db->prepare("INSERT OR IGNORE INTO categories (shop_id, name) VALUES (?,?)")->execute([$shopId, $category]);
+                    $db->prepare("INSERT IGNORE INTO categories (shop_id, name) VALUES (?,?)")->execute([$shopId, $category]);
                     $catCache[$catKey] = $db->lastInsertId();
                     if (!$catCache[$catKey]) {
                         $c = $db->prepare("SELECT id FROM categories WHERE shop_id=? AND name=?");

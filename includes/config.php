@@ -1,6 +1,6 @@
 <?php
 // ============================================================
-// Stockora POS Pro — MySQL Configuration
+// Stockora POS Pro — Configuration (MySQL)
 // ============================================================
 
 // ── MySQL Database credentials ───────────────────────────────
@@ -13,7 +13,7 @@ define('DB_CHARSET', 'utf8mb4');
 
 // ── Application constants ────────────────────────────────────
 define('APP_NAME',           'Stockora POS Pro');
-define('APP_VERSION',        '1.0.0');
+define('APP_VERSION',        '2.0.0');
 define('CURRENCY',           'PKR');
 define('PKR_SYMBOL',         'Rs.');
 define('SUBSCRIPTION_PRICE', 10000);   // Monthly base price in PKR
@@ -22,7 +22,7 @@ define('UPLOAD_PATH',        __DIR__ . '/../assets/uploads/');
 define('UPLOAD_URL',         BASE_URL . '/assets/uploads/');
 define('SESSION_TIMEOUT',    3600);
 
-// ── PHP error settings (set to 0 / off in production) ────────
+// ── PHP error settings ───────────────────────────────────────
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 ini_set('log_errors',     1);
@@ -31,7 +31,7 @@ ini_set('log_errors',     1);
 date_default_timezone_set('Asia/Karachi');
 
 // ============================================================
-// MySQL PDO Connection  (singleton)
+// MySQL PDO singleton connection
 // ============================================================
 function getDB(): PDO
 {
@@ -49,9 +49,8 @@ function getDB(): PDO
             ]);
         } catch (PDOException $e) {
             http_response_code(500);
-            die('<h2 style="font-family:sans-serif;color:#c0392b">Database connection failed.</h2>'
-                . '<pre>' . htmlspecialchars($e->getMessage()) . '</pre>'
-                . '<p style="font-family:sans-serif">Check DB_HOST / DB_USER / DB_PASS in includes/config.php</p>');
+            die('<h2>Database connection failed.</h2><pre>' .
+                htmlspecialchars($e->getMessage()) . '</pre>');
         }
     }
     return $pdo;

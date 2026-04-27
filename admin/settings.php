@@ -59,7 +59,7 @@ adminHeader('Settings', 'settings');
                 <div class="mb-3 d-flex justify-content-between border-bottom pb-2"><span class="text-muted">App Name</span><strong><?= APP_NAME ?></strong></div>
                 <div class="mb-3 d-flex justify-content-between border-bottom pb-2"><span class="text-muted">Version</span><strong><?= APP_VERSION ?></strong></div>
                 <div class="mb-3 d-flex justify-content-between border-bottom pb-2"><span class="text-muted">PHP Version</span><strong><?= PHP_VERSION ?></strong></div>
-                <div class="mb-3 d-flex justify-content-between border-bottom pb-2"><span class="text-muted">Database</span><strong>SQLite3</strong></div>
+                <div class="mb-3 d-flex justify-content-between border-bottom pb-2"><span class="text-muted">Database</span><strong>MySQL (MariaDB)</strong></div>
                 <div class="mb-3 d-flex justify-content-between border-bottom pb-2"><span class="text-muted">Subscription Price</span><strong>Rs. <?= number_format(SUBSCRIPTION_PRICE) ?>/month</strong></div>
                 <div class="d-flex justify-content-between"><span class="text-muted">Server Time</span><strong><?= date('d M Y, h:i A') ?></strong></div>
             </div>
