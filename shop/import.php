@@ -5,17 +5,18 @@ require_once '../includes/shop_layout.php';
 
 $shopId = (int)$_SESSION['shop_id'];
 $db = getDB();
-$msg = '';
-$importResults = null;
+// Retrieve import results from session (set after PRG redirect)
+$importResults = $_SESSION['import_results'] ?? null;
+unset($_SESSION['import_results']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['import_file']['name'])) {
     $file = $_FILES['import_file'];
     $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     
     if (!in_array($ext, ['csv', 'txt'])) {
-        $msg = ['type'=>'error','text'=>'Only CSV files are supported. Please export from Excel as CSV.'];
+        redirect('import.php', 'Only CSV files are supported. Please export from Excel as CSV.', 'error');
     } elseif ($file['size'] > 5 * 1024 * 1024) {
-        $msg = ['type'=>'error','text'=>'File too large (max 5MB)'];
+        redirect('import.php', 'File too large (max 5MB).', 'error');
     } else {
         $content = file_get_contents($file['tmp_name']);
         // Handle BOM
@@ -91,7 +92,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_FILES['import_file']['name
            ->execute([$shopId, $file['name'], 'products', count($rows), $imported, $failed, implode("\n", array_slice($errors,0,10)), $_SESSION['user_id']]);
         
         $importResults = ['imported' => $imported, 'failed' => $failed, 'duplicates' => $duplicates, 'errors' => $errors];
-        $msg = ['type'=>'success','text'=>"Import complete! {$imported} products imported, {$failed} failed, {$duplicates} duplicates updated."];
+        $_SESSION['import_results'] = $importResults;
+        redirect('import.php', "Import complete! {$imported} products imported, {$failed} failed, {$duplicates} duplicates updated.");
     }
 }
 
@@ -103,12 +105,7 @@ $history = $history->fetchAll();
 shopHeader('Import Data', 'import');
 ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <?php if ($importResults && !empty($importResults['errors'])): ?>
 <div class="alert alert-warning rounded-3">

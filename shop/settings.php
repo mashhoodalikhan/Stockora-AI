@@ -26,15 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->prepare("UPDATE shops SET phone=?, address=?, city=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$phone, $address, $city, $shopId]);
         }
         
-        // Settings
         $settings = ['thank_you_msg', 'invoice_footer', 'tax_rate', 'show_company_info'];
         foreach ($settings as $key) {
             if (isset($_POST[$key])) {
                 setShopSetting($shopId, $key, sanitize($_POST[$key]));
             }
         }
-        
-        $msg = ['type'=>'success','text'=>'Settings saved successfully!'];
+        redirect('settings.php', 'Settings saved successfully!');
     }
     
     if ($action === 'change_password') {
@@ -43,21 +41,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $confirmPwd = $_POST['confirm_password'] ?? '';
         
         if (!$currentPwd || !$newPwd) {
-            $msg = ['type'=>'error','text'=>'Please fill all password fields'];
+            redirect('settings.php', 'Please fill all password fields', 'error');
         } elseif ($newPwd !== $confirmPwd) {
-            $msg = ['type'=>'error','text'=>'New passwords do not match'];
+            redirect('settings.php', 'New passwords do not match', 'error');
         } elseif (strlen($newPwd) < 6) {
-            $msg = ['type'=>'error','text'=>'Password must be at least 6 characters'];
+            redirect('settings.php', 'Password must be at least 6 characters', 'error');
         } else {
             $stmt = $db->prepare("SELECT password FROM users WHERE id=?");
             $stmt->execute([$_SESSION['user_id']]);
             $user = $stmt->fetch();
-            
             if (!verifyPassword($currentPwd, $user['password'])) {
-                $msg = ['type'=>'error','text'=>'Current password is incorrect'];
+                redirect('settings.php', 'Current password is incorrect', 'error');
             } else {
                 $db->prepare("UPDATE users SET password=? WHERE id=?")->execute([hashPassword($newPwd), $_SESSION['user_id']]);
-                $msg = ['type'=>'success','text'=>'Password changed successfully!'];
+                redirect('settings.php', 'Password changed successfully!');
             }
         }
     }
@@ -71,12 +68,7 @@ $taxRate = getShopSetting($shopId, 'tax_rate', '0');
 shopHeader('Settings', 'settings');
 ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header">
     <h1 class="page-title"><i class="bi bi-gear me-2 text-primary"></i>Shop Settings</h1>

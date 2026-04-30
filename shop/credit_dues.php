@@ -16,30 +16,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $type = in_array($_POST['payment_type']??'', ['payment','credit']) ? $_POST['payment_type'] : 'payment';
         $notes = sanitize($_POST['notes'] ?? '');
         $date = $_POST['payment_date'] ?? date('Y-m-d');
-        
         if ($amount <= 0) {
-            $msg = ['type' => 'error', 'text' => 'Invalid amount.'];
-        } else {
-            $db->prepare("INSERT INTO customer_payments (shop_id, customer_id, amount, payment_type, notes, payment_date) VALUES (?,?,?,?,?,?)")
-               ->execute([$shopId, $customerId, $amount, $type, $notes, $date]);
-            
-            // Update customer dues
-            if ($type === 'payment') {
-                $db->prepare("UPDATE customers SET outstanding_dues = MAX(0, outstanding_dues - ?), last_payment = ?, last_payment_date = ? WHERE id=? AND shop_id=?")
-                   ->execute([$amount, $amount, $date, $customerId, $shopId]);
-            } elseif ($type === 'credit') {
-                $db->prepare("UPDATE customers SET outstanding_dues = outstanding_dues + ? WHERE id=? AND shop_id=?")
-                   ->execute([$amount, $customerId, $shopId]);
-            }
-            $msg = ['type' => 'success', 'text' => 'Payment recorded!'];
+            redirect('credit_dues.php', 'Invalid amount.', 'error');
         }
+        $db->prepare("INSERT INTO customer_payments (shop_id, customer_id, amount, payment_type, notes, payment_date) VALUES (?,?,?,?,?,?)")
+           ->execute([$shopId, $customerId, $amount, $type, $notes, $date]);
+        if ($type === 'payment') {
+            $db->prepare("UPDATE customers SET outstanding_dues = GREATEST(0, outstanding_dues - ?), last_payment = ?, last_payment_date = ? WHERE id=? AND shop_id=?")
+               ->execute([$amount, $amount, $date, $customerId, $shopId]);
+        } elseif ($type === 'credit') {
+            $db->prepare("UPDATE customers SET outstanding_dues = outstanding_dues + ? WHERE id=? AND shop_id=?")
+               ->execute([$amount, $customerId, $shopId]);
+        }
+        redirect('credit_dues.php', 'Payment recorded!');
     }
     
     if ($postAction === 'set_credit_limit') {
         $customerId = safeInt($_POST['customer_id'] ?? 0);
         $limit = safeFloat($_POST['credit_limit'] ?? 0);
         $db->prepare("UPDATE customers SET credit_limit=? WHERE id=? AND shop_id=?")->execute([$limit, $customerId, $shopId]);
-        $msg = ['type' => 'success', 'text' => 'Credit limit updated!'];
+        redirect('credit_dues.php', 'Credit limit updated!');
     }
     
     if ($postAction === 'add_customer_with_dues') {
@@ -47,12 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $phone = sanitize($_POST['phone'] ?? '');
         $dues = safeFloat($_POST['initial_dues'] ?? 0);
         $limit = safeFloat($_POST['credit_limit'] ?? 0);
-        if (!$name) { $msg = ['type' => 'error', 'text' => 'Name required.']; }
-        else {
-            $db->prepare("INSERT INTO customers (shop_id, name, phone, outstanding_dues, credit_limit) VALUES (?,?,?,?,?)")
-               ->execute([$shopId, $name, $phone, $dues, $limit]);
-            $msg = ['type' => 'success', 'text' => 'Customer added!'];
-        }
+        if (!$name) { redirect('credit_dues.php', 'Name required.', 'error'); }
+        $db->prepare("INSERT INTO customers (shop_id, name, phone, outstanding_dues, credit_limit) VALUES (?,?,?,?,?)")
+           ->execute([$shopId, $name, $phone, $dues, $limit]);
+        redirect('credit_dues.php', 'Customer added!');
     }
 }
 
@@ -92,13 +86,7 @@ if ($viewCustomer) {
 
 shopHeader('Customer Credit & Dues', 'credit_dues');
 ?>
-<?php if (isset($msg)): ?>
-<div class="alert alert-<?= $msg['type'] === 'error' ? 'danger' : 'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type'] === 'error' ? 'x-circle' : 'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>

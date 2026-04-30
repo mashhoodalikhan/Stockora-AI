@@ -18,43 +18,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $notes = sanitize($_POST['notes'] ?? '');
     
     if (!$productId || $qty <= 0) {
-        $msg = ['type'=>'error','text'=>'Product and quantity are required'];
-    } else {
-        $db->beginTransaction();
-        try {
-            // Check product belongs to shop
-            $p = $db->prepare("SELECT * FROM products WHERE id=? AND shop_id=?");
-            $p->execute([$productId, $shopId]);
-            $product = $p->fetch();
-            if (!$product) throw new Exception("Product not found");
-            
-            $total = $qty * $unitPrice;
-            
-            // Insert purchase
-            $db->prepare("INSERT INTO purchases (shop_id, product_id, supplier_name, quantity, unit_price, total_amount, purchase_date, invoice_no, notes, created_by) VALUES (?,?,?,?,?,?,?,?,?,?)")
-               ->execute([$shopId, $productId, $supplier, $qty, $unitPrice, $total, $purchaseDate, $invoiceNo, $notes, $_SESSION['user_id']]);
-            
-            $beforeQty = $product['stock_quantity'];
-            $afterQty = $beforeQty + $qty;
-            
-            // Update stock
-            $db->prepare("UPDATE products SET stock_quantity=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$afterQty, $productId]);
-            
-            // Stock movement
-            $db->prepare("INSERT INTO stock_movements (shop_id, product_id, movement_type, quantity, before_quantity, after_quantity, notes, created_by) VALUES (?,?,'purchase',?,?,?,?,?)")
-               ->execute([$shopId, $productId, $qty, $beforeQty, $afterQty, "Purchase from: {$supplier}", $_SESSION['user_id']]);
-            
-            // Update company price if provided
-            if ($unitPrice > 0) {
-                $db->prepare("UPDATE products SET company_price=? WHERE id=?")->execute([$unitPrice, $productId]);
-            }
-            
-            $db->commit();
-            $msg = ['type'=>'success','text'=>"Stock updated! {$product['name']} stock: {$beforeQty} → {$afterQty}"];
-        } catch (Exception $e) {
-            $db->rollback();
-            $msg = ['type'=>'error','text'=>'Error: ' . $e->getMessage()];
+        redirect('purchases.php', 'Product and quantity are required', 'error');
+    }
+    $db->beginTransaction();
+    try {
+        $p = $db->prepare("SELECT * FROM products WHERE id=? AND shop_id=?");
+        $p->execute([$productId, $shopId]);
+        $product = $p->fetch();
+        if (!$product) throw new Exception("Product not found");
+        
+        $total = $qty * $unitPrice;
+        $db->prepare("INSERT INTO purchases (shop_id, product_id, supplier_name, quantity, unit_price, total_amount, purchase_date, invoice_no, notes, created_by) VALUES (?,?,?,?,?,?,?,?,?,?)")
+           ->execute([$shopId, $productId, $supplier, $qty, $unitPrice, $total, $purchaseDate, $invoiceNo, $notes, $_SESSION['user_id']]);
+        
+        $beforeQty = $product['stock_quantity'];
+        $afterQty  = $beforeQty + $qty;
+        $db->prepare("UPDATE products SET stock_quantity=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$afterQty, $productId]);
+        $db->prepare("INSERT INTO stock_movements (shop_id, product_id, movement_type, quantity, before_quantity, after_quantity, notes, created_by) VALUES (?,?,'purchase',?,?,?,?,?)")
+           ->execute([$shopId, $productId, $qty, $beforeQty, $afterQty, "Purchase from: {$supplier}", $_SESSION['user_id']]);
+        if ($unitPrice > 0) {
+            $db->prepare("UPDATE products SET company_price=? WHERE id=?")->execute([$unitPrice, $productId]);
         }
+        $db->commit();
+        redirect('purchases.php', "Stock updated! {$product['name']}: {$beforeQty} → {$afterQty}");
+    } catch (Exception $e) {
+        $db->rollback();
+        redirect('purchases.php', 'Error: ' . $e->getMessage(), 'error');
     }
 }
 
@@ -69,12 +58,7 @@ $purchases = $purchases->fetchAll();
 shopHeader('Purchase Entry', 'purchases');
 ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header">
     <h1 class="page-title"><i class="bi bi-truck me-2 text-primary"></i>Purchase Entry</h1>

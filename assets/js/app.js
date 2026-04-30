@@ -1,211 +1,263 @@
 // =====================================================
-// Stockora POS Pro - Main JavaScript
+// Stockora POS Pro - Main JavaScript v3.0
+// Full Mobile Responsive Support
 // =====================================================
 
-// Sidebar Toggle
+// ── Sidebar Toggle ──────────────────────────────────
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
     sidebar.classList.toggle('open');
     overlay.classList.toggle('open');
+    // Prevent body scroll when sidebar open on mobile
+    document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
 }
 
 function closeSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
     sidebar.classList.remove('open');
     overlay.classList.remove('open');
+    document.body.style.overflow = '';
 }
 
-// Close sidebar on escape key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSidebar();
-});
+// Close sidebar on Escape
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
 
-// Auto-dismiss alerts
+// Close sidebar when a nav link is clicked on mobile
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth <= 991) {
+        document.querySelectorAll('.nav-item-link').forEach(link => {
+            link.addEventListener('click', () => closeSidebar());
+        });
+    }
+
+    // Swipe-to-open/close sidebar
+    initSidebarSwipe();
+
+    // Auto-dismiss alerts after 5s
     setTimeout(() => {
         document.querySelectorAll('.alert-dismissible').forEach(alert => {
-            const bsAlert = new bootstrap.Alert(alert);
-            if (bsAlert) bsAlert.close();
+            try { new bootstrap.Alert(alert).close(); } catch(e) {}
         });
     }, 5000);
+
+    // Init tooltips (desktop only)
+    if (window.innerWidth > 768) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+            new bootstrap.Tooltip(el, { trigger: 'hover' });
+        });
+    }
+
+    // Prevent negative number inputs
+    document.addEventListener('input', (e) => {
+        if (e.target.type === 'number' && e.target.min === '0') {
+            if (parseFloat(e.target.value) < 0) e.target.value = 0;
+        }
+    });
 });
 
-// Toast notification
-function showToast(message, type = 'success', duration = 3000) {
+// ── Swipe gesture for sidebar ───────────────────────
+function initSidebarSwipe() {
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+        // Only horizontal swipes (dx > 60px, dy < 80px)
+        if (dy > 80) return;
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        // Swipe right from left edge → open
+        if (dx > 60 && touchStartX < 30 && !sidebar.classList.contains('open')) {
+            toggleSidebar();
+        }
+        // Swipe left → close
+        if (dx < -60 && sidebar.classList.contains('open')) {
+            closeSidebar();
+        }
+    }, { passive: true });
+}
+
+// ── Toast notification ──────────────────────────────
+function showToast(message, type = 'success', duration = 3500) {
     const existing = document.getElementById('globalToast');
     if (existing) existing.remove();
 
-    const icons = { success: 'check-circle-fill', danger: 'x-circle-fill', warning: 'exclamation-triangle-fill', info: 'info-circle-fill' };
+    const icons  = { success: 'check-circle-fill', danger: 'x-circle-fill', warning: 'exclamation-triangle-fill', info: 'info-circle-fill' };
+    const colors = { success: '#28c76f', danger: '#ea5455', warning: '#ff9f43', info: '#00cfe8' };
+
     const toast = document.createElement('div');
     toast.id = 'globalToast';
+
+    // On mobile: bottom toast; on desktop: top-right
+    const isMobile = window.innerWidth <= 575;
     toast.style.cssText = `
-        position: fixed; top: 1rem; right: 1rem; z-index: 9999;
-        background: white; border-radius: 12px; padding: 1rem 1.25rem;
-        box-shadow: 0 8px 30px rgba(0,0,0,0.2); min-width: 280px;
-        display: flex; align-items: center; gap: 0.75rem;
-        border-left: 4px solid var(--${type === 'success' ? 'success' : type === 'danger' ? 'danger' : 'warning'});
-        animation: slideIn 0.3s ease;
-        max-width: calc(100vw - 2rem);
+        position: fixed;
+        ${isMobile ? 'bottom: 80px; left: .75rem; right: .75rem;' : 'top: 1rem; right: 1rem; min-width: 280px; max-width: 360px;'}
+        z-index: 9999;
+        background: white; border-radius: 12px; padding: .85rem 1.1rem;
+        box-shadow: 0 8px 32px rgba(0,0,0,.22);
+        display: flex; align-items: center; gap: .7rem;
+        border-left: 4px solid ${colors[type] || colors.success};
+        animation: toastSlideIn .3s ease;
     `;
 
-    const colors = { success: '#28c76f', danger: '#ea5455', warning: '#ff9f43', info: '#00cfe8' };
     toast.innerHTML = `
-        <i class="bi bi-${icons[type] || icons.success}" style="color:${colors[type] || colors.success}; font-size:1.3rem; flex-shrink:0;"></i>
-        <span style="flex:1; font-size:0.9rem; font-weight:500;">${message}</span>
-        <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#999;cursor:pointer;font-size:1.1rem;padding:0;line-height:1;">&times;</button>
+        <i class="bi bi-${icons[type]||icons.success}" style="color:${colors[type]||colors.success};font-size:1.25rem;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:.875rem;font-weight:500;">${message}</span>
+        <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#999;cursor:pointer;font-size:1.1rem;padding:0;line-height:1;flex-shrink:0;">&times;</button>
     `;
 
-    const style = document.createElement('style');
-    style.textContent = `@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }`;
-    document.head.appendChild(style);
+    if (!document.getElementById('toastStyle')) {
+        const s = document.createElement('style');
+        s.id = 'toastStyle';
+        s.textContent = `@keyframes toastSlideIn {
+            from { transform: ${isMobile ? 'translateY(20px)' : 'translateX(100%)'}; opacity:0; }
+            to   { transform: translateY(0) translateX(0); opacity:1; }
+        }`;
+        document.head.appendChild(s);
+    }
 
     document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), duration);
+    setTimeout(() => { if (toast.parentElement) toast.remove(); }, duration);
 }
 
-// Confirm dialog
-function confirmAction(message, callback) {
-    const modal = document.createElement('div');
-    modal.innerHTML = `
-        <div class="modal fade" id="confirmModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered modal-sm">
-                <div class="modal-content">
-                    <div class="modal-body text-center p-4">
-                        <i class="bi bi-question-circle-fill text-warning" style="font-size:3rem;"></i>
-                        <h5 class="mt-3 mb-2">Confirm Action</h5>
-                        <p class="text-muted mb-4">${message}</p>
-                        <div class="d-flex gap-2 justify-content-center">
-                            <button class="btn btn-outline-secondary" onclick="document.getElementById('confirmModal').remove()">Cancel</button>
-                            <button class="btn btn-danger" id="confirmYes">Yes, Proceed</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-    document.body.appendChild(modal.firstElementChild);
-    const m = new bootstrap.Modal(document.getElementById('confirmModal'));
-    m.show();
-    document.getElementById('confirmYes').onclick = () => {
-        m.hide();
-        document.getElementById('confirmModal').addEventListener('hidden.bs.modal', () => {
-            document.getElementById('confirmModal').remove();
-            callback();
-        });
-    };
-}
-
-// Format number — no trailing .00 (2200 → "2,200", 2200.50 → "2,200.50")
+// ── Format helpers ──────────────────────────────────
 function fmtNum(amount) {
     const n = parseFloat(amount || 0);
     const rounded = Math.round(n * 100) / 100;
     const int = Math.floor(rounded);
-    if (rounded === int) {
-        return int.toLocaleString('en-PK');
-    }
-    return rounded.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return rounded === int
+        ? int.toLocaleString('en-PK')
+        : rounded.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+function formatCurrency(amount) { return 'Rs. ' + fmtNum(amount); }
+function formatNumber(num)      { return parseFloat(num || 0).toLocaleString('en-PK'); }
 
-// Format currency — Rs. prefix, no trailing .00
-function formatCurrency(amount) {
-    return 'Rs. ' + fmtNum(amount);
-}
-
-// Format number
-function formatNumber(num) {
-    return parseFloat(num || 0).toLocaleString('en-PK');
-}
-
-// API helper
+// ── API helper ──────────────────────────────────────
 async function apiCall(url, method = 'GET', data = null) {
-    const options = {
-        method,
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-    };
-    if (data && method !== 'GET') {
-        options.body = JSON.stringify(data);
-    }
+    const opts = { method, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } };
+    if (data && method !== 'GET') opts.body = JSON.stringify(data);
     try {
-        const response = await fetch(url, options);
-        return await response.json();
-    } catch (error) {
-        console.error('API Error:', error);
-        return { success: false, error: error.message };
+        const res = await fetch(url, opts);
+        return await res.json();
+    } catch (err) {
+        console.error('API Error:', err);
+        return { success: false, error: err.message };
     }
 }
 
-// Search/filter table rows
+// ── Table search/filter ─────────────────────────────
 function filterTable(inputId, tableId) {
-    const input = document.getElementById(inputId);
-    const filter = input.value.toLowerCase();
-    const table = document.getElementById(tableId);
-    const rows = table.getElementsByTagName('tr');
-    for (let i = 1; i < rows.length; i++) {
-        const text = rows[i].textContent.toLowerCase();
-        rows[i].style.display = text.includes(filter) ? '' : 'none';
-    }
+    const input  = document.getElementById(inputId);
+    const filter = (input?.value || '').toLowerCase();
+    const table  = document.getElementById(tableId);
+    if (!table) return;
+    Array.from(table.getElementsByTagName('tr')).slice(1).forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+    });
 }
 
-// Debounce
+// ── Debounce ────────────────────────────────────────
 function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => func(...args), wait);
-    };
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => func(...args), wait); };
 }
 
-// Print invoice
-function printInvoice() {
-    window.print();
-}
+// ── Print invoice ───────────────────────────────────
+function printInvoice() { window.print(); }
 
-// Barcode scanner input detection
-let barcodeBuffer = '';
-let barcodeTimeout = null;
+// ── Barcode scanner ─────────────────────────────────
+let barcodeBuffer = '', barcodeTimer = null;
 function enableBarcodeScanner(callback) {
     document.addEventListener('keypress', (e) => {
-        if (barcodeTimeout) clearTimeout(barcodeTimeout);
+        if (barcodeTimer) clearTimeout(barcodeTimer);
         if (e.key === 'Enter') {
-            if (barcodeBuffer.length > 3) {
-                callback(barcodeBuffer);
-            }
+            if (barcodeBuffer.length > 3) callback(barcodeBuffer);
             barcodeBuffer = '';
         } else {
             barcodeBuffer += e.key;
-            barcodeTimeout = setTimeout(() => { barcodeBuffer = ''; }, 100);
+            barcodeTimer = setTimeout(() => { barcodeBuffer = ''; }, 120);
         }
     });
 }
 
-// Copy to clipboard
+// ── Clipboard ───────────────────────────────────────
 function copyToClipboard(text) {
-    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'info'));
+    navigator.clipboard.writeText(text).then(() => showToast('Copied!', 'info'));
 }
 
-// Loading state for buttons
+// ── Button loading state ────────────────────────────
 function setLoading(btn, loading) {
     if (loading) {
         btn.disabled = true;
         btn.dataset.originalHtml = btn.innerHTML;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Loading...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Loading…';
     } else {
         btn.disabled = false;
         btn.innerHTML = btn.dataset.originalHtml || btn.innerHTML;
     }
 }
 
-// Initialize all tooltips
-document.addEventListener('DOMContentLoaded', () => {
-    const tooltipEls = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-    tooltipEls.forEach(el => new bootstrap.Tooltip(el, { trigger: 'hover' }));
-});
+// ── Confirm dialog (mobile-friendly) ───────────────
+function confirmAction(message, callback) {
+    // Remove existing
+    document.getElementById('confirmModal')?.remove();
 
-// Number input prevention for negative
-document.addEventListener('input', (e) => {
-    if (e.target.type === 'number' && e.target.min === '0') {
-        if (parseFloat(e.target.value) < 0) e.target.value = 0;
+    const div = document.createElement('div');
+    div.innerHTML = `
+        <div class="modal fade" id="confirmModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered" style="max-width:min(92vw,360px)">
+                <div class="modal-content">
+                    <div class="modal-body text-center p-4">
+                        <i class="bi bi-question-circle-fill text-warning" style="font-size:2.8rem;"></i>
+                        <h5 class="mt-3 mb-2" style="font-size:1rem;">Confirm Action</h5>
+                        <p class="text-muted mb-4" style="font-size:.875rem;">${message}</p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button class="btn btn-outline-secondary btn-sm px-4"
+                                    onclick="bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide()">
+                                Cancel
+                            </button>
+                            <button class="btn btn-danger btn-sm px-4" id="confirmYes">Confirm</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    document.body.appendChild(div.firstElementChild);
+    const m = new bootstrap.Modal(document.getElementById('confirmModal'));
+    m.show();
+    document.getElementById('confirmYes').onclick = () => {
+        m.hide();
+        document.getElementById('confirmModal').addEventListener('hidden.bs.modal', () => {
+            document.getElementById('confirmModal')?.remove();
+            callback();
+        }, { once: true });
+    };
+}
+
+// ── Responsive table: make every .table-responsive
+//    show a subtle scroll hint on mobile ────────────
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth <= 767) {
+        document.querySelectorAll('.table-responsive').forEach(wrap => {
+            if (wrap.scrollWidth > wrap.clientWidth) {
+                const hint = document.createElement('div');
+                hint.style.cssText = 'text-align:center;font-size:.7rem;color:#aaa;padding:.25rem;';
+                hint.innerHTML = '<i class="bi bi-arrow-left-right"></i> Scroll to see more';
+                wrap.parentNode.insertBefore(hint, wrap);
+                // Remove hint after first scroll
+                wrap.addEventListener('scroll', () => hint.remove(), { once: true });
+            }
+        });
     }
 });

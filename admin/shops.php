@@ -23,60 +23,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $subMonths = safeInt($_POST['sub_months'] ?? 1);
         
         if (!$name || !$email || !$password) {
-            $msg = ['type' => 'error', 'text' => 'Shop name, email and password are required.'];
-        } else {
-            // Check email unique
-            $stmt = $db->prepare("SELECT id FROM users WHERE email = ?");
-            $stmt->execute([$email]);
-            if ($stmt->fetch()) {
-                $msg = ['type' => 'error', 'text' => 'Email already in use.'];
-            } else {
-                // Handle logo upload
-                $logo = null;
-                if (!empty($_FILES['logo']['name'])) {
-                    $logo = uploadLogo($_FILES['logo'], 'shop');
-                }
-                
-                $db->beginTransaction();
-                try {
-                    // Create shop
-                    $stmt = $db->prepare("INSERT INTO shops (name, owner_name, email, phone, address, city, logo, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'active')");
-                    $stmt->execute([$name, $ownerName, $email, $phone, $address, $city, $logo]);
-                    $newShopId = $db->lastInsertId();
-                    
-                    // Create user
-                    $stmt = $db->prepare("INSERT INTO users (shop_id, name, email, password, role, status) VALUES (?, ?, ?, ?, 'owner', 'active')");
-                    $stmt->execute([$newShopId, $ownerName, $email, hashPassword($password)]);
-                    
-                    // Create subscription
-                    if ($subMonths > 0) {
-                        $startDate = date('Y-m-d');
-                        // Exact fixed days: 1M=30d, 3M=90d, 6M=180d, 12M=365d
-                        $planDays = [1=>30, 3=>90, 6=>180, 12=>365];
-                        $daysToAdd = $planDays[$subMonths] ?? ($subMonths * 30);
-                        $endDate = date('Y-m-d', strtotime($startDate) + ($daysToAdd * 86400));
-                        $amount = SUBSCRIPTION_PRICE * $subMonths;
-                        $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
-                        $planLabel = $planNames[$subMonths] ?? $subMonths.' Months';
-                        $stmt = $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, created_by) VALUES (?, ?, ?, ?, ?, 'active', ?)");
-                        $stmt->execute([$newShopId, $planLabel, $amount, $startDate, $endDate, $_SESSION['admin_id']]);
-                        $subId = $db->lastInsertId();
-                        
-                        // Record payment
-                        $stmt = $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_date, status, created_by) VALUES (?, ?, ?, ?, 'completed', ?)");
-                        $stmt->execute([$newShopId, $subId, $amount, $startDate, $_SESSION['admin_id']]);
-                    }
-                    
-                    $db->commit();
-                    // PRG: redirect after successful creation to prevent duplicate on reload
-                    $_SESSION['flash'] = ['type'=>'success','text'=>"Shop '{$name}' created successfully! Login: {$email} / {$password}"];
-                    header('Location: shops.php');
-                    exit;
-                } catch (Exception $e) {
-                    $db->rollback();
-                    $msg = ['type' => 'error', 'text' => 'Error: ' . $e->getMessage()];
-                }
+            redirect('shops.php', 'Shop name, email and password are required.', 'error');
+        }
+        // Check email unique
+        $stmt = $db->prepare("SELECT id FROM users WHERE email = ?");
+        $stmt->execute([$email]);
+        if ($stmt->fetch()) {
+            redirect('shops.php', 'Email already in use.', 'error');
+        }
+        $logo = null;
+        if (!empty($_FILES['logo']['name'])) { $logo = uploadLogo($_FILES['logo'], 'shop'); }
+        $db->beginTransaction();
+        try {
+            $stmt = $db->prepare("INSERT INTO shops (name, owner_name, email, phone, address, city, logo, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'active')");
+            $stmt->execute([$name, $ownerName, $email, $phone, $address, $city, $logo]);
+            $newShopId = $db->lastInsertId();
+            $stmt = $db->prepare("INSERT INTO users (shop_id, name, email, password, role, status) VALUES (?, ?, ?, ?, 'owner', 'active')");
+            $stmt->execute([$newShopId, $ownerName, $email, hashPassword($password)]);
+            if ($subMonths > 0) {
+                $startDate = date('Y-m-d');
+                $planDays  = [1=>30, 3=>90, 6=>180, 12=>365];
+                $daysToAdd = $planDays[$subMonths] ?? ($subMonths * 30);
+                $endDate   = date('Y-m-d', strtotime($startDate) + ($daysToAdd * 86400));
+                $amount    = SUBSCRIPTION_PRICE * $subMonths;
+                $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
+                $planLabel = $planNames[$subMonths] ?? $subMonths.' Months';
+                $stmt = $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, start_date, end_date, status, created_by) VALUES (?, ?, ?, ?, ?, 'active', ?)");
+                $stmt->execute([$newShopId, $planLabel, $amount, $startDate, $endDate, $_SESSION['admin_id']]);
+                $subId = $db->lastInsertId();
+                $stmt = $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_date, status, created_by) VALUES (?, ?, ?, ?, 'completed', ?)");
+                $stmt->execute([$newShopId, $subId, $amount, $startDate, $_SESSION['admin_id']]);
             }
+            $db->commit();
+            redirect('shops.php', "Shop '{$name}' created! Login: {$email} / {$password}");
+        } catch (Exception $e) {
+            $db->rollback();
+            redirect('shops.php', 'Error: ' . $e->getMessage(), 'error');
         }
     }
     
@@ -89,12 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $city = sanitize($_POST['city'] ?? '');
         $status = in_array($_POST['status'] ?? '', ['active','inactive','suspended']) ? $_POST['status'] : 'active';
         $newPassword = $_POST['new_password'] ?? '';
-        
         $logo = null;
-        if (!empty($_FILES['logo']['name'])) {
-            $logo = uploadLogo($_FILES['logo'], 'shop');
-        }
-        
+        if (!empty($_FILES['logo']['name'])) { $logo = uploadLogo($_FILES['logo'], 'shop'); }
         $db->beginTransaction();
         try {
             if ($logo) {
@@ -102,65 +80,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $db->prepare("UPDATE shops SET name=?, owner_name=?, phone=?, address=?, city=?, status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$name, $ownerName, $phone, $address, $city, $status, $id]);
             }
-            
             if ($newPassword) {
                 $db->prepare("UPDATE users SET password=? WHERE shop_id=? AND role='owner'")->execute([hashPassword($newPassword), $id]);
             }
-            
             $db->commit();
-            $msg = ['type' => 'success', 'text' => 'Shop updated successfully!'];
-            $action = 'list';
+            redirect('shops.php', 'Shop updated successfully!');
         } catch (Exception $e) {
             $db->rollback();
-            $msg = ['type' => 'error', 'text' => 'Update failed: ' . $e->getMessage()];
+            redirect('shops.php', 'Update failed: ' . $e->getMessage(), 'error');
         }
     }
     
     if ($postAction === 'delete_shop') {
         $id = safeInt($_POST['shop_id'] ?? 0);
         $db->prepare("DELETE FROM shops WHERE id=?")->execute([$id]);
-        $msg = ['type' => 'success', 'text' => 'Shop deleted.'];
-        $action = 'list';
+        redirect('shops.php', 'Shop deleted.');
     }
     
     if ($postAction === 'toggle_status') {
         $id = safeInt($_POST['shop_id'] ?? 0);
         $db->prepare("UPDATE shops SET status = CASE WHEN status='active' THEN 'inactive' ELSE 'active' END WHERE id=?")->execute([$id]);
-        header('Location: /admin/shops.php?msg=Status+updated&type=success');
-        exit;
+        redirect('shops.php', 'Status updated.');
     }
     
-    // SA-NEW-1: Suspend shop with reason
     if ($postAction === 'suspend_shop') {
         $id = safeInt($_POST['shop_id'] ?? 0);
         $reason = sanitize($_POST['suspend_reason'] ?? 'No reason given');
         $db->prepare("UPDATE shops SET status='suspended', notes=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$reason, $id]);
-        $msg = ['type' => 'success', 'text' => 'Shop suspended. Reason saved.'];
-        $action = 'list';
+        redirect('shops.php', 'Shop suspended. Reason saved.');
     }
     
-    // SA-NEW-2: Unsuspend shop
     if ($postAction === 'unsuspend_shop') {
         $id = safeInt($_POST['shop_id'] ?? 0);
         $db->prepare("UPDATE shops SET status='active', notes=NULL, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$id]);
-        $msg = ['type' => 'success', 'text' => 'Shop reactivated successfully!'];
-        $action = 'list';
+        redirect('shops.php', 'Shop reactivated successfully!');
     }
     
-    // SA-NEW-3: Reset shop owner password
     if ($postAction === 'reset_password') {
         $id = safeInt($_POST['shop_id'] ?? 0);
         $newPass = trim($_POST['new_password'] ?? '');
         if (strlen($newPass) < 6) {
-            $msg = ['type' => 'error', 'text' => 'Password must be at least 6 characters.'];
-        } else {
-            $db->prepare("UPDATE users SET password=?, updated_at=CURRENT_TIMESTAMP WHERE shop_id=? AND role='owner'")->execute([hashPassword($newPass), $id]);
-            $msg = ['type' => 'success', 'text' => "Password reset successfully! New password: {$newPass}"];
+            redirect('shops.php', 'Password must be at least 6 characters.', 'error');
         }
-        $action = 'list';
+        $db->prepare("UPDATE users SET password=?, updated_at=CURRENT_TIMESTAMP WHERE shop_id=? AND role='owner'")->execute([hashPassword($newPass), $id]);
+        redirect('shops.php', "Password reset! New: {$newPass}");
     }
     
-    // SA-NEW-4: Quick payment recording
     if ($postAction === 'quick_payment') {
         $id = safeInt($_POST['shop_id'] ?? 0);
         $amt = safeFloat($_POST['payment_amount'] ?? 0);
@@ -168,39 +133,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ref = sanitize($_POST['payment_ref'] ?? '');
         $months = safeInt($_POST['payment_months'] ?? 1);
         $notes = sanitize($_POST['payment_notes'] ?? '');
-        if ($amt <= 0) {
-            $msg = ['type' => 'error', 'text' => 'Invalid payment amount.'];
-        } else {
-            // Find latest subscription to extend from
-            $latestSub = $db->prepare("SELECT * FROM subscriptions WHERE shop_id=? ORDER BY end_date DESC LIMIT 1");
-            $latestSub->execute([$id]);
-            $sub = $latestSub->fetch();
-            $startDate = ($sub && $sub['end_date'] >= date('Y-m-d')) ? $sub['end_date'] : date('Y-m-d');
-            // Exact fixed days: 1M=30d, 3M=90d, 6M=180d, 12M=365d
-            $planDays = [1=>30, 3=>90, 6=>180, 12=>365];
-            $daysToAdd = $planDays[$months] ?? ($months * 30);
-            $endDate = date('Y-m-d', strtotime($startDate) + ($daysToAdd * 86400));
-            $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
-            $planLabel = $planNames[$months] ?? $months.' Months';
-            $db->beginTransaction();
-            try {
-                $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, months, start_date, end_date, status, created_by) VALUES (?,?,?,?,?,?,'active',?)")
-                    ->execute([$id, $planLabel, $amt, $months, $startDate, $endDate, $_SESSION['admin_id']]);
-                $subId = $db->lastInsertId();
-                // Mark only truly expired subs as expired (not future stacked ones)
-                $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND end_date < ? AND status='active'")->execute([$id, date('Y-m-d')]);
-                // Reactivate shop
-                $db->prepare("UPDATE shops SET status='active' WHERE id=?")->execute([$id]);
-                $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_method, reference_no, notes, payment_date, status, created_by) VALUES (?,?,?,?,?,?,?,'completed',?)")
-                    ->execute([$id, $subId, $amt, $method, $ref, $notes, date('Y-m-d'), $_SESSION['admin_id']]);
-                $db->commit();
-                $msg = ['type' => 'success', 'text' => "Payment recorded! Subscription extended to " . date('d M Y', strtotime($endDate))];
-            } catch (Exception $e) {
-                $db->rollback();
-                $msg = ['type' => 'error', 'text' => 'Error: ' . $e->getMessage()];
-            }
+        if ($amt <= 0) { redirect('shops.php', 'Invalid payment amount.', 'error'); }
+        $latestSub = $db->prepare("SELECT * FROM subscriptions WHERE shop_id=? ORDER BY end_date DESC LIMIT 1");
+        $latestSub->execute([$id]);
+        $sub = $latestSub->fetch();
+        $startDate = ($sub && $sub['end_date'] >= date('Y-m-d')) ? $sub['end_date'] : date('Y-m-d');
+        $planDays  = [1=>30, 3=>90, 6=>180, 12=>365];
+        $daysToAdd = $planDays[$months] ?? ($months * 30);
+        $endDate   = date('Y-m-d', strtotime($startDate) + ($daysToAdd * 86400));
+        $planNames = [1=>'1 Month',3=>'3 Months',6=>'6 Months',12=>'12 Months'];
+        $planLabel = $planNames[$months] ?? $months.' Months';
+        $db->beginTransaction();
+        try {
+            $db->prepare("INSERT INTO subscriptions (shop_id, plan_name, amount, months, start_date, end_date, status, created_by) VALUES (?,?,?,?,?,?,'active',?)")
+               ->execute([$id, $planLabel, $amt, $months, $startDate, $endDate, $_SESSION['admin_id']]);
+            $subId = $db->lastInsertId();
+            $db->prepare("UPDATE subscriptions SET status='expired' WHERE shop_id=? AND end_date < ? AND status='active'")->execute([$id, date('Y-m-d')]);
+            $db->prepare("UPDATE shops SET status='active' WHERE id=?")->execute([$id]);
+            $db->prepare("INSERT INTO payments (shop_id, subscription_id, amount, payment_method, reference_no, notes, payment_date, status, created_by) VALUES (?,?,?,?,?,?,?,'completed',?)")
+               ->execute([$id, $subId, $amt, $method, $ref, $notes, date('Y-m-d'), $_SESSION['admin_id']]);
+            $db->commit();
+            redirect('shops.php', 'Payment recorded! Sub extended to ' . date('d M Y', strtotime($endDate)));
+        } catch (Exception $e) {
+            $db->rollback();
+            redirect('shops.php', 'Error: ' . $e->getMessage(), 'error');
         }
-        $action = 'list';
     }
 }
 
@@ -223,20 +180,9 @@ $shops = $db->query("SELECT s.*, u.email as owner_email, u.last_login,
     ORDER BY s.created_at DESC")->fetchAll();
 
 adminHeader('Manage Shops', 'shops');
-// Also show any flash messages set by PRG
-if (empty($msg) && isset($_SESSION['flash'])) {
-    $msg = $_SESSION['flash'];
-    unset($_SESSION['flash']);
-}
 ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type'] === 'error' ? 'danger' : 'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type'] === 'error' ? 'x-circle' : 'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>

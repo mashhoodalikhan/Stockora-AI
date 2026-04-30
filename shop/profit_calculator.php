@@ -17,26 +17,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $priceField = in_array($_POST['price_field'] ?? '', ['retail_price','wholesale_price','company_price']) ? $_POST['price_field'] : 'retail_price';
         
         if ($updateValue <= 0) {
-            $msg = ['type' => 'error', 'text' => 'Please enter a valid value.'];
-        } else {
-            $whereClause = "shop_id = $shopId";
-            if ($catId) $whereClause .= " AND category_id = $catId";
-            
-            if ($updateType === 'percent_increase') {
-                $sql = "UPDATE products SET {$priceField} = ROUND({$priceField} * (1 + {$updateValue}/100), 2) WHERE {$whereClause}";
-            } elseif ($updateType === 'percent_decrease') {
-                $sql = "UPDATE products SET {$priceField} = ROUND({$priceField} * (1 - {$updateValue}/100), 2) WHERE {$whereClause}";
-            } elseif ($updateType === 'fixed_increase') {
-                $sql = "UPDATE products SET {$priceField} = ROUND({$priceField} + {$updateValue}, 2) WHERE {$whereClause}";
-            } elseif ($updateType === 'fixed_decrease') {
-                $sql = "UPDATE products SET {$priceField} = ROUND(MAX({$priceField} - {$updateValue}, 1), 2) WHERE {$whereClause}";
-            } else { // set_fixed
-                $sql = "UPDATE products SET {$priceField} = {$updateValue} WHERE {$whereClause}";
-            }
-            
-            $affected = $db->exec($sql);
-            $msg = ['type' => 'success', 'text' => "Updated {$affected} products successfully!"];
+            redirect('profit_calculator.php', 'Please enter a valid value.', 'error');
         }
+        $whereClause = "shop_id = $shopId";
+        if ($catId) $whereClause .= " AND category_id = $catId";
+        
+        if ($updateType === 'percent_increase') {
+            $sql = "UPDATE products SET {$priceField} = ROUND({$priceField} * (1 + {$updateValue}/100), 2) WHERE {$whereClause}";
+        } elseif ($updateType === 'percent_decrease') {
+            $sql = "UPDATE products SET {$priceField} = ROUND({$priceField} * (1 - {$updateValue}/100), 2) WHERE {$whereClause}";
+        } elseif ($updateType === 'fixed_increase') {
+            $sql = "UPDATE products SET {$priceField} = ROUND({$priceField} + {$updateValue}, 2) WHERE {$whereClause}";
+        } elseif ($updateType === 'fixed_decrease') {
+            $sql = "UPDATE products SET {$priceField} = ROUND(GREATEST({$priceField} - {$updateValue}, 1), 2) WHERE {$whereClause}";
+        } else {
+            $sql = "UPDATE products SET {$priceField} = {$updateValue} WHERE {$whereClause}";
+        }
+        $affected = $db->exec($sql);
+        redirect('profit_calculator.php', "Updated {$affected} products successfully!");
     }
     
     if ($postAction === 'update_individual') {
@@ -79,13 +77,7 @@ $totalValue = array_sum(array_map(fn($p) => $p['retail_price'] * $p['stock_quant
 
 shopHeader('Profit Calculator & Price Manager', 'profit_calc');
 ?>
-<?php if (isset($msg)): ?>
-<div class="alert alert-<?= $msg['type'] === 'error' ? 'danger' : 'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type'] === 'error' ? 'x-circle' : 'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header">
     <h1 class="page-title"><i class="bi bi-calculator me-2 text-primary"></i>Profit Calculator & Bulk Price Update</h1>

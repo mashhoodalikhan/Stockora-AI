@@ -13,27 +13,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = safeInt($_POST['cat_id'] ?? 0);
         $name = sanitize($_POST['name'] ?? '');
         $desc = sanitize($_POST['description'] ?? '');
-        if (!$name) { $msg = ['type'=>'error','text'=>'Category name required']; }
-        else {
-            if ($action === 'create') {
-                $db->prepare("INSERT INTO categories (shop_id, name, description) VALUES (?,?,?)")->execute([$shopId, $name, $desc]);
-                $msg = ['type'=>'success','text'=>"Category '{$name}' created!"];
-            } else {
-                $db->prepare("UPDATE categories SET name=?, description=? WHERE id=? AND shop_id=?")->execute([$name, $desc, $id, $shopId]);
-                $msg = ['type'=>'success','text'=>'Category updated!'];
-            }
+        if (!$name) {
+            redirect('categories.php', 'Category name required', 'error');
+        }
+        if ($action === 'create') {
+            $db->prepare("INSERT INTO categories (shop_id, name, description) VALUES (?,?,?)")->execute([$shopId, $name, $desc]);
+            redirect('categories.php', "Category '{$name}' created!");
+        } else {
+            $db->prepare("UPDATE categories SET name=?, description=? WHERE id=? AND shop_id=?")->execute([$name, $desc, $id, $shopId]);
+            redirect('categories.php', 'Category updated!');
         }
     }
     if ($action === 'delete') {
         $id = safeInt($_POST['cat_id'] ?? 0);
-        // Check if has products
         $cnt = $db->prepare("SELECT COUNT(*) FROM products WHERE category_id=? AND shop_id=?");
         $cnt->execute([$id, $shopId]);
         if ($cnt->fetchColumn() > 0) {
-            $msg = ['type'=>'error','text'=>'Cannot delete category with products. Remove products first.'];
+            redirect('categories.php', 'Cannot delete category with products. Remove products first.', 'error');
         } else {
             $db->prepare("DELETE FROM categories WHERE id=? AND shop_id=?")->execute([$id, $shopId]);
-            $msg = ['type'=>'success','text'=>'Category deleted.'];
+            redirect('categories.php', 'Category deleted.');
         }
     }
 }
@@ -44,12 +43,7 @@ $categories = $categories->fetchAll();
 
 shopHeader('Categories', 'categories');
 ?>
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-center">
     <h1 class="page-title"><i class="bi bi-tags me-2 text-primary"></i>Categories</h1>

@@ -19,16 +19,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $creditLimit = safeFloat($_POST['credit_limit'] ?? 0);
     
     if (($action === 'create' || $action === 'update') && !$name) {
-        $msg = ['type'=>'error','text'=>'Name is required'];
+        redirect('bulk_buyers.php', 'Name is required', 'error');
     } elseif ($action === 'create') {
         $db->prepare("INSERT INTO bulk_buyers (shop_id, name, business_name, phone, email, city, address, credit_limit) VALUES (?,?,?,?,?,?,?,?)")->execute([$shopId, $name, $business, $phone, $email, $city, $address, $creditLimit]);
-        $msg = ['type'=>'success','text'=>"Buyer '{$name}' added!"];
+        redirect('bulk_buyers.php', "Buyer '{$name}' added!");
     } elseif ($action === 'update') {
         $db->prepare("UPDATE bulk_buyers SET name=?, business_name=?, phone=?, email=?, city=?, address=?, credit_limit=? WHERE id=? AND shop_id=?")->execute([$name, $business, $phone, $email, $city, $address, $creditLimit, $id, $shopId]);
-        $msg = ['type'=>'success','text'=>'Buyer updated!'];
+        redirect('bulk_buyers.php', 'Buyer updated!');
     } elseif ($action === 'delete') {
         $db->prepare("DELETE FROM bulk_buyers WHERE id=? AND shop_id=?")->execute([$id, $shopId]);
-        $msg = ['type'=>'success','text'=>'Buyer deleted.'];
+        redirect('bulk_buyers.php', 'Buyer deleted.');
     }
 }
 
@@ -38,7 +38,7 @@ $buyers = $stmt->fetchAll();
 
 shopHeader('Bulk Buyers', 'buyers');
 ?>
-<?php if ($msg): ?><div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3"><i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i><?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-center">
     <h1 class="page-title"><i class="bi bi-building me-2 text-primary"></i>Bulk Buyers</h1>

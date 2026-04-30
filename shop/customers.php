@@ -31,19 +31,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $notes  = sanitize($_POST['notes']   ?? '');
 
     if ($action === 'create') {
-        if (!$name) { $msg = ['type'=>'error','text'=>'Name is required.']; }
-        else {
-            $db->prepare("INSERT INTO customers (shop_id, name, phone, email, address, notes) VALUES (?,?,?,?,?,?)")
-               ->execute([$shopId, $name, $phone, $email, $address, $notes]);
-            $msg = ['type'=>'success','text'=>"Customer '{$name}' added!"];
-        }
+        if (!$name) { redirect('customers.php', 'Name is required.', 'error'); }
+        $db->prepare("INSERT INTO customers (shop_id, name, phone, email, address, notes) VALUES (?,?,?,?,?,?)")
+           ->execute([$shopId, $name, $phone, $email, $address, $notes]);
+        redirect('customers.php', "Customer '{$name}' added!");
     } elseif ($action === 'update') {
         $db->prepare("UPDATE customers SET name=?, phone=?, email=?, address=?, notes=? WHERE id=? AND shop_id=?")
            ->execute([$name, $phone, $email, $address, $notes, $id, $shopId]);
-        $msg = ['type'=>'success','text'=>'Customer updated!'];
+        redirect('customers.php', 'Customer updated!');
     } elseif ($action === 'delete') {
         $db->prepare("DELETE FROM customers WHERE id=? AND shop_id=?")->execute([$id, $shopId]);
-        $msg = ['type'=>'success','text'=>'Customer deleted.'];
+        redirect('customers.php', 'Customer deleted.');
     } elseif ($action === 'add_credit') {
         $custId  = safeInt($_POST['cust_id'] ?? 0);
         $amount  = safeFloat($_POST['amount'] ?? 0);
@@ -52,13 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($custId > 0 && $amount > 0) {
             $db->prepare("INSERT INTO customer_credit (shop_id, customer_id, amount, type, description) VALUES (?,?,?,?,?)")
                ->execute([$shopId, $custId, $amount, $type, $desc]);
-            // Update total_purchases in customers table for tracking
             if ($type === 'credit') {
                 $db->prepare("UPDATE customers SET total_purchases = COALESCE(total_purchases,0) + ? WHERE id=? AND shop_id=?")
                    ->execute([$amount, $custId, $shopId]);
             }
-            $msg = ['type'=>'success','text'=>ucfirst($type).' of Rs. '.number_format($amount).' recorded!'];
+            redirect('customers.php', ucfirst($type).' of Rs. '.number_format($amount).' recorded!');
         }
+        redirect('customers.php', 'Invalid amount.', 'error');
     }
 }
 
@@ -82,12 +80,7 @@ foreach ($customers as $c) { if ($c['credit_balance'] > 0) $totalDues += $c['cre
 shopHeader('Customers', 'customers');
 ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
     <div>

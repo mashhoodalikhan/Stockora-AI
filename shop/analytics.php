@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $type   = in_array($_POST['target_type'] ?? '', ['daily', 'monthly']) ? $_POST['target_type'] : 'monthly';
         $amount = safeFloat($_POST['target_amount'] ?? 0);
         setShopSetting($shopId, $type.'_target', (string)$amount);
-        $msg = ['type'=>'success','text'=>'Target saved: Rs. '.number_format($amount)];
+        redirect('analytics.php', 'Target saved: Rs. '.number_format($amount));
     }
 
     // 2. Bulk price update for category
@@ -33,9 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($type === 'wholesale' || $type === 'both') {
                 $db->prepare("UPDATE products SET wholesale_price = ROUND(wholesale_price * ?, 0) WHERE shop_id=? AND category_id=?")->execute([$factor, $shopId, $catId]);
             }
-            $affected = $db->rowCount();
-            $msg = ['type'=>'success','text'=>"Prices updated for category. Adjustment: ".($pctAdj>0?'+':'').$pctAdj.'%'];
+            redirect('analytics.php', "Prices updated. Adjustment: ".($pctAdj>0?'+':'').$pctAdj.'%');
         }
+        redirect('analytics.php', 'No adjustment made.', 'error');
     }
 
     // 3. Quick restock
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->prepare("INSERT INTO purchases (shop_id, product_id, quantity, unit_price, total_amount, purchase_date, notes) VALUES (?,?,?,?,?,?,?)")
                    ->execute([$shopId, $productId, $qty, $price, $qty*$price, $today, 'Quick restock']);
             }
-            $msg = ['type'=>'success','text'=>"Stock +{$qty} added successfully."];
+            redirect('analytics.php', "Stock +{$qty} added successfully.");
         }
     }
 }
@@ -165,12 +165,7 @@ shopHeader('Analytics & Tools', 'analytics');
 </div>
 <?php endif; ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>

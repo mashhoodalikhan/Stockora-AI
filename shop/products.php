@@ -26,38 +26,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $status = $_POST['status'] ?? 'active';
         
         if (!$name) {
-            $msg = ['type'=>'error','text'=>'Product name is required'];
-        } else {
-            $image = null;
-            if (!empty($_FILES['image']['name'])) {
-                $image = uploadLogo($_FILES['image'], 'product');
-            }
+            redirect('products.php', 'Product name is required', 'error');
+        }
+        $image = null;
+        if (!empty($_FILES['image']['name'])) {
+            $image = uploadLogo($_FILES['image'], 'product');
+        }
+        
+        if ($action === 'create') {
+            $stmt = $db->prepare("INSERT INTO products (shop_id, category_id, name, barcode, sku, company_price, retail_price, wholesale_price, stock_quantity, min_stock_alert, unit, description, image, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+            $stmt->execute([$shopId, $catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $image, $status]);
             
-            if ($action === 'create') {
-                $stmt = $db->prepare("INSERT INTO products (shop_id, category_id, name, barcode, sku, company_price, retail_price, wholesale_price, stock_quantity, min_stock_alert, unit, description, image, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-                $stmt->execute([$shopId, $catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $image, $status]);
-                
-                $newId = $db->lastInsertId();
-                if ($stockQty > 0) {
-                    $db->prepare("INSERT INTO stock_movements (shop_id, product_id, movement_type, quantity, after_quantity, notes) VALUES (?,?,'purchase',?,?,'Initial stock')")->execute([$shopId, $newId, $stockQty, $stockQty]);
-                }
-                $msg = ['type'=>'success','text'=>"Product '{$name}' created!"];
-            } else {
-                $params = [$catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $status];
-                if ($image) {
-                    $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,image=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $image, $id, $shopId]);
-                } else {
-                    $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $id, $shopId]);
-                }
-                $msg = ['type'=>'success','text'=>"Product updated!"];
+            $newId = $db->lastInsertId();
+            if ($stockQty > 0) {
+                $db->prepare("INSERT INTO stock_movements (shop_id, product_id, movement_type, quantity, after_quantity, notes) VALUES (?,?,'purchase',?,?,'Initial stock')")->execute([$shopId, $newId, $stockQty, $stockQty]);
             }
+            redirect('products.php', "Product '{$name}' created!");
+        } else {
+            $params = [$catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $status];
+            if ($image) {
+                $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,image=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $image, $id, $shopId]);
+            } else {
+                $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $id, $shopId]);
+            }
+            redirect('products.php', 'Product updated!');
         }
     }
     
     if ($action === 'delete') {
         $id = safeInt($_POST['product_id'] ?? 0);
         $db->prepare("UPDATE products SET status='inactive' WHERE id=? AND shop_id=?")->execute([$id, $shopId]);
-        $msg = ['type'=>'success','text'=>'Product archived.'];
+        redirect('products.php', 'Product archived.');
     }
 }
 
@@ -87,12 +86,7 @@ $lowStockCount = count(array_filter($products, fn($p) => $p['stock_quantity'] <=
 shopHeader('Products', 'products');
 ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>

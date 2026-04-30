@@ -300,6 +300,240 @@ function getSalesChartData(int $shopId): array {
     return $data;
 }
 
+// ============================================================
+// AUTOPILOT INSIGHT ENGINE — analyzes all business data and
+// returns an array of categorised insight objects
+// ============================================================
+function getAutopilotInsights(int $shopId): array {
+    $db     = getDB();
+    $today  = date('Y-m-d');
+    $insights = [];
+
+    // ── helpers ────────────────────────────────────────────
+    $q = function(string $sql, array $p = []) use ($db) {
+        $s = $db->prepare($sql); $s->execute($p); return $s;
+    };
+
+    // ── 1. SALES TREND (last 30d vs prev 30d) ──────────────
+    $cur30  = (float)$q("SELECT COALESCE(SUM(grand_total),0) t FROM sales WHERE shop_id=? AND sale_date >= DATE_SUB(?,INTERVAL 30 DAY)", [$shopId,$today])->fetch()['t'];
+    $prev30 = (float)$q("SELECT COALESCE(SUM(grand_total),0) t FROM sales WHERE shop_id=? AND sale_date >= DATE_SUB(?,INTERVAL 60 DAY) AND sale_date < DATE_SUB(?,INTERVAL 30 DAY)", [$shopId,$today,$today])->fetch()['t'];
+    if ($prev30 > 0) {
+        $pct = (($cur30 - $prev30) / $prev30) * 100;
+        if ($pct >= 15) {
+            $insights[] = ['type'=>'opportunity','icon'=>'rocket-takeoff','color'=>'#28c76f','title'=>'Sales Momentum','text'=>'Sales jumped '.round($pct).'% compared to previous 30 days. This is a strong growth signal — capitalise it by ensuring top products are well-stocked.','priority'=>1];
+        } elseif ($pct <= -15) {
+            $insights[] = ['type'=>'risk','icon'=>'graph-down-arrow','color'=>'#ea5455','title'=>'Sales Decline Alert','text'=>'Sales dropped '.round(abs($pct)).'% vs previous 30 days. Investigate whether low stock, pricing, or reduced footfall is the cause.','priority'=>1];
+        } elseif ($pct > 0) {
+            $insights[] = ['type'=>'info','icon'=>'arrow-up-circle','color'=>'#00cfe8','title'=>'Steady Growth','text'=>'Sales are up '.round($pct).'% — business is growing moderately. Keep the current strategy and look for new product opportunities.','priority'=>3];
+        } else {
+            $insights[] = ['type'=>'warning','icon'=>'dash-circle','color'=>'#ff9f43','title'=>'Flat Sales','text'=>'Sales performance is similar to last period. Consider promotions, new products, or revisiting your pricing to stimulate growth.','priority'=>2];
+        }
+    } elseif ($cur30 > 0) {
+        $insights[] = ['type'=>'info','icon'=>'stars','color'=>'#6C63FF','title'=>'Business Is Active','text'=>'Sales are running this month. Start tracking previous periods for trend comparisons as data accumulates.','priority'=>4];
+    }
+
+    // ── 2. PROFIT MARGIN HEALTH ─────────────────────────────
+    $profitData = $q("SELECT COALESCE(SUM(si.profit),0) prof, COALESCE(SUM(si.total_price),0) rev FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE s.shop_id=? AND s.sale_date >= DATE_SUB(?,INTERVAL 30 DAY)", [$shopId,$today])->fetch();
+    $profitCur  = (float)$profitData['prof'];
+    $revCur     = (float)$profitData['rev'];
+    $marginCur  = $revCur > 0 ? ($profitCur / $revCur * 100) : 0;
+    $profitPrev = (float)$q("SELECT COALESCE(SUM(si.profit),0) p FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE s.shop_id=? AND s.sale_date >= DATE_SUB(?,INTERVAL 60 DAY) AND s.sale_date < DATE_SUB(?,INTERVAL 30 DAY)", [$shopId,$today,$today])->fetch()['p'];
+    $revPrev    = (float)$q("SELECT COALESCE(SUM(si.total_price),0) r FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE s.shop_id=? AND s.sale_date >= DATE_SUB(?,INTERVAL 60 DAY) AND s.sale_date < DATE_SUB(?,INTERVAL 30 DAY)", [$shopId,$today,$today])->fetch()['r'];
+    $marginPrev = $revPrev > 0 ? ($profitPrev / $revPrev * 100) : 0;
+
+    if ($revCur > 0) {
+        if ($marginCur < 10) {
+            $insights[] = ['type'=>'risk','icon'=>'exclamation-octagon','color'=>'#ea5455','title'=>'Critical: Low Profit Margin','text'=>'Current profit margin is only '.round($marginCur,1).'%. Costs may be too high or prices too low. Review your product pricing immediately to protect the business.','priority'=>1];
+        } elseif ($marginCur < 20 && $marginPrev > $marginCur) {
+            $insights[] = ['type'=>'warning','icon'=>'arrow-down-circle','color'=>'#ff9f43','title'=>'Profit Margin Shrinking','text'=>'Sales are stable but margin dropped from '.round($marginPrev,1).'% to '.round($marginCur,1).'%. Low-margin products may be diluting overall profitability.','priority'=>1];
+        } elseif ($marginCur >= 30) {
+            $insights[] = ['type'=>'opportunity','icon'=>'gem','color'=>'#28c76f','title'=>'Excellent Profit Margin','text'=>'Business is operating at a healthy '.round($marginCur,1).'% margin. Focus on scaling sales volume to maximise profits further.','priority'=>3];
+        } elseif ($marginPrev > 0 && $marginCur > $marginPrev + 5) {
+            $insights[] = ['type'=>'opportunity','icon'=>'graph-up','color'=>'#28c76f','title'=>'Margin Improving','text'=>'Profit margin improved from '.round($marginPrev,1).'% to '.round($marginCur,1).'%. Your product mix or pricing adjustments are working well.','priority'=>3];
+        }
+    }
+
+    // ── 3. EXPENSE BEHAVIOUR ────────────────────────────────
+    $expCur  = (float)$q("SELECT COALESCE(SUM(amount),0) t FROM expenses WHERE shop_id=? AND expense_date >= DATE_SUB(?,INTERVAL 30 DAY)", [$shopId,$today])->fetch()['t'];
+    $expPrev = (float)$q("SELECT COALESCE(SUM(amount),0) t FROM expenses WHERE shop_id=? AND expense_date >= DATE_SUB(?,INTERVAL 60 DAY) AND expense_date < DATE_SUB(?,INTERVAL 30 DAY)", [$shopId,$today,$today])->fetch()['t'];
+    if ($expPrev > 0 && $expCur > 0) {
+        $expPct = (($expCur - $expPrev) / $expPrev) * 100;
+        if ($expPct > 25) {
+            $insights[] = ['type'=>'risk','icon'=>'wallet2','color'=>'#ea5455','title'=>'Expenses Rising Fast','text'=>'Operating expenses increased by '.round($expPct).'% this period. Review your cost categories and cut unnecessary spending to protect profit.','priority'=>1];
+        } elseif ($expPct < -20) {
+            $insights[] = ['type'=>'opportunity','icon'=>'piggy-bank','color'=>'#28c76f','title'=>'Cost Efficiency Improving','text'=>'Expenses reduced by '.round(abs($expPct)).'% — excellent cost management. Redirect saved resources into marketing or stock investment.','priority'=>3];
+        }
+        // Expense to revenue ratio
+        if ($revCur > 0) {
+            $expRatio = ($expCur / $revCur) * 100;
+            if ($expRatio > 40) {
+                $insights[] = ['type'=>'risk','icon'=>'cash-stack','color'=>'#ea5455','title'=>'High Expense-to-Revenue Ratio','text'=>'Expenses represent '.round($expRatio).'% of revenue. This leaves little room for profit. Target expense ratio below 30% of revenue.','priority'=>2];
+            }
+        }
+    }
+
+    // ── 4. STOCK / INVENTORY RISK ───────────────────────────
+    $outOfStock  = (int)$q("SELECT COUNT(*) c FROM products WHERE shop_id=? AND stock_quantity<=0 AND status='active'", [$shopId])->fetch()['c'];
+    $lowStock    = (int)$q("SELECT COUNT(*) c FROM products WHERE shop_id=? AND stock_quantity>0 AND stock_quantity<=min_stock_alert AND status='active'", [$shopId])->fetch()['c'];
+    $totalActive = (int)$q("SELECT COUNT(*) c FROM products WHERE shop_id=? AND status='active'", [$shopId])->fetch()['c'];
+
+    if ($outOfStock > 0) {
+        $insights[] = ['type'=>'risk','icon'=>'x-circle','color'=>'#ea5455','title'=>$outOfStock.' Products Out of Stock','text'=>$outOfStock.' active product'.($outOfStock>1?'s are':' is').' completely out of stock. You are losing sales on these items right now. Restock immediately.','priority'=>1];
+    }
+    if ($lowStock > 0) {
+        $insights[] = ['type'=>'warning','icon'=>'exclamation-triangle','color'=>'#ff9f43','title'=>$lowStock.' Products Running Low','text'=>$lowStock.' product'.($lowStock>1?'s are':' is').' approaching reorder level. Place purchase orders now to avoid stockout situations.','priority'=>2];
+    }
+    if ($totalActive > 0) {
+        $deadStock = (int)$q("SELECT COUNT(*) c FROM products p WHERE p.shop_id=? AND p.status='active' AND p.stock_quantity > 0 AND NOT EXISTS (SELECT 1 FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE si.product_id=p.id AND s.sale_date >= DATE_SUB(?,INTERVAL 60 DAY))", [$shopId,$today])->fetch()['c'];
+        if ($deadStock > 0) {
+            $deadPct = round($deadStock / $totalActive * 100);
+            $insights[] = ['type'=>'warning','icon'=>'archive','color'=>'#ff9f43','title'=>$deadStock.' Unsold Products (60 days)','text'=>$deadPct.'% of your product range has not sold in 60 days. Consider promotions, bundle offers, or discontinuing these items to free up capital.','priority'=>2];
+        }
+    }
+
+    // ── 5. CUSTOMER CREDIT RISK ─────────────────────────────
+    $totalDues = (float)$q("SELECT COALESCE(SUM(cc.amount),0) t FROM customer_credit cc WHERE cc.shop_id=? AND cc.type='credit'", [$shopId])->fetch()['t'];
+    $totalPaid = (float)$q("SELECT COALESCE(SUM(cc.amount),0) t FROM customer_credit cc WHERE cc.shop_id=? AND cc.type='payment'", [$shopId])->fetch()['t'];
+    $netDues   = $totalDues - $totalPaid;
+    if ($netDues > 0 && $revCur > 0 && ($netDues / $revCur) > 0.3) {
+        $insights[] = ['type'=>'risk','icon'=>'person-exclamation','color'=>'#ea5455','title'=>'High Outstanding Credit','text'=>'Customer credit dues ('.formatCurrency($netDues).') represent more than 30% of monthly revenue. Follow up with customers to collect outstanding payments.','priority'=>1];
+    } elseif ($netDues > 0) {
+        $insights[] = ['type'=>'warning','icon'=>'person-badge','color'=>'#ff9f43','title'=>'Pending Credit Dues','text'=>formatCurrency($netDues).' outstanding in customer credit. Regular collection will improve your cash flow significantly.','priority'=>3];
+    }
+
+    // ── 6. TOP OPPORTUNITY ──────────────────────────────────
+    $topCat = $q("SELECT c.name, SUM(si.total_price) rev, SUM(si.profit) prof FROM sale_items si JOIN sales s ON s.id=si.sale_id JOIN products p ON p.id=si.product_id LEFT JOIN categories c ON c.id=p.category_id WHERE s.shop_id=? AND s.sale_date >= DATE_SUB(?,INTERVAL 30 DAY) GROUP BY p.category_id ORDER BY rev DESC LIMIT 1", [$shopId,$today])->fetch();
+    if ($topCat && $topCat['name']) {
+        $catMargin = $topCat['rev'] > 0 ? round($topCat['prof'] / $topCat['rev'] * 100, 1) : 0;
+        $insights[] = ['type'=>'opportunity','icon'=>'star','color'=>'#6C63FF','title'=>'Best Category: '.$topCat['name'],'text'=>'"'.$topCat['name'].'" is your highest revenue category this month ('.formatCurrency($topCat['rev']).', '.$catMargin.'% margin). Expand this category for more growth.','priority'=>3];
+    }
+
+    // ── 7. DAILY TARGET PERFORMANCE ────────────────────────
+    $targetVal = (float)getShopSetting($shopId, 'daily_target', '0');
+    if ($targetVal > 0) {
+        $todaySales = (float)$q("SELECT COALESCE(SUM(grand_total),0) t FROM sales WHERE shop_id=? AND DATE(sale_date)=?", [$shopId,$today])->fetch()['t'];
+        $pct = ($todaySales / $targetVal) * 100;
+        if ($pct >= 100) {
+            $insights[] = ['type'=>'opportunity','icon'=>'trophy','color'=>'#28c76f','title'=>'Daily Target Achieved! 🎉','text'=>'You have hit '.round($pct).'% of today\'s sales target ('.formatCurrency($todaySales).' / '.formatCurrency($targetVal).'). Great performance — push for more!','priority'=>2];
+        } elseif ($pct < 50 && date('H') >= 16) {
+            $insights[] = ['type'=>'warning','icon'=>'bullseye','color'=>'#ff9f43','title'=>'Behind Daily Target','text'=>'Only '.round($pct).'% of daily target achieved with limited time left today. Focus on closing more sales before end of day.','priority'=>2];
+        }
+    }
+
+    // sort by priority (lower = more important)
+    usort($insights, fn($a,$b) => $a['priority'] <=> $b['priority']);
+    return $insights;
+}
+
+// ============================================================
+// PRODUCT ENGINE — scores every product as WINNING or LOSING
+// Returns ['winners'=>[], 'losers'=>[], 'summary'=>[]]
+// ============================================================
+function getProductEngineData(int $shopId): array {
+    $db   = getDB();
+    $today = date('Y-m-d');
+
+    // Pull all active products with 30-day + 7-day sales stats
+    $stmt = $db->prepare("
+        SELECT
+            p.id, p.name, p.stock_quantity, p.retail_price, p.company_price,
+            p.min_stock_alert, p.unit,
+            c.name AS category_name,
+            COALESCE(s30.qty,0)   AS qty_30d,
+            COALESCE(s30.rev,0)   AS rev_30d,
+            COALESCE(s30.prof,0)  AS prof_30d,
+            COALESCE(s30.txns,0)  AS txns_30d,
+            COALESCE(s7.qty,0)    AS qty_7d,
+            COALESCE(s7.rev,0)    AS rev_7d
+        FROM products p
+        LEFT JOIN categories c ON c.id = p.category_id
+        LEFT JOIN (
+            SELECT si.product_id,
+                   SUM(si.quantity)    qty,
+                   SUM(si.total_price) rev,
+                   SUM(si.profit)      prof,
+                   COUNT(DISTINCT s.id) txns
+            FROM sale_items si
+            JOIN sales s ON s.id = si.sale_id
+            WHERE s.shop_id = ? AND s.sale_date >= DATE_SUB(?,INTERVAL 30 DAY)
+            GROUP BY si.product_id
+        ) s30 ON s30.product_id = p.id
+        LEFT JOIN (
+            SELECT si.product_id,
+                   SUM(si.quantity)    qty,
+                   SUM(si.total_price) rev
+            FROM sale_items si
+            JOIN sales s ON s.id = si.sale_id
+            WHERE s.shop_id = ? AND s.sale_date >= DATE_SUB(?,INTERVAL 7 DAY)
+            GROUP BY si.product_id
+        ) s7 ON s7.product_id = p.id
+        WHERE p.shop_id = ? AND p.status = 'active'
+        ORDER BY rev_30d DESC
+    ");
+    $stmt->execute([$shopId,$today,$shopId,$today,$shopId]);
+    $products = $stmt->fetchAll();
+
+    if (empty($products)) return ['winners'=>[],'losers'=>[],'summary'=>['total'=>0,'winners'=>0,'losers'=>0,'neutral'=>0]];
+
+    // Compute score per product (0–100)
+    $maxRev = max(array_column($products,'rev_30d')) ?: 1;
+    $maxQty = max(array_column($products,'qty_30d')) ?: 1;
+
+    $scored = [];
+    foreach ($products as $p) {
+        $margin = $p['retail_price'] > 0
+            ? (($p['retail_price'] - $p['company_price']) / $p['retail_price'] * 100)
+            : 0;
+        // Composite score: 40% revenue share + 30% frequency + 20% margin + 10% recent velocity
+        $revScore      = ($p['rev_30d'] / $maxRev) * 40;
+        $freqScore     = ($p['qty_30d'] / $maxQty) * 30;
+        $marginScore   = min($margin / 40, 1) * 20;  // 40% margin = full 20pts
+        $velocityScore = $p['qty_30d'] > 0 ? (min($p['qty_7d'] / ($p['qty_30d'] / 4), 1.5)) * 10 : 0; // recent vs avg
+        $score         = $revScore + $freqScore + $marginScore + $velocityScore;
+
+        // Tags
+        $tags = [];
+        if ($p['qty_30d'] > 0 && $p['qty_7d'] > ($p['qty_30d']/4 * 1.3)) $tags[] = ['label'=>'Trending Up','color'=>'#28c76f'];
+        if ($p['stock_quantity'] <= 0)       $tags[] = ['label'=>'Out of Stock','color'=>'#ea5455'];
+        elseif ($p['stock_quantity'] <= $p['min_stock_alert']) $tags[] = ['label'=>'Low Stock','color'=>'#ff9f43'];
+        if ($margin < 5 && $p['rev_30d'] > 0)  $tags[] = ['label'=>'Low Margin','color'=>'#ea5455'];
+        if ($margin >= 35)                      $tags[] = ['label'=>'High Margin','color'=>'#28c76f'];
+        if ($p['qty_30d'] === 0)                $tags[] = ['label'=>'No Sales','color'=>'#6c757d'];
+        if ($p['txns_30d'] >= 10)               $tags[] = ['label'=>'High Demand','color'=>'#6C63FF'];
+
+        $scored[] = array_merge($p, [
+            'score'      => round($score, 1),
+            'margin_pct' => round($margin, 1),
+            'tags'       => $tags,
+        ]);
+    }
+
+    // Winners: score >= 35 OR top 20% by revenue with decent margin
+    $threshold = max(25, count($scored) > 5 ? 30 : 20);
+    $winners = array_filter($scored, fn($p) => $p['score'] >= $threshold && $p['qty_30d'] > 0);
+    $losers  = array_filter($scored, fn($p) => ($p['qty_30d'] === 0 && $p['stock_quantity'] > 0)
+                                             || ($p['score'] < 10 && $p['rev_30d'] < ($maxRev * 0.02)));
+
+    // Sort winners by score desc, losers by score asc (worst first)
+    usort($winners, fn($a,$b) => $b['score'] <=> $a['score']);
+    usort($losers,  fn($a,$b) => $a['score'] <=> $b['score']);
+
+    $wArr = array_values(array_slice($winners, 0, 8));
+    $lArr = array_values(array_slice($losers,  0, 8));
+
+    return [
+        'winners' => $wArr,
+        'losers'  => $lArr,
+        'summary' => [
+            'total'   => count($scored),
+            'winners' => count($winners),
+            'losers'  => count($losers),
+            'neutral' => count($scored) - count($winners) - count($losers),
+        ],
+        'all_scored' => $scored,
+    ];
+}
+
 // Parse CSV data
 function parseCSV(string $content): array {
     $rows = [];

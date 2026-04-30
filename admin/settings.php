@@ -12,14 +12,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $name = sanitize($_POST['name'] ?? '');
         $email = sanitize($_POST['email'] ?? '');
         $newPassword = $_POST['new_password'] ?? '';
-        
         if ($name && $email) {
             $db->prepare("UPDATE admins SET name=?, email=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$name, $email, $_SESSION['admin_id']]);
             if ($newPassword && strlen($newPassword) >= 6) {
                 $db->prepare("UPDATE admins SET password=? WHERE id=?")->execute([hashPassword($newPassword), $_SESSION['admin_id']]);
             }
             $_SESSION['admin_name'] = $name;
-            $msg = ['type'=>'success','text'=>'Settings updated!'];
+            redirect('settings.php', 'Settings updated!');
         }
     }
 }
@@ -31,7 +30,7 @@ $admin = $stmt->fetch();
 
 adminHeader('Settings', 'settings');
 ?>
-<?php if ($msg): ?><div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3"><i class="bi bi-check-circle-fill me-2"></i><?= htmlspecialchars($msg['text']) ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header">
     <h1 class="page-title"><i class="bi bi-gear me-2 text-primary"></i>Admin Settings</h1>

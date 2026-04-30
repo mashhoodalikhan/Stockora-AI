@@ -15,26 +15,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $type    = in_array($_POST['type'] ?? '', ['info','warning','success','danger']) ? $_POST['type'] : 'info';
         $target  = sanitize($_POST['target'] ?? 'all');
         $expires = !empty($_POST['expires_at']) ? $_POST['expires_at'] : null;
-
         if (!$title || !$message) {
-            $msg = ['type'=>'error','text'=>'Title and message are required.'];
-        } else {
-            $db->prepare("INSERT INTO announcements (title,message,type,target,status,created_by,expires_at) VALUES (?,?,?,?,'active',?,?)")
-               ->execute([$title, $message, $type, $target, $_SESSION['admin_id'], $expires]);
-            $msg = ['type'=>'success','text'=>'Announcement broadcasted to all shops!'];
+            redirect('announcements.php', 'Title and message are required.', 'error');
         }
+        $db->prepare("INSERT INTO announcements (title,message,type,status,created_by) VALUES (?,?,?,'active',?)")
+           ->execute([$title, $message, $type, $_SESSION['admin_id']]);
+        redirect('announcements.php', 'Announcement broadcasted!');
     }
-
     if ($action === 'delete') {
         $id = safeInt($_POST['ann_id'] ?? 0);
         $db->prepare("DELETE FROM announcements WHERE id=?")->execute([$id]);
-        $msg = ['type'=>'success','text'=>'Announcement deleted.'];
+        redirect('announcements.php', 'Announcement deleted.');
     }
-
     if ($action === 'toggle') {
         $id = safeInt($_POST['ann_id'] ?? 0);
         $db->prepare("UPDATE announcements SET status=CASE WHEN status='active' THEN 'inactive' ELSE 'active' END WHERE id=?")->execute([$id]);
-        $msg = ['type'=>'success','text'=>'Status toggled.'];
+        redirect('announcements.php', 'Status toggled.');
     }
 }
 
@@ -44,13 +40,7 @@ $shopCount = (int)$db->query("SELECT COUNT(*) FROM shops WHERE status='active'")
 adminHeader('Announcements', 'announcements');
 ?>
 
-<?php if ($msg): ?>
-<div class="alert alert-<?= $msg['type']==='error'?'danger':'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type']==='error'?'x-circle':'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>

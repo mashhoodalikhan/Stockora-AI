@@ -19,18 +19,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $notes = sanitize($_POST['notes'] ?? '');
         
         if (!$description || $amount <= 0) {
-            $msg = ['type' => 'error', 'text' => 'Description and amount are required.'];
-        } else {
-            $db->prepare("INSERT INTO expenses (shop_id, category, description, amount, expense_date, payment_method, notes) VALUES (?,?,?,?,?,?,?)")
-               ->execute([$shopId, $category, $description, $amount, $date, $method, $notes]);
-            $msg = ['type' => 'success', 'text' => 'Expense recorded!'];
+            redirect('expenses.php', 'Description and amount are required.', 'error');
         }
+        $db->prepare("INSERT INTO expenses (shop_id, category, description, amount, expense_date, payment_method, notes) VALUES (?,?,?,?,?,?,?)")
+           ->execute([$shopId, $category, $description, $amount, $date, $method, $notes]);
+        redirect('expenses.php', 'Expense recorded!');
     }
     
     if ($postAction === 'delete_expense') {
         $id = safeInt($_POST['expense_id'] ?? 0);
         $db->prepare("DELETE FROM expenses WHERE id=? AND shop_id=?")->execute([$id, $shopId]);
-        $msg = ['type' => 'success', 'text' => 'Expense deleted.'];
+        redirect('expenses.php', 'Expense deleted.');
     }
 }
 
@@ -63,13 +62,7 @@ $expenseCategories = ['Rent', 'Electricity', 'Salary', 'Transport', 'Supplies', 
 
 shopHeader('Expense Tracker', 'expenses');
 ?>
-<?php if (isset($msg)): ?>
-<div class="alert alert-<?= $msg['type'] === 'error' ? 'danger' : 'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type'] === 'error' ? 'x-circle' : 'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <div>

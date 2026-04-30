@@ -12,15 +12,14 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0f0c29">
 <title><?= htmlspecialchars($pageTitle) ?> — <?= APP_NAME ?> Admin</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="/assets/css/style.css" rel="stylesheet">
 <style>
-/* ═══════════════════════════════════════
-   ADMIN PANEL – PREMIUM DARK SIDEBAR
-   ═══════════════════════════════════════ */
+/* ── Admin Panel Accent Colours ── */
 .sidebar {
   background: linear-gradient(180deg,#0f0c29 0%,#14112e 50%,#1a1040 100%);
   border-right: 1px solid rgba(108,99,255,.1);
@@ -29,22 +28,14 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
   background: linear-gradient(135deg,#6C63FF,#a78bfa);
   box-shadow: 0 6px 20px rgba(108,99,255,.5);
 }
-/* Active link */
 .nav-item-link.active {
-  background: linear-gradient(135deg,rgba(108,99,255,.92),rgba(167,139,250,.82));
+  background: linear-gradient(135deg,rgba(108,99,255,.92),rgba(167,139,250,.82)) !important;
   box-shadow: 0 4px 16px rgba(108,99,255,.42);
   color: #fff !important;
 }
 .nav-item-link:not(.active):hover {
-  background: rgba(108,99,255,.14);
+  background: rgba(108,99,255,.14) !important;
   color: rgba(255,255,255,.92) !important;
-}
-
-/* ─ Topbar chrome ─ */
-.topbar {
-  background: #fff;
-  border-bottom: 1px solid #eeeeff;
-  position: relative;
 }
 .topbar::after {
   content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
@@ -52,58 +43,45 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
   pointer-events: none;
 }
 .topbar-title::before {
-  content:''; display:inline-block; width:4px; height:18px;
+  content:''; display:inline-block; width:3px; height:16px;
   background: linear-gradient(135deg,#6C63FF,#3ECFCF);
-  border-radius:4px; margin-right:10px; vertical-align:middle;
+  border-radius:4px; margin-right:9px; vertical-align:middle;
 }
 
-/* ─ Active shops pill ─ */
-.shops-pill {
-  display:inline-flex; align-items:center; gap:5px;
-  background: rgba(40,199,111,.1); color: #1a8a48;
-  border: 1px solid rgba(40,199,111,.22);
-  border-radius:20px; padding:.28rem .85rem;
-  font-size:.72rem; font-weight:700;
+/* ── Mobile bottom nav (admin) ── */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1050;
+  background: #0f0c29;
+  border-top: 1px solid rgba(108,99,255,.2);
+  padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(0,0,0,.3);
 }
-.shops-pill .live-dot {
-  width:7px; height:7px; border-radius:50%;
-  background:#28c76f; box-shadow: 0 0 0 0 rgba(40,199,111,.6);
-  animation: live-pulse 2s infinite;
+.mobile-bottom-nav a {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: .18rem; text-decoration: none; color: rgba(255,255,255,.45);
+  font-size: .58rem; font-weight: 600; padding: .3rem .2rem;
+  transition: color .2s; position: relative; min-width: 0;
 }
-@keyframes live-pulse {
-  0%  { box-shadow: 0 0 0 0 rgba(40,199,111,.5); }
-  70% { box-shadow: 0 0 0 6px rgba(40,199,111,0); }
-  100%{ box-shadow: 0 0 0 0 rgba(40,199,111,0); }
-}
-
-/* ─ Admin badge ─ */
-.admin-chip {
-  display:flex; align-items:center; gap:.6rem;
-  background: rgba(108,99,255,.07);
-  border: 1px solid rgba(108,99,255,.14);
-  border-radius:10px; padding:.32rem .7rem; cursor:default;
-}
-.admin-chip-av {
-  width:28px; height:28px; border-radius:7px;
-  background: linear-gradient(135deg,#6C63FF,#a78bfa);
-  display:flex; align-items:center; justify-content:center;
-  color:#fff; font-size:.68rem; font-weight:800;
-}
-.admin-chip-name  { font-size:.76rem; font-weight:700; color:#1e1e2d; line-height:1; }
-.admin-chip-role  { font-size:.63rem; color:#8a93a6; }
-
-/* ─ Sidebar footer version ─ */
-.sidebar-version {
-  text-align:center; font-size:.58rem;
-  color:rgba(255,255,255,.1); padding:.5rem;
-  border-top:1px solid rgba(255,255,255,.04);
+.mobile-bottom-nav a i  { font-size: 1.15rem; }
+.mobile-bottom-nav a.active, .mobile-bottom-nav a:hover { color: #a78bfa; }
+.mobile-bottom-nav a .mnav-badge {
+  position: absolute; top: .1rem; right: calc(50% - 18px);
+  min-width: 15px; height: 15px; border-radius: 8px;
+  background: #ea5455; color: #fff;
+  font-size: .52rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 3px; line-height: 1;
 }
 
-/* ─ Alert badge on nav ─ */
-.nav-alert-dot {
-  width:7px; height:7px; border-radius:50%;
-  background:#ff9f43; position:absolute; top:8px; right:9px;
-  box-shadow:0 0 6px rgba(255,159,67,.7);
+@media (max-width: 991.98px) {
+  .mobile-bottom-nav { display: flex; }
+  .page-content { padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 575.98px) {
+  .mobile-bottom-nav a span { display: none; }
+  .mobile-bottom-nav a { font-size: 0; }
+  .mobile-bottom-nav a i  { font-size: 1.25rem; }
 }
 </style>
 </head>
@@ -122,7 +100,6 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
   <div class="sidebar-nav">
 
     <div class="nav-section-label">Overview</div>
-
     <a href="/admin/index.php" class="nav-item-link <?= $activePage==='dashboard'?'active':'' ?>">
       <i class="bi bi-speedometer2 nav-icon"></i>Dashboard
     </a>
@@ -131,7 +108,6 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
     </a>
 
     <div class="nav-section-label">Billing</div>
-
     <a href="/admin/subscriptions.php" class="nav-item-link <?= $activePage==='subscriptions'?'active':'' ?>" style="position:relative;">
       <i class="bi bi-calendar-check nav-icon"></i>Subscriptions
       <?php if ($expiringSoon > 0): ?>
@@ -152,7 +128,6 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
     </a>
 
     <div class="nav-section-label">Analytics</div>
-
     <a href="/admin/analytics.php" class="nav-item-link <?= $activePage==='analytics'?'active':'' ?>">
       <i class="bi bi-graph-up-arrow nav-icon"></i>Platform Analytics
     </a>
@@ -164,7 +139,6 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
     </a>
 
     <div class="nav-section-label">Tools</div>
-
     <a href="/admin/announcements.php" class="nav-item-link <?= $activePage==='announcements'?'active':'' ?>">
       <i class="bi bi-megaphone nav-icon"></i>Announcements
       <?php if ($pendingAnnouncements > 0): ?>
@@ -182,7 +156,6 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
     </a>
 
     <div class="nav-section-label">System</div>
-
     <a href="/admin/settings.php" class="nav-item-link <?= $activePage==='settings'?'active':'' ?>">
       <i class="bi bi-gear nav-icon"></i>Settings
     </a>
@@ -190,7 +163,7 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
       <i class="bi bi-box-arrow-right nav-icon"></i>Logout
     </a>
 
-  </div><!-- /sidebar-nav -->
+  </div>
 
   <div class="sidebar-footer">
     <div class="sidebar-user">
@@ -203,55 +176,38 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
   </div>
   <div class="sidebar-version">Stockora v2.0 · Admin Panel</div>
 
-</nav><!-- /sidebar -->
+</nav>
 
 <!-- ════════════ MAIN CONTENT ════════════ -->
 <div class="main-content">
 
-  <header class="topbar">
-    <!-- Mobile toggle -->
-    <button class="topbar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+  <!-- TOPBAR -->
+  <header class="topbar" style="position:relative;">
+    <button class="topbar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle menu">
       <i class="bi bi-list"></i>
     </button>
 
-    <!-- Page title -->
-    <div class="topbar-title d-none d-md-block"><?= htmlspecialchars($pageTitle) ?></div>
-    <div class="topbar-title d-md-none" style="font-size:.85rem;"><?= htmlspecialchars(mb_strimwidth($pageTitle, 0, 20, '…')) ?></div>
-
-    <!-- Quick stats bar (desktop only) -->
-    <div class="quick-stat-bar d-none d-xl-flex ms-2">
-      <span class="dot"></span>
-      <span><?= $stats['active_shops'] ?> Active</span>
-      <span class="text-muted">|</span>
-      <span>Rs.<?= number_format($stats['total_revenue']/1000, 0) ?>K Revenue</span>
+    <div class="topbar-title">
+      <?= htmlspecialchars(mb_strimwidth($pageTitle, 0, 28, '…')) ?>
     </div>
 
-    <!-- Actions -->
     <div class="topbar-actions ms-auto">
 
-      <!-- Expiry bell -->
+      <!-- Expiry alert bell -->
       <?php if ($expiringSoon > 0): ?>
-      <a href="/admin/expiry_alerts.php" class="topbar-btn" title="<?= $expiringSoon ?> subscription(s) expiring in 7 days" style="position:relative;color:#ff9f43;">
+      <a href="/admin/expiry_alerts.php" class="topbar-btn" title="<?= $expiringSoon ?> expiring soon" style="position:relative;color:#ff9f43;">
         <i class="bi bi-bell-fill"></i>
-        <span style="position:absolute;top:-3px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#ea5455;color:#fff;font-size:.58rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;"><?= $expiringSoon ?></span>
+        <span style="position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:8px;background:#ea5455;color:#fff;font-size:.52rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 2px;"><?= $expiringSoon ?></span>
       </a>
       <?php endif; ?>
 
-      <!-- Announcements bell -->
-      <?php if ($pendingAnnouncements > 0): ?>
-      <a href="/admin/announcements.php" class="topbar-btn" title="<?= $pendingAnnouncements ?> active announcement(s)" style="position:relative;color:#28c76f;">
-        <i class="bi bi-megaphone-fill"></i>
-        <span style="position:absolute;top:-3px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#28c76f;color:#fff;font-size:.58rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;"><?= $pendingAnnouncements ?></span>
-      </a>
-      <?php endif; ?>
-
-      <!-- Active shops pill (desktop) -->
+      <!-- Active shops pill (lg+) -->
       <span class="shops-pill d-none d-lg-inline-flex">
         <span class="live-dot"></span>
-        <?= $stats['active_shops'] ?> Active Shops
+        <?= $stats['active_shops'] ?> Active
       </span>
 
-      <!-- Admin chip (desktop) -->
+      <!-- Admin chip (md+) -->
       <div class="admin-chip d-none d-md-flex">
         <div class="admin-chip-av"><?= htmlspecialchars($initials) ?></div>
         <div>
@@ -264,7 +220,6 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
       <a href="/logout.php" class="topbar-btn" title="Logout" style="color:#ea5455;">
         <i class="bi bi-box-arrow-right"></i>
       </a>
-
     </div>
   </header>
 
@@ -274,10 +229,38 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
 <?php function adminFooter(): void { ?>
   </div><!-- /page-content -->
 </div><!-- /main-content -->
+
+<!-- ════════════ MOBILE BOTTOM NAV (Admin) ════════════ -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+  <a href="/admin/index.php"         id="mbn-dashboard">    <i class="bi bi-speedometer2"></i><span>Home</span></a>
+  <a href="/admin/shops.php"         id="mbn-shops">        <i class="bi bi-shop"></i><span>Shops</span></a>
+  <a href="/admin/subscriptions.php" id="mbn-subs">         <i class="bi bi-calendar-check"></i><span>Subs</span></a>
+  <a href="/admin/payments.php"      id="mbn-payments">     <i class="bi bi-cash-coin"></i><span>Payments</span></a>
+  <a href="#" onclick="toggleSidebar();return false;"        id="mbn-more">        <i class="bi bi-grid-3x3-gap"></i><span>More</span></a>
+</nav>
+
 </div><!-- /app-wrapper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="/assets/js/app.js"></script>
+<script>
+// Highlight active bottom nav item
+(function(){
+  const path = window.location.pathname;
+  const map = {
+    '/admin/index.php':         'mbn-dashboard',
+    '/admin/shops.php':         'mbn-shops',
+    '/admin/subscriptions.php': 'mbn-subs',
+    '/admin/payments.php':      'mbn-payments',
+  };
+  for (const [p, id] of Object.entries(map)) {
+    if (path === p || path.startsWith(p.replace('.php',''))) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+  }
+})();
+</script>
 </body>
 </html>
 <?php } ?>

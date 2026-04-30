@@ -9,7 +9,6 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
     $subStatus= getSubscriptionStatus($shopId);
     $logoUrl  = !empty($shop['logo']) ? '/assets/uploads/' . $shop['logo'] : null;
 
-    // Get latest end_date across all active subs for warning
     $subDaysLeft = null;
     $subEndDate  = null;
     if ($subStatus === 'active') {
@@ -27,15 +26,14 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#070f1e">
 <title><?= htmlspecialchars($pageTitle) ?> — <?= htmlspecialchars($shopName) ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="/assets/css/style.css" rel="stylesheet">
 <style>
-/* ═══════════════════════════════════════
-   SHOP PANEL – TEAL-DARK SIDEBAR
-   ═══════════════════════════════════════ */
+/* ── Shop Panel Accent Colours (Teal) ── */
 .sidebar {
   background: linear-gradient(180deg,#070f1e 0%,#0a1628 50%,#0d1b2a 100%);
   border-right: 1px solid rgba(62,207,207,.09);
@@ -44,22 +42,14 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
   background: linear-gradient(135deg,#3ECFCF,#6C63FF);
   box-shadow: 0 6px 20px rgba(62,207,207,.4);
 }
-/* Active link – teal gradient */
 .nav-item-link.active {
-  background: linear-gradient(135deg,rgba(62,207,207,.9),rgba(42,184,184,.8));
+  background: linear-gradient(135deg,rgba(62,207,207,.9),rgba(42,184,184,.8)) !important;
   box-shadow: 0 4px 16px rgba(62,207,207,.38);
   color: #fff !important;
 }
 .nav-item-link:not(.active):hover {
-  background: rgba(62,207,207,.1);
+  background: rgba(62,207,207,.1) !important;
   color: rgba(255,255,255,.9) !important;
-}
-
-/* ─ Topbar ─ */
-.topbar {
-  background: #fff;
-  border-bottom: 1px solid #e8f6f6;
-  position: relative;
 }
 .topbar::after {
   content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
@@ -67,36 +57,46 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
   pointer-events: none;
 }
 .topbar-title::before {
-  content:''; display:inline-block; width:4px; height:16px;
+  content:''; display:inline-block; width:3px; height:16px;
   background: linear-gradient(135deg,#3ECFCF,#6C63FF);
-  border-radius:4px; margin-right:10px; vertical-align:middle;
+  border-radius:4px; margin-right:9px; vertical-align:middle;
 }
 
-/* ─ Days pill ─ */
-.days-pill {
-  display:inline-flex; align-items:center; gap:5px;
-  border-radius:20px; padding:.28rem .85rem;
-  font-size:.72rem; font-weight:700; text-decoration:none;
+/* ── Mobile bottom nav (shop) ── */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1050;
+  background: #070f1e;
+  border-top: 1px solid rgba(62,207,207,.18);
+  padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(0,0,0,.35);
 }
-.days-pill.ok     { background:rgba(40,199,111,.1);  color:#1a8a48; border:1px solid rgba(40,199,111,.22); }
-.days-pill.warn   { background:rgba(255,159,67,.1);  color:#a0610e; border:1px solid rgba(255,159,67,.22); }
-.days-pill.urgent { background:rgba(234,84,85,.12);  color:#c03636; border:1px solid rgba(234,84,85,.25); animation:urgent-pulse 1.5s infinite; }
-@keyframes urgent-pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.mobile-bottom-nav a {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: .18rem; text-decoration: none; color: rgba(255,255,255,.4);
+  font-size: .58rem; font-weight: 600; padding: .3rem .15rem;
+  transition: color .2s; position: relative; min-width: 0;
+}
+.mobile-bottom-nav a i   { font-size: 1.15rem; }
+.mobile-bottom-nav a.active,
+.mobile-bottom-nav a:hover { color: #3ECFCF; }
+.mobile-bottom-nav a .mnav-badge {
+  position: absolute; top: .1rem; right: calc(50% - 18px);
+  min-width: 15px; height: 15px; border-radius: 8px;
+  background: #ea5455; color: #fff;
+  font-size: .52rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 3px; line-height: 1;
+}
 
-/* ─ Shop chip ─ */
-.shop-chip {
-  display:flex; align-items:center; gap:.55rem;
-  background:rgba(62,207,207,.07); border:1px solid rgba(62,207,207,.15);
-  border-radius:10px; padding:.3rem .7rem; cursor:default;
+@media (max-width: 991.98px) {
+  .mobile-bottom-nav { display: flex; }
+  .page-content { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
 }
-.shop-chip-av {
-  width:27px; height:27px; border-radius:7px;
-  background:linear-gradient(135deg,#3ECFCF,#6C63FF);
-  display:flex; align-items:center; justify-content:center;
-  color:#fff; font-size:.65rem; font-weight:800;
+@media (max-width: 575.98px) {
+  .mobile-bottom-nav a span { display: none; }
+  .mobile-bottom-nav a i    { font-size: 1.25rem; }
 }
-.shop-chip-name { font-size:.75rem; font-weight:700; color:#1e1e2d; line-height:1; }
-.shop-chip-role { font-size:.62rem; color:#8a93a6; }
 </style>
 </head>
 <body>
@@ -113,47 +113,47 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
       <i class="bi bi-shop-window"></i>
       <?php endif; ?>
     </div>
-    <div class="sidebar-logo-text"><?= htmlspecialchars($shopName) ?><small>POS Pro</small></div>
+    <div class="sidebar-logo-text"><?= htmlspecialchars(mb_strimwidth($shopName,0,18,'…')) ?><small>POS Pro</small></div>
   </a>
 
   <div class="sidebar-nav">
 
     <div class="nav-section-label">Main</div>
-    <a href="/shop/index.php" class="nav-item-link <?= $activePage==='dashboard'?'active':'' ?>">
+    <a href="/shop/index.php"       class="nav-item-link <?= $activePage==='dashboard'?'active':'' ?>">
       <i class="bi bi-speedometer2 nav-icon"></i>Dashboard
     </a>
-    <a href="/shop/analytics.php" class="nav-item-link <?= $activePage==='analytics'?'active':'' ?>">
+    <a href="/shop/analytics.php"   class="nav-item-link <?= $activePage==='analytics'?'active':'' ?>">
       <i class="bi bi-bar-chart-line nav-icon"></i>Analytics &amp; Tools
     </a>
     <a href="/shop/daily_target.php" class="nav-item-link <?= in_array($activePage,['target','daily_target'])?'active':'' ?>">
       <i class="bi bi-bullseye nav-icon"></i>Daily Target
     </a>
-    <a href="/shop/pos.php" class="nav-item-link <?= $activePage==='pos'?'active':'' ?>">
+    <a href="/shop/pos.php"         class="nav-item-link <?= $activePage==='pos'?'active':'' ?>">
       <i class="bi bi-cart3 nav-icon"></i>POS Billing
     </a>
 
     <div class="nav-section-label">Inventory</div>
-    <a href="/shop/products.php" class="nav-item-link <?= $activePage==='products'?'active':'' ?>">
+    <a href="/shop/products.php"    class="nav-item-link <?= $activePage==='products'?'active':'' ?>">
       <i class="bi bi-box-seam nav-icon"></i>Products
       <?php if ($lowStock > 0): ?>
       <span class="nav-badge low-stock-badge"><?= $lowStock ?></span>
       <?php endif; ?>
     </a>
-    <a href="/shop/categories.php" class="nav-item-link <?= $activePage==='categories'?'active':'' ?>">
+    <a href="/shop/categories.php"  class="nav-item-link <?= $activePage==='categories'?'active':'' ?>">
       <i class="bi bi-tags nav-icon"></i>Categories
     </a>
-    <a href="/shop/purchases.php" class="nav-item-link <?= $activePage==='purchases'?'active':'' ?>">
+    <a href="/shop/purchases.php"   class="nav-item-link <?= $activePage==='purchases'?'active':'' ?>">
       <i class="bi bi-truck nav-icon"></i>Purchase Entry
     </a>
-    <a href="/shop/stock.php" class="nav-item-link <?= $activePage==='stock'?'active':'' ?>">
+    <a href="/shop/stock.php"       class="nav-item-link <?= $activePage==='stock'?'active':'' ?>">
       <i class="bi bi-clipboard-data nav-icon"></i>Stock Report
     </a>
 
     <div class="nav-section-label">Sales</div>
-    <a href="/shop/sales.php" class="nav-item-link <?= $activePage==='sales'?'active':'' ?>">
+    <a href="/shop/sales.php"       class="nav-item-link <?= $activePage==='sales'?'active':'' ?>">
       <i class="bi bi-receipt nav-icon"></i>Sales History
     </a>
-    <a href="/shop/customers.php" class="nav-item-link <?= $activePage==='customers'?'active':'' ?>">
+    <a href="/shop/customers.php"   class="nav-item-link <?= $activePage==='customers'?'active':'' ?>">
       <i class="bi bi-people nav-icon"></i>Customers
     </a>
     <a href="/shop/bulk_buyers.php" class="nav-item-link <?= $activePage==='buyers'?'active':'' ?>">
@@ -164,10 +164,10 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
     </a>
 
     <div class="nav-section-label">Finance</div>
-    <a href="/shop/expenses.php" class="nav-item-link <?= $activePage==='expenses'?'active':'' ?>">
+    <a href="/shop/expenses.php"          class="nav-item-link <?= $activePage==='expenses'?'active':'' ?>">
       <i class="bi bi-wallet2 nav-icon"></i>Expenses
     </a>
-    <a href="/shop/zreport.php" class="nav-item-link <?= $activePage==='zreport'?'active':'' ?>">
+    <a href="/shop/zreport.php"           class="nav-item-link <?= $activePage==='zreport'?'active':'' ?>">
       <i class="bi bi-journal-check nav-icon"></i>Z-Report (EOD)
     </a>
     <a href="/shop/profit_calculator.php" class="nav-item-link <?= $activePage==='profit_calc'?'active':'' ?>">
@@ -204,7 +204,7 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
       <i class="bi bi-box-arrow-right nav-icon"></i>Logout
     </a>
 
-  </div><!-- /sidebar-nav -->
+  </div>
 
   <div class="sidebar-footer">
     <div class="sidebar-user">
@@ -216,41 +216,46 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
     </div>
   </div>
 
-</nav><!-- /sidebar -->
+</nav>
 
 <!-- ════════════ MAIN CONTENT ════════════ -->
 <div class="main-content">
-  <header class="topbar">
-    <button class="topbar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+
+  <!-- TOPBAR -->
+  <header class="topbar" style="position:relative;">
+    <button class="topbar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle menu">
       <i class="bi bi-list"></i>
     </button>
-    <div class="topbar-title d-none d-md-block"><?= htmlspecialchars($pageTitle) ?></div>
-    <div class="topbar-title d-md-none" style="font-size:.85rem;"><?= htmlspecialchars(mb_strimwidth($pageTitle, 0, 20, '…')) ?></div>
+
+    <div class="topbar-title">
+      <?= htmlspecialchars(mb_strimwidth($pageTitle, 0, 26, '…')) ?>
+    </div>
 
     <div class="topbar-actions ms-auto">
 
-      <!-- Days left pill (desktop) -->
+      <!-- Subscription days pill (md+) -->
       <?php if ($subDaysLeft !== null): ?>
-      <a href="/shop/subscription.php" class="days-pill d-none d-md-inline-flex <?= $subDaysLeft <= 3 ? 'urgent' : ($subDaysLeft <= 7 ? 'warn' : 'ok') ?>">
+      <a href="/shop/subscription.php"
+         class="days-pill d-none d-md-inline-flex <?= $subDaysLeft<=3?'urgent':($subDaysLeft<=7?'warn':'ok') ?>">
         <i class="bi bi-calendar-check"></i>
-        <?= $subDaysLeft ?> day<?= $subDaysLeft!=1?'s':'' ?> left
+        <?= $subDaysLeft ?>d left
       </a>
       <?php endif; ?>
 
       <!-- Low stock alert -->
       <?php if ($lowStock > 0): ?>
-      <a href="/shop/reorder_alerts.php" class="topbar-btn" title="<?= $lowStock ?> Low Stock" style="position:relative;">
+      <a href="/shop/reorder_alerts.php" class="topbar-btn" title="<?= $lowStock ?> low stock" style="position:relative;">
         <i class="bi bi-exclamation-triangle-fill" style="color:#ff9f43;"></i>
-        <span style="position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:#ea5455;color:#fff;font-size:.58rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;"><?= $lowStock ?></span>
+        <span style="position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:8px;background:#ea5455;color:#fff;font-size:.52rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 2px;"><?= $lowStock ?></span>
       </a>
       <?php endif; ?>
 
-      <!-- POS shortcut -->
+      <!-- POS quick link -->
       <a href="/shop/pos.php" class="topbar-btn" title="Open POS">
         <i class="bi bi-cart3"></i>
       </a>
 
-      <!-- Shop chip (desktop) -->
+      <!-- Shop chip (md+) -->
       <div class="shop-chip d-none d-md-flex">
         <div class="shop-chip-av"><?= htmlspecialchars($initials) ?></div>
         <div>
@@ -263,28 +268,27 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
       <a href="/logout.php" class="topbar-btn" title="Logout" style="color:#ea5455;">
         <i class="bi bi-box-arrow-right"></i>
       </a>
-
     </div>
   </header>
 
   <?php
-  // ── Subscription status banner ──
+  // Subscription status banner
   if ($subStatus === 'expired' || $subStatus === 'no_subscription'):
   ?>
   <div class="alert alert-danger mx-3 mt-3 mb-0 rounded-3 d-flex align-items-center gap-2 py-2 pe-2" style="border-left:4px solid #ea5455;">
     <i class="bi bi-x-octagon-fill flex-shrink-0"></i>
-    <div class="flex-grow-1">
+    <div class="flex-grow-1 small">
       <strong>Subscription Expired!</strong>
-      <span class="d-none d-md-inline"> Contact admin to renew your subscription.</span>
+      <span class="d-none d-md-inline"> Contact admin to renew.</span>
     </div>
-    <a href="/shop/subscription.php" class="btn btn-sm btn-danger flex-shrink-0">Renew Info</a>
+    <a href="/shop/subscription.php" class="btn btn-sm btn-danger flex-shrink-0">Renew</a>
   </div>
   <?php elseif ($subDaysLeft !== null && $subDaysLeft <= 7): ?>
   <div class="alert alert-warning mx-3 mt-3 mb-0 rounded-3 d-flex align-items-center gap-2 py-2 pe-2" style="border-left:4px solid #ff9f43;">
     <i class="bi bi-exclamation-triangle-fill flex-shrink-0" style="color:#ff9f43;"></i>
-    <div class="flex-grow-1">
-      <strong>Subscription Expiring in <?= $subDaysLeft ?> day<?= $subDaysLeft!=1?'s':'' ?>!</strong>
-      <span class="d-none d-md-inline"> Contact admin before <?= date('d M Y', strtotime($subEndDate)) ?>.</span>
+    <div class="flex-grow-1 small">
+      <strong><?= $subDaysLeft ?>d left!</strong>
+      <span class="d-none d-md-inline"> Expires <?= date('d M Y', strtotime($subEndDate)) ?>.</span>
     </div>
     <a href="/shop/subscription.php" class="btn btn-sm btn-warning flex-shrink-0">View</a>
   </div>
@@ -296,10 +300,44 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
 <?php function shopFooter(): void { ?>
   </div><!-- /page-content -->
 </div><!-- /main-content -->
+
+<!-- ════════════ MOBILE BOTTOM NAV (Shop) ════════════ -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+  <a href="/shop/index.php"    id="mbn-home">  <i class="bi bi-speedometer2"></i><span>Home</span></a>
+  <a href="/shop/pos.php"      id="mbn-pos">   <i class="bi bi-cart3"></i><span>POS</span></a>
+  <a href="/shop/products.php" id="mbn-prod">  <i class="bi bi-box-seam"></i><span>Products</span>
+    <?php
+    $ls = count(getLowStockProducts((int)($_SESSION['shop_id']??0)));
+    if ($ls > 0): ?>
+    <span class="mnav-badge"><?= $ls ?></span>
+    <?php endif; ?>
+  </a>
+  <a href="/shop/sales.php"    id="mbn-sales"> <i class="bi bi-receipt"></i><span>Sales</span></a>
+  <a href="#" onclick="toggleSidebar();return false;" id="mbn-more"><i class="bi bi-grid-3x3-gap"></i><span>More</span></a>
+</nav>
+
 </div><!-- /app-wrapper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="/assets/js/app.js"></script>
+<script>
+// Highlight active bottom nav item
+(function(){
+  const path = window.location.pathname;
+  const map = {
+    '/shop/index.php':    'mbn-home',
+    '/shop/pos.php':      'mbn-pos',
+    '/shop/products.php': 'mbn-prod',
+    '/shop/sales.php':    'mbn-sales',
+  };
+  for (const [p, id] of Object.entries(map)) {
+    if (path === p || path.startsWith(p.replace('.php',''))) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+  }
+})();
+</script>
 </body>
 </html>
 <?php } ?>

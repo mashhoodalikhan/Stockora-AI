@@ -37,11 +37,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 
                 $db->commit();
-                $msg = ['type' => 'success', 'text' => "Restocked {$qty} units!"];
+                redirect('reorder_alerts.php', "Restocked {$qty} units!");
             } catch (Exception $e) {
                 $db->rollback();
-                $msg = ['type' => 'error', 'text' => 'Error: ' . $e->getMessage()];
+                redirect('reorder_alerts.php', 'Error: ' . $e->getMessage(), 'error');
             }
+        } else {
+            redirect('reorder_alerts.php', 'Quantity must be > 0', 'error');
         }
     }
     
@@ -49,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $productId = safeInt($_POST['product_id'] ?? 0);
         $level = safeInt($_POST['alert_level'] ?? 5);
         $db->prepare("UPDATE products SET min_stock_alert=? WHERE id=? AND shop_id=?")->execute([$level, $productId, $shopId]);
-        $msg = ['type' => 'success', 'text' => 'Alert level updated!'];
+        redirect('reorder_alerts.php', 'Alert level updated!');
     }
 }
 
@@ -85,13 +87,7 @@ $restockHistory = $restockHistory->fetchAll();
 
 shopHeader('Low Stock & Reorder Alerts', 'reorder_alerts');
 ?>
-<?php if (isset($msg)): ?>
-<div class="alert alert-<?= $msg['type'] === 'error' ? 'danger' : 'success' ?> alert-dismissible fade show rounded-3">
-    <i class="bi bi-<?= $msg['type'] === 'error' ? 'x-circle' : 'check-circle' ?>-fill me-2"></i>
-    <?= htmlspecialchars($msg['text']) ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-<?php endif; ?>
+<?php flashMessage(); ?>
 
 <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
     <div>
