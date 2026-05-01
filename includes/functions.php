@@ -534,7 +534,7 @@ function getProductEngineData(int $shopId): array {
     ];
 }
 
-// Parse CSV data
+// ── Brand Score ─────────────────────────────────────────────
 function parseCSV(string $content): array {
     $rows = [];
     $lines = explode("\n", trim($content));
@@ -547,4 +547,109 @@ function parseCSV(string $content): array {
         $rows[] = array_combine($headers, array_map('trim', $values));
     }
     return $rows;
+}
+
+// ── Brand Score ─────────────────────────────────────────────
+function getBrandScore(int $shopId): array {
+    $db    = getDB();
+    $today = date('Y-m-d');
+
+    $q = function(string $sql, array $params = []) use ($db) {
+        $st = $db->prepare($sql); $st->execute($params); return $st->fetchColumn();
+    };
+
+    // 1. Sales consistency (days with sales in last 7 days)
+    $daysWithSales = (int)$q(
+        "SELECT COUNT(DISTINCT DATE(sale_date)) FROM sales
+         WHERE shop_id=? AND DATE(sale_date) >= DATE_SUB(?,INTERVAL 7 DAY)",
+        [$shopId,$today]);
+    $salesConsistency = round(($daysWithSales / 7) * 100);
+
+    // 2. Profit margin health
+    $rev30 = (float)$q(
+        "SELECT COALESCE(SUM(si.total_price),0) FROM sale_items si
+         JOIN sales s ON s.id=si.sale_id
+         WHERE s.shop_id=? AND DATE(s.sale_date)>=DATE_SUB(?,INTERVAL 30 DAY)",
+        [$shopId,$today]);
+    $profit30 = (float)$q(
+        "SELECT COALESCE(SUM(si.profit),0) FROM sale_items si
+         JOIN sales s ON s.id=si.sale_id
+         WHERE s.shop_id=? AND DATE(s.sale_date)>=DATE_SUB(?,INTERVAL 30 DAY)",
+        [$shopId,$today]);
+    $marginPct   = $rev30 > 0 ? ($profit30 / $rev30 * 100) : 0;
+    $marginScore = min(100, round($marginPct / 35 * 100));
+
+    // 3. Stock health
+    $totalProds = (int)$q("SELECT COUNT(*) FROM products WHERE shop_id=? AND status='active'",[$shopId]);
+    $lowStock   = (int)$q(
+        "SELECT COUNT(*) FROM products
+         WHERE shop_id=? AND status='active' AND stock_quantity <= min_stock_alert AND stock_quantity > 0",
+        [$shopId]);
+    $outStock   = (int)$q(
+        "SELECT COUNT(*) FROM products WHERE shop_id=? AND status='active' AND stock_quantity <= 0",
+        [$shopId]);
+    $stockScore = $totalProds > 0
+        ? round((($totalProds - $lowStock - $outStock) / $totalProds) * 100)
+        : 50;
+
+    // 4. Expense control
+    $exp30 = (float)$q(
+        "SELECT COALESCE(SUM(amount),0) FROM expenses
+         WHERE shop_id=? AND DATE(expense_date)>=DATE_SUB(?,INTERVAL 30 DAY)",
+        [$shopId,$today]);
+    $expRatio     = $rev30 > 0 ? ($exp30 / $rev30 * 100) : 0;
+    $expenseScore = $expRatio === 0.0 ? 70 : max(0, min(100, round((1 - $expRatio/60) * 100)));
+
+    // 5. Customer loyalty
+    $totalCust = (int)$q(
+        "SELECT COUNT(DISTINCT customer_id) FROM sales
+         WHERE shop_id=? AND customer_id IS NOT NULL
+           AND DATE(sale_date)>=DATE_SUB(?,INTERVAL 30 DAY)",
+        [$shopId,$today]);
+    $repeatCust = (int)$q(
+        "SELECT COUNT(*) FROM (
+            SELECT customer_id FROM sales
+            WHERE shop_id=? AND customer_id IS NOT NULL
+              AND DATE(sale_date)>=DATE_SUB(?,INTERVAL 30 DAY)
+            GROUP BY customer_id HAVING COUNT(*)>1
+         ) t",
+        [$shopId,$today]);
+    $custScore = $totalCust > 0 ? min(100, round($repeatCust / $totalCust * 100) + 30) : 40;
+
+    // Weighted total
+    $brandScore = round(
+        $salesConsistency * 0.25 +
+        $marginScore      * 0.30 +
+        $stockScore       * 0.20 +
+        $expenseScore     * 0.15 +
+        $custScore        * 0.10
+    );
+
+    if ($brandScore >= 80)     { $grade='A+'; $color='#28c76f'; $label='Excellent'; }
+    elseif ($brandScore >= 65) { $grade='A';  $color='#3ECFCF'; $label='Strong';    }
+    elseif ($brandScore >= 50) { $grade='B';  $color='#6C63FF'; $label='Good';      }
+    elseif ($brandScore >= 35) { $grade='C';  $color='#ff9f43'; $label='Average';   }
+    else                       { $grade='D';  $color='#ea5455'; $label='Needs Work';}
+
+    return [
+        'score' => $brandScore,
+        'grade' => $grade,
+        'color' => $color,
+        'label' => $label,
+        'breakdown' => [
+            ['label'=>'Sales Consistency','score'=>$salesConsistency,'icon'=>'calendar-check', 'color'=>'#6C63FF'],
+            ['label'=>'Profit Margin',    'score'=>$marginScore,     'icon'=>'graph-up-arrow', 'color'=>'#28c76f'],
+            ['label'=>'Stock Health',     'score'=>$stockScore,      'icon'=>'boxes',          'color'=>'#3ECFCF'],
+            ['label'=>'Expense Control',  'score'=>$expenseScore,    'icon'=>'wallet2',        'color'=>'#ff9f43'],
+            ['label'=>'Customer Loyalty', 'score'=>$custScore,       'icon'=>'people-fill',    'color'=>'#00cfe8'],
+        ],
+        'meta' => [
+            'margin_pct'      => round($marginPct,1),
+            'days_with_sales' => $daysWithSales,
+            'out_of_stock'    => $outStock,
+            'low_stock'       => $lowStock,
+            'exp_ratio'       => round($expRatio,1),
+            'repeat_cust'     => $repeatCust,
+        ],
+    ];
 }
