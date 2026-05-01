@@ -21,11 +21,47 @@ if (isset($_GET['autopilot'])) {
 // ── Smart data (only when autopilot ON) ─────────────────────
 $insights      = [];
 $productEngine = ['winners'=>[],'losers'=>[],'summary'=>['winners'=>0,'losers'=>0,'neutral'=>0]];
-$brandScore    = [];
+$brandScore    = ['score'=>0,'grade'=>'—','color'=>'#adb5bd','label'=>'—','breakdown'=>[],'meta'=>[]];
+$allProducts   = [];
 if ($autopilotOn) {
     $insights      = getAutopilotInsights($shopId);
     $productEngine = getProductEngineData($shopId);
     $brandScore    = getBrandScore($shopId);
+
+    // Products list for AI tester (with 30-day sales history)
+    $apQ = $db->prepare(
+        "SELECT p.id, p.name, p.retail_price, p.company_price, p.stock_quantity,
+                p.unit, p.min_stock_alert, c.name as category_name,
+                COALESCE(s30.qty_30d,   0) as qty_30d,
+                COALESCE(s30.profit_30d,0) as profit_30d,
+                COALESCE(s30.txn_30d,   0) as txn_30d,
+                COALESCE(s7.qty_7d,     0) as qty_7d
+         FROM products p
+         LEFT JOIN categories c ON c.id = p.category_id
+         LEFT JOIN (
+             SELECT si.product_id,
+                    SUM(si.quantity)     AS qty_30d,
+                    SUM(si.profit)       AS profit_30d,
+                    COUNT(DISTINCT s.id) AS txn_30d
+             FROM sale_items si
+             JOIN sales s ON s.id = si.sale_id
+             WHERE s.shop_id = ?
+               AND DATE(s.sale_date) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+             GROUP BY si.product_id
+         ) s30 ON s30.product_id = p.id
+         LEFT JOIN (
+             SELECT si.product_id, SUM(si.quantity) AS qty_7d
+             FROM sale_items si
+             JOIN sales s ON s.id = si.sale_id
+             WHERE s.shop_id = ?
+               AND DATE(s.sale_date) >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+             GROUP BY si.product_id
+         ) s7 ON s7.product_id = p.id
+         WHERE p.shop_id = ? AND p.status = 'active'
+         ORDER BY qty_30d DESC, p.name ASC"
+    );
+    $apQ->execute([$shopId, $shopId, $shopId]);
+    $allProducts = $apQ->fetchAll();
 }
 
 // ── Standard dashboard data ─────────────────────────────────
@@ -72,18 +108,6 @@ for ($i = 6; $i >= 0; $i--) {
     $r->execute([$shopId, $d]);
     $profitChart[] = (float)$r->fetch()['p'];
 }
-
-// ── Products list for AI tester ──────────────────────────────
-$allProducts = $db->prepare(
-    "SELECT p.id, p.name, p.retail_price, p.company_price, p.stock_quantity,
-            p.unit, p.min_stock_alert, c.name as category_name
-     FROM products p
-     LEFT JOIN categories c ON c.id=p.category_id
-     WHERE p.shop_id=? AND p.status='active'
-     ORDER BY p.name ASC"
-);
-$allProducts->execute([$shopId]);
-$allProducts = $allProducts->fetchAll();
 
 shopHeader('Dashboard', 'dashboard');
 ?>
@@ -288,6 +312,46 @@ shopHeader('Dashboard', 'dashboard');
     </div>
 </div>
 
+<!-- ═══ AUTOPILOT OFF HINT ══════════════════════════════════════ -->
+<?php if (!$autopilotOn): ?>
+<div style="background:linear-gradient(135deg,#f8f9ff 0%,#fff 100%);border:2px dashed #dee2e6;border-radius:18px;padding:2rem 1.5rem;text-align:center;margin-bottom:1.5rem;">
+    <div style="width:64px;height:64px;background:linear-gradient(135deg,#e8e9f5,#f0f2f8);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;font-size:1.8rem;color:#adb5bd;">
+        <i class="bi bi-cpu"></i>
+    </div>
+    <h5 style="color:#343a40;font-weight:800;margin-bottom:.4rem;">Autopilot Mode is OFF</h5>
+    <p style="color:#adb5bd;font-size:.88rem;margin-bottom:1.3rem;max-width:460px;margin-left:auto;margin-right:auto;line-height:1.6;">
+        Turn ON Autopilot to unlock
+        <strong style="color:#6C63FF;">Business Insights</strong>,
+        <strong style="color:#f59e0b;">Brand Score</strong>,
+        <strong style="color:#28c76f;">Winning &amp; Losing Products Engine</strong>, and
+        <strong style="color:#3ECFCF;">AI Product Tester</strong>.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap mb-3">
+        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+            <div style="width:32px;height:32px;background:rgba(108,99,255,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-bar-chart-line" style="color:#6C63FF;"></i></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">Business Insights</div><div style="font-size:.67rem;color:#adb5bd;">Smart alerts & tips</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+            <div style="width:32px;height:32px;background:rgba(245,158,11,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-patch-check-fill" style="color:#f59e0b;"></i></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">Brand Score</div><div style="font-size:.67rem;color:#adb5bd;">Overall health rating</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+            <div style="width:32px;height:32px;background:rgba(40,199,111,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-lightning-charge-fill" style="color:#28c76f;"></i></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">Products Engine</div><div style="font-size:.67rem;color:#adb5bd;">Winners & losers</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+            <div style="width:32px;height:32px;background:rgba(62,207,207,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-robot" style="color:#3ECFCF;"></i></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">AI Product Tester</div><div style="font-size:.67rem;color:#adb5bd;">Instant AI analysis</div></div>
+        </div>
+    </div>
+    <a href="/shop/index.php?autopilot=1"
+       class="ap-toggle-btn on" style="display:inline-flex;text-decoration:none;padding:.6rem 1.6rem;font-size:.88rem;">
+        <span class="ap-dot"></span>
+        <i class="bi bi-cpu-fill"></i> Turn On Autopilot
+    </a>
+</div>
+<?php endif; ?>
+
 <!-- ═══ AUTOPILOT SMART SECTION (only when ON) ════════════════ -->
 <?php if ($autopilotOn): ?>
 
@@ -479,8 +543,13 @@ shopHeader('Dashboard', 'dashboard');
                             data-stock="<?= $ap['stock_quantity'] ?>"
                             data-unit="<?= htmlspecialchars($ap['unit'] ?: 'pcs') ?>"
                             data-min="<?= $ap['min_stock_alert'] ?>"
-                            data-cat="<?= htmlspecialchars($ap['category_name'] ?: 'General') ?>">
+                            data-cat="<?= htmlspecialchars($ap['category_name'] ?: 'General') ?>"
+                            data-qty30="<?= (int)$ap['qty_30d'] ?>"
+                            data-profit30="<?= round((float)$ap['profit_30d'], 2) ?>"
+                            data-txn30="<?= (int)$ap['txn_30d'] ?>"
+                            data-qty7="<?= (int)$ap['qty_7d'] ?>">
                             <?= htmlspecialchars($ap['name']) ?> — Rs.<?= number_format($ap['retail_price'],0) ?>
+                            <?php if ($ap['qty_30d'] > 0): ?>(<?= (int)$ap['qty_30d'] ?> sold)<?php endif; ?>
                         </option>
                         <?php endforeach; ?>
                     </select>
@@ -890,7 +959,6 @@ const aiTestBtn = document.getElementById('aiTestBtn');
 if (aiSelect) {
     aiSelect.addEventListener('change', function(){
         aiTestBtn.disabled = !this.value;
-        // reset result
         document.getElementById('aiResultBox').style.display  = 'none';
         document.getElementById('aiEmptyState').style.display = this.value ? 'none' : '';
     });
@@ -900,94 +968,165 @@ function runAiTest() {
     const sel = document.getElementById('aiProductSelect');
     if (!sel || !sel.value) return;
 
-    const opt     = sel.options[sel.selectedIndex];
-    const name    = opt.dataset.name;
-    const retail  = parseFloat(opt.dataset.retail)  || 0;
-    const cost    = parseFloat(opt.dataset.cost)     || 0;
-    const stock   = parseInt(opt.dataset.stock)      || 0;
-    const unit    = opt.dataset.unit  || 'pcs';
-    const min     = parseInt(opt.dataset.min)        || 5;
-    const cat     = opt.dataset.cat   || 'General';
+    const opt      = sel.options[sel.selectedIndex];
+    const name     = opt.dataset.name;
+    const retail   = parseFloat(opt.dataset.retail)   || 0;
+    const cost     = parseFloat(opt.dataset.cost)      || 0;
+    const stock    = parseInt(opt.dataset.stock)       || 0;
+    const unit     = opt.dataset.unit  || 'pcs';
+    const min      = parseInt(opt.dataset.min)         || 5;
+    const cat      = opt.dataset.cat   || 'General';
+    const qty30    = parseInt(opt.dataset.qty30)       || 0;   // real 30-day sales
+    const profit30 = parseFloat(opt.dataset.profit30)  || 0;   // real 30-day profit
+    const txn30    = parseInt(opt.dataset.txn30)        || 0;   // transactions count
+    const qty7     = parseInt(opt.dataset.qty7)        || 0;   // last 7-day sales
 
     // Show loading
     aiTestBtn.disabled = true;
-    aiTestBtn.innerHTML = '<i class="bi bi-arrow-repeat ai-spin"></i> Testing...';
+    aiTestBtn.innerHTML = '<i class="bi bi-arrow-repeat ai-spin"></i> AI Analyzing...';
 
     setTimeout(() => {
-        // Compute metrics
+        // ── Core metrics ─────────────────────────────────────
         const margin      = retail > 0 ? ((retail - cost) / retail * 100) : 0;
-        const markup      = cost > 0   ? ((retail - cost) / cost * 100)   : 0;
-        const stockStatus = stock <= 0 ? 'danger' : stock <= min ? 'warning' : 'good';
+        const markup      = cost   > 0 ? ((retail - cost) / cost   * 100) : 0;
         const profitRs    = retail - cost;
+        const stockStatus = stock <= 0 ? 'danger' : stock <= min ? 'warning' : 'good';
+        const revTotal30  = qty30 * retail;
+        const avgDailySales = qty30 / 30;
+        const stockDays   = avgDailySales > 0 ? Math.round(stock / avgDailySales) : (stock > 0 ? 999 : 0);
+        const velocity    = qty7 > qty30/4 ? 'fast' : qty30 > 0 ? 'normal' : 'dead';
 
-        // Rating logic
-        let rating = 0;
-        if (margin >= 30) rating += 2; else if (margin >= 15) rating += 1;
-        if (stock > min*2) rating += 2; else if (stock > 0) rating += 1;
-        if (markup >= 40)  rating += 1;
-        rating = Math.min(5, Math.max(1, rating));
+        // ── AI Score (0-100) ──────────────────────────────────
+        let score = 0;
+        // Margin score (0-30)
+        score += margin >= 35 ? 30 : margin >= 25 ? 24 : margin >= 15 ? 16 : margin >= 8 ? 8 : 2;
+        // Sales velocity (0-25)
+        score += qty30 >= 30 ? 25 : qty30 >= 15 ? 20 : qty30 >= 5 ? 13 : qty30 >= 1 ? 7 : 0;
+        // Stock health (0-20)
+        score += stockStatus === 'good' ? 20 : stockStatus === 'warning' ? 10 : 0;
+        // Turnover (0-15)
+        score += stockDays < 10 ? 15 : stockDays < 30 ? 11 : stockDays < 60 ? 6 : 2;
+        // Profitability 30d (0-10)
+        score += profit30 >= 500 ? 10 : profit30 >= 100 ? 7 : profit30 > 0 ? 4 : 0;
+        score  = Math.min(100, Math.max(1, score));
 
-        const stars   = '★'.repeat(rating) + '☆'.repeat(5-rating);
-        const verdict = rating >= 4
-            ? {bg:'rgba(40,199,111,.1)',bc:'rgba(40,199,111,.25)',tc:'#28c76f',ic:'check-circle-fill',title:'Strong Product ✅',text:'Yeh product aapke business ke liye bahut acha hai. Margin strong hai aur stock theek hai. Isko promote karte rahein!'}
-            : rating >= 3
-            ? {bg:'rgba(255,159,67,.08)',bc:'rgba(255,159,67,.2)',tc:'#ff9f43',ic:'exclamation-circle-fill',title:'Average Product ⚠️',text:'Yeh product theek chal raha hai lekin improvement ki gunjaish hai. Margin ya pricing pe kaam kar sakte hain.'}
-            : {bg:'rgba(234,84,85,.08)',bc:'rgba(234,84,85,.2)',tc:'#ea5455',ic:'x-circle-fill',title:'Weak Product ❌',text:'Is product ki performance weak hai. Price, margin, ya stock strategy re-evaluate karna zaroori hai.'};
+        // Stars out of 5
+        const rating = score >= 85 ? 5 : score >= 70 ? 4 : score >= 50 ? 3 : score >= 30 ? 2 : 1;
+        const stars  = '★'.repeat(rating) + '☆'.repeat(5 - rating);
 
-        // Suggestions
+        // ── Verdict ──────────────────────────────────────────
+        let verdict;
+        if (score >= 75) {
+            const txt = qty30 > 0
+                ? `"${name}" ek top-performing product hai. 30 din mein ${qty30} ${unit} biki aur Rs.${profit30.toFixed(0)} net profit hua. Margin ${margin.toFixed(1)}% strong hai. Isko hamesha stock mein rakhein aur promote karein!`
+                : `"${name}" ki pricing aur margin bahut achi hai (${margin.toFixed(1)}%). Abhi sales slow hain — marketing boost karein taki yeh product full potential pe aa sake.`;
+            verdict = {bg:'rgba(40,199,111,.1)',bc:'rgba(40,199,111,.3)',tc:'#28c76f',ic:'trophy-fill',title:`Star Product 🏆 — Score ${score}/100`,text:txt};
+        } else if (score >= 55) {
+            const txt = qty30 > 0
+                ? `"${name}" averagely perform kar raha hai. 30 din mein ${qty30} ${unit} biki. Margin ${margin.toFixed(1)}% theek hai lekin zyada ho sakti hai. Pricing ya supplier review karein.`
+                : `"${name}" ka margin ${margin.toFixed(1)}% theek hai lekin last 30 din mein koi sales nahi. Visibility ya placement improve karein.`;
+            verdict = {bg:'rgba(255,159,67,.08)',bc:'rgba(255,159,67,.25)',tc:'#ff9f43',ic:'exclamation-circle-fill',title:`Good Product ⚠️ — Score ${score}/100`,text:txt};
+        } else if (score >= 35) {
+            const txt = qty30 > 0
+                ? `"${name}" weak performance dikha raha hai. Margin sirf ${margin.toFixed(1)}% hai${qty30 < 5?' aur sales bhi bahut slow hain':''}.  Re-pricing ya supplier change consider karein.`
+                : `"${name}" mein ${stock} ${unit} stock pada hai lekin 30 din mein ek bhi sale nahi. Yeh dead stock ban sakta hai — discount sale ya supplier wapsi consider karein.`;
+            verdict = {bg:'rgba(234,84,85,.08)',bc:'rgba(234,84,85,.25)',tc:'#ea5455',ic:'x-circle-fill',title:`Weak Product ❌ — Score ${score}/100`,text:txt};
+        } else {
+            const txt = qty30 === 0 && stock > 0
+                ? `"${name}" — ${stock} ${unit} stock hai, 30 din mein ZERO sales! Yeh aapka capital block kar raha hai. Foran action lein: discount karein, bundle mein sell karein, ya supplier ko wapas karein.`
+                : `"${name}" ka performance critically low hai. Score sirf ${score}/100. Margin ${margin.toFixed(1)}%, sales almost zero. Is product ki immediate review zaroori hai.`;
+            verdict = {bg:'rgba(234,84,85,.12)',bc:'rgba(234,84,85,.35)',tc:'#ff4455',ic:'radioactive',title:`Critical Risk 🚨 — Score ${score}/100`,text:txt};
+        }
+
+        // ── Suggestions ──────────────────────────────────────
         const suggestions = [];
-        if (margin < 15) suggestions.push({ic:'arrow-up-circle',cl:'#ea5455',tx:'Selling price barhayen ya koi sasta supplier dhoondein — margin sirf '+margin.toFixed(1)+'% hai jo bahut kam hai.'});
-        if (margin >= 30) suggestions.push({ic:'star-fill',cl:'#28c76f',tx:'Excellent margin! '+margin.toFixed(1)+'% — is product ki marketing badhayen aur isko featured product banayein.'});
-        if (stock <= 0) suggestions.push({ic:'box-seam',cl:'#ea5455',tx:'Stock ZERO hai! Aaj hi reorder karein warna sales ka loss hoga.'});
-        else if (stock <= min) suggestions.push({ic:'exclamation-triangle',cl:'#ff9f43',tx:'Stock low hai (sirf '+stock+' '+unit+'). Minimum '+min*3+' '+unit+' ka reorder suggest hai.'});
-        if (markup < 20) suggestions.push({ic:'calculator',cl:'#ff9f43',tx:'Markup sirf '+markup.toFixed(1)+'% hai. Cost price check karein ya zyada competitive price negotiate karein.'});
-        if (suggestions.length === 0) suggestions.push({ic:'trophy-fill',cl:'#28c76f',tx:'Sab metrics achhe hain! Yeh product continue karte rahein.'});
+        if (margin < 10)
+            suggestions.push({ic:'arrow-up-circle-fill',cl:'#ea5455',
+                tx:`Margin sirf ${margin.toFixed(1)}% — bahut khatarnak! Retail price Rs.${(cost/0.85).toFixed(0)} tak barhayen ya supplier se sasta rate negotiate karein. Minimum 15% margin target rakhen.`});
+        else if (margin < 20)
+            suggestions.push({ic:'arrow-up-circle',cl:'#ff9f43',
+                tx:`Margin ${margin.toFixed(1)}% — thoda improve karna chahiye. Price Rs.${(cost/0.80).toFixed(0)} ya Rs.${(cost/0.75).toFixed(0)} consider karein aur competitor prices check karein.`});
+        else if (margin >= 30)
+            suggestions.push({ic:'star-fill',cl:'#28c76f',
+                tx:`Excellent margin ${margin.toFixed(1)}%! Yeh product ke liye bundling deals banayein (jaise "2 pack sasta") ya bulk discounts offer karein — revenue aur volume dono barhenga.`});
 
-        // Render metrics
+        if (stock <= 0)
+            suggestions.push({ic:'box-seam',cl:'#ea5455',
+                tx:`⚠️ STOCK ZERO! Har baar koi customer maange aur available na ho, aap sale khote hain. Aaj hi reorder karein — minimum ${Math.max(10, min*4)} ${unit} order karein.`});
+        else if (stock <= min)
+            suggestions.push({ic:'exclamation-triangle-fill',cl:'#ff9f43',
+                tx:`Stock low — sirf ${stock} ${unit} bachi hai (min alert: ${min}). ${qty30 > 0 ? `Is rate pe ${stockDays} din ka stock hai.` : ''} Jaldi reorder karein: ${min*4} ${unit} suggest.`});
+        else if (stockDays > 90 && qty30 === 0)
+            suggestions.push({ic:'archive',cl:'#ff9f43',
+                tx:`${stock} ${unit} 90+ din se padi hai aur koi sale nahi. Dead stock risk! 15-20% discount offer karein ya related products ke saath bundle karein.`});
+
+        if (qty30 === 0 && stock > 0)
+            suggestions.push({ic:'megaphone-fill',cl:'#6C63FF',
+                tx:`30 din mein koi sale nahi — display placement change karein, is product ko POS screen pe "Featured" rakhen, ya regular customers ko personally recommend karein.`});
+        else if (qty30 > 0 && velocity === 'fast')
+            suggestions.push({ic:'rocket-takeoff-fill',cl:'#28c76f',
+                tx:`Sales trend fast hai! Pichhle 7 din mein ${qty7} ${unit} biki. Stock hamesha full rakhein aur quantity discounts introduce karein to maximise momentum.`});
+        else if (qty30 >= 10 && txn30 >= 3)
+            suggestions.push({ic:'people-fill',cl:'#3ECFCF',
+                tx:`${txn30} customers ne is product ko 30 din mein khareeda. Isko "Popular Pick" badge laga ke display karein — social proof se aur zyada customers attract honge.`});
+
+        if (suggestions.length === 0)
+            suggestions.push({ic:'check-circle-fill',cl:'#28c76f',
+                tx:`All metrics healthy! "${name}" continue karein. Future mein bulk buying consider karein to improve margin further.`});
+
+        // ── Render metrics row ────────────────────────────────
         const metricsEl = document.getElementById('aiMetrics');
-        metricsEl.innerHTML = [
-            {lbl:'Margin',val:margin.toFixed(1)+'%',sub:'Per unit',col:margin>=25?'#28c76f':margin>=12?'#ff9f43':'#ea5455'},
-            {lbl:'Markup',val:markup.toFixed(1)+'%',sub:'Over cost',col:markup>=35?'#28c76f':markup>=18?'#ff9f43':'#ea5455'},
-            {lbl:'Net Profit',val:'Rs.'+profitRs.toFixed(0),sub:'Per '+unit,col:profitRs>0?'#28c76f':'#ea5455'},
-            {lbl:'Stock',val:stock+' '+unit,sub:'Min: '+min,col:stockStatus==='good'?'#28c76f':stockStatus==='warning'?'#ff9f43':'#ea5455'},
-        ].map(m => `
-            <div style="flex:1;min-width:120px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.65rem .9rem;">
-                <div style="font-size:.68rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;">${m.lbl}</div>
-                <div style="font-size:1.1rem;font-weight:800;color:${m.col};">${m.val}</div>
-                <div style="font-size:.68rem;color:rgba(255,255,255,.3);">${m.sub}</div>
+        const metricCards = [
+            {lbl:'Profit Margin', val:margin.toFixed(1)+'%',   sub:'Per sale',      col:margin>=25?'#28c76f':margin>=12?'#ff9f43':'#ea5455'},
+            {lbl:'Net Profit/Unit',val:'Rs.'+profitRs.toFixed(0),sub:'Per '+unit,   col:profitRs>0?'#28c76f':'#ea5455'},
+            {lbl:'Sold (30d)',     val:qty30+' '+unit,          sub:txn30+' txn',    col:qty30>=10?'#28c76f':qty30>=3?'#ff9f43':'#ea5455'},
+            {lbl:'Stock Left',    val:stock+' '+unit,           sub:stockDays<999?stockDays+'d stock':'In stock', col:stockStatus==='good'?'#28c76f':stockStatus==='warning'?'#ff9f43':'#ea5455'},
+            {lbl:'30d Revenue',   val:'Rs.'+(revTotal30>=1000?(revTotal30/1000).toFixed(1)+'K':revTotal30.toFixed(0)), sub:'Gross', col:revTotal30>=5000?'#28c76f':revTotal30>=500?'#ff9f43':'#ea5455'},
+            {lbl:'AI Score',      val:score+'/100',             sub:'★'.repeat(rating)+'☆'.repeat(5-rating), col:score>=75?'#28c76f':score>=50?'#ff9f43':'#ea5455'},
+        ];
+        metricsEl.innerHTML = metricCards.map(m => `
+            <div style="flex:1;min-width:110px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.6rem .85rem;">
+                <div style="font-size:.63rem;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;">${m.lbl}</div>
+                <div style="font-size:1.05rem;font-weight:800;color:${m.col};">${m.val}</div>
+                <div style="font-size:.62rem;color:rgba(255,255,255,.28);">${m.sub}</div>
             </div>
         `).join('');
 
-        // Render verdict
+        // ── Render verdict ────────────────────────────────────
         const verdictEl = document.getElementById('aiVerdict');
-        verdictEl.style.cssText = `display:block;background:${verdict.bg};border:1px solid ${verdict.bc};border-radius:11px;padding:.85rem 1rem;`;
+        verdictEl.style.cssText = `display:block;background:${verdict.bg};border:1px solid ${verdict.bc};border-radius:11px;padding:.9rem 1rem;`;
         verdictEl.innerHTML = `
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <i class="bi bi-${verdict.ic}" style="color:${verdict.tc};font-size:1rem;"></i>
-                <span style="color:${verdict.tc};font-weight:800;font-size:.88rem;">${verdict.title}</span>
-                <span class="ai-rating-stars ms-auto" title="${rating}/5 stars"><span style="color:#ff9f43;">${stars}</span></span>
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <i class="bi bi-${verdict.ic}" style="color:${verdict.tc};font-size:1.05rem;"></i>
+                <span style="color:${verdict.tc};font-weight:800;font-size:.9rem;">${verdict.title}</span>
+                <span style="margin-left:auto;font-size:1rem;color:#ff9f43;" title="${rating}/5 stars">${stars}</span>
             </div>
-            <p style="color:rgba(255,255,255,.6);font-size:.8rem;margin:0;">${verdict.text}</p>
+            <p style="color:rgba(255,255,255,.65);font-size:.8rem;margin:0;line-height:1.6;">${verdict.text}</p>
         `;
 
-        // Render suggestions
+        // ── Render suggestions ────────────────────────────────
         const suggEl = document.getElementById('aiSuggestionsList');
-        suggEl.innerHTML = suggestions.map(s => `
-            <div style="display:flex;align-items:flex-start;gap:.6rem;margin-bottom:.5rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:.6rem .8rem;">
-                <i class="bi bi-${s.ic}" style="color:${s.cl};margin-top:2px;flex-shrink:0;"></i>
-                <span style="font-size:.79rem;color:rgba(255,255,255,.6);line-height:1.5;">${s.tx}</span>
+        suggEl.innerHTML = suggestions.map((s,i) => `
+            <div style="display:flex;align-items:flex-start;gap:.65rem;margin-bottom:.48rem;
+                        background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+                        border-radius:9px;padding:.6rem .85rem;">
+                <div style="width:22px;height:22px;border-radius:6px;background:${s.cl}22;
+                            display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                    <i class="bi bi-${s.ic}" style="color:${s.cl};font-size:.72rem;"></i>
+                </div>
+                <span style="font-size:.78rem;color:rgba(255,255,255,.62);line-height:1.55;">${s.tx}</span>
             </div>
         `).join('');
         document.getElementById('aiSuggestions').style.display = '';
 
-        // Show result box
+        // Show result, hide empty state
         document.getElementById('aiResultBox').style.display  = '';
         document.getElementById('aiEmptyState').style.display = 'none';
 
         // Reset button
         aiTestBtn.disabled = false;
         aiTestBtn.innerHTML = '<i class="bi bi-robot"></i> Test Again';
-    }, 900);
+    }, 800);
 }
 </script>
 
