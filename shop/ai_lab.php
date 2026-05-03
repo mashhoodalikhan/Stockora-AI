@@ -202,19 +202,19 @@ foreach ($allProducts as $p) {
     $alerts  = [];
     if ($cost > $retail && $retail > 0)
         $alerts[] = ['severity'=>'critical','icon'=>'exclamation-octagon-fill','color'=>'#ea5455',
-            'msg'=>'Selling below cost! Har sale mein Rs.'.number_format(abs($retail-$cost)).' loss.','action'=>'Price raise karo: Rs.'.number_format($cost*1.2)];
+            'msg'=>'Selling below cost! Every sale loses Rs.'.number_format(abs($retail-$cost)).'.','action'=>'Raise price immediately: Rs.'.number_format($cost*1.2)];
     if ($margin > 0 && $margin < 8 && $cost > 0)
         $alerts[] = ['severity'=>'high','icon'=>'exclamation-triangle-fill','color'=>'#ea5455',
-            'msg'=>'Margin sirf '.round($margin,1).'% — barely covering costs.','action'=>'Suggested price: Rs.'.number_format(round($cost/0.85/5)*5)];
+            'msg'=>'Margin only '.round($margin,1).'% — barely covering costs.','action'=>'Suggested price: Rs.'.number_format(round($cost/0.85/5)*5)];
     if ($qty30 === 0 && $stock > 10)
         $alerts[] = ['severity'=>'high','icon'=>'archive-fill','color'=>'#ff9f43',
-            'msg'=>'Dead stock! Rs.'.number_format($stock*$cost).' capital locked, 30d mein koi sale nahi.','action'=>'10-15% discount lagao ya bundle deal banao'];
+            'msg'=>'Dead stock! Rs.'.number_format($stock*$cost).' capital locked — zero sales in 30 days.','action'=>'Apply 10–15% discount or create a bundle deal to clear stock'];
     if ($stock <= 0 && $qty30 > 5)
         $alerts[] = ['severity'=>'high','icon'=>'box-seam','color'=>'#ff9f43',
-            'msg'=>'Out of stock! Avg Rs.'.number_format(round(($qty30/30)*$retail)).'/day revenue miss.','action'=>'Aaj reorder karo — min '.max(20,(int)$p['min_stock_alert']*4).' units'];
+            'msg'=>'Out of stock! Missing approx Rs.'.number_format(round(($qty30/30)*$retail)).'/day in revenue.','action'=>'Reorder today — minimum '.max(20,(int)$p['min_stock_alert']*4).' units recommended'];
     if ($profit30 < 0)
         $alerts[] = ['severity'=>'critical','icon'=>'graph-down-arrow','color'=>'#ea5455',
-            'msg'=>'30 din mein Rs.'.number_format(abs(round($profit30))).' NET LOSS!','action'=>'Immediately pricing fix karo'];
+            'msg'=>'Rs.'.number_format(abs(round($profit30))).' NET LOSS in the last 30 days!','action'=>'Fix pricing immediately — review cost & selling price'];
     if (!empty($alerts))
         $lossAlerts[] = ['name'=>$p['name'],'alerts'=>$alerts,'stock'=>$stock,'margin'=>round($margin,1),'unit'=>$p['unit']?:'pcs','profit30'=>$profit30,'cost'=>$cost,'retail'=>$retail];
 }
@@ -434,7 +434,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
       </div>
       <div>
         <div class="ai-card-title">AI Product Testing</div>
-        <div class="ai-card-sub">Product select karo → projected profit/loss, forecast chart aur actionable suggestions milenge</div>
+        <div class="ai-card-sub">Select any product → get full AI analysis with 3-month future forecast, profit/loss projection &amp; actionable suggestions</div>
       </div>
     </div>
 
@@ -442,7 +442,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
     <div class="d-flex gap-2 align-items-stretch flex-wrap mb-4" style="position:relative;z-index:1;">
       <div style="flex:1;min-width:240px;">
         <select class="ai-prod-select" id="ptProductSelect">
-          <option value="">— Koi bhi product choose karo —</option>
+          <option value="">— Select a product to analyze —</option>
           <?php foreach ($allProducts as $p):
             $m = $p['retail_price']>0 ? round(($p['retail_price']-$p['company_price'])/$p['retail_price']*100,1) : 0;
           ?>
@@ -465,7 +465,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
             data-daysactive="<?= (int)$p['days_active'] ?>"
             data-margin="<?= $m ?>">
             <?= htmlspecialchars($p['name']) ?> — Rs.<?= number_format($p['retail_price'],0) ?>
-            <?php if ($p['qty_30d']>0): ?> · <?= (int)$p['qty_30d'] ?> sold 30d<?php endif; ?>
+            <?php if ($p['qty_30d']>0): ?> (<?= (int)$p['qty_30d'] ?> sold / 30d)<?php endif; ?>
           </option>
           <?php endforeach; ?>
         </select>
@@ -478,8 +478,8 @@ shopHeader('AI Smart Lab', 'ai_lab');
     <!-- Empty State -->
     <div id="ptEmpty" class="ai-empty" style="position:relative;z-index:1;">
       <div class="emoji">🤖</div>
-      <p>Upar se product select karo aur "Run AI Test" dabao<br>
-         <span style="font-size:.78rem;">Projected profit, loss, margin aur 6-week forecast chart milega</span>
+      <p>Select a product above and click <b style="color:#6C63FF;">Run AI Test</b><br>
+         <span style="font-size:.78rem;">You'll get: AI Score · Win/Loss probability · 3-Month future forecast<br>Projected units sold · Revenue · Profit · Margin · Actionable suggestions</span>
       </p>
     </div>
 
@@ -505,25 +505,100 @@ shopHeader('AI Smart Lab', 'ai_lab');
       <!-- Metric Tiles -->
       <div class="d-flex flex-wrap gap-2 mb-3" id="ptMetrics"></div>
 
-      <!-- Gauge + Forecast Chart -->
+      <!-- Win/Loss Gauge + Current 30d Chart -->
       <div class="row g-3 mb-3">
-        <div class="col-12 col-md-5">
+        <div class="col-12 col-md-4">
           <div class="pt-chart-box">
             <div class="pt-chart-label">Win vs Lose Probability</div>
-            <canvas id="ptGaugeChart" width="200" height="110" style="max-width:200px;margin:0 auto;display:block;"></canvas>
+            <canvas id="ptGaugeChart" width="180" height="100" style="max-width:180px;margin:0 auto;display:block;"></canvas>
             <div id="ptGaugeLabel" class="mt-2 text-center" style="font-size:.83rem;font-weight:700;"></div>
-            <div id="ptBreakEven" class="mt-2 text-center" style="font-size:.72rem;color:rgba(255,255,255,.35);"></div>
+            <div id="ptBreakEven" class="mt-2 text-center" style="font-size:.7rem;color:rgba(255,255,255,.32);"></div>
           </div>
         </div>
-        <div class="col-12 col-md-7">
+        <div class="col-12 col-md-8">
           <div class="pt-chart-box">
-            <div class="pt-chart-label">6-Week Profit / Loss Forecast</div>
-            <canvas id="ptForecastChart" height="130"></canvas>
+            <div class="pt-chart-label">Last 30 Days — Revenue &amp; Profit (Weekly)</div>
+            <canvas id="ptHistoryChart" height="115"></canvas>
           </div>
         </div>
       </div>
 
-      <!-- Projected Summary Row -->
+      <!-- ══ QUICK DAILY STATS ROW ══ -->
+      <div id="ptDailyStats" class="row g-2 mb-3"></div>
+
+      <!-- ══ FUTURE FORECAST SECTION ══ -->
+      <div class="mb-3" style="background:rgba(108,99,255,.06);border:1px solid rgba(108,99,255,.18);
+           border-radius:16px;padding:1.2rem 1.3rem;">
+
+        <!-- Section header -->
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:32px;height:32px;border-radius:9px;
+               background:linear-gradient(135deg,#6C63FF,#3ECFCF);
+               display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi bi-crystal-ball" style="color:#fff;font-size:.88rem;"></i>
+          </div>
+          <div>
+            <div style="color:#fff;font-weight:800;font-size:.95rem;">AI Future Forecast</div>
+            <div style="color:rgba(255,255,255,.35);font-size:.72rem;">Projected pieces sold · profit · revenue · margin for next 3 months</div>
+          </div>
+          <div id="ptForecastTrend" class="ms-auto flex-shrink-0" style="font-size:.75rem;font-weight:700;"></div>
+        </div>
+
+        <!-- 7-Day Immediate Forecast -->
+        <div id="pt7DayBox" class="mb-3 p-3 rounded-3" style="background:rgba(62,207,207,.06);border:1px solid rgba(62,207,207,.18);">
+          <div style="color:#3ECFCF;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem;">
+            <i class="bi bi-calendar-week me-1"></i>Next 7 Days Forecast
+          </div>
+          <div id="pt7DayCards" class="row g-2"></div>
+        </div>
+
+        <!-- 3-Month forecast cards -->
+        <div style="color:rgba(255,255,255,.3);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.5rem;">
+          <i class="bi bi-calendar3 me-1"></i>3-Month Projection
+        </div>
+        <div class="row g-2 mb-3" id="ptMonthCards"></div>
+
+        <!-- Big forecast chart -->
+        <div style="background:rgba(0,0,0,.2);border-radius:12px;padding:1rem 1rem .5rem;">
+          <div class="pt-chart-label" style="margin-bottom:.6rem;">12-Week Forecast — Units Sold · Revenue · Profit</div>
+          <canvas id="ptForecastChart" height="140"></canvas>
+        </div>
+
+        <!-- Weekly breakdown table -->
+        <div class="mt-3">
+          <div style="color:rgba(255,255,255,.3);font-size:.68rem;font-weight:700;text-transform:uppercase;
+               letter-spacing:.8px;margin-bottom:.5rem;">
+            <i class="bi bi-table me-1"></i>Week-by-Week Detailed Projection (Next 12 Weeks)
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:.75rem;" id="ptWeekTable">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,.08);">
+                  <th style="color:rgba(255,255,255,.35);padding:.4rem .6rem;text-align:left;font-weight:700;">Week</th>
+                  <th style="color:rgba(255,255,255,.35);padding:.4rem .6rem;text-align:right;font-weight:700;">Units Sold</th>
+                  <th style="color:rgba(255,255,255,.35);padding:.4rem .6rem;text-align:right;font-weight:700;">Revenue</th>
+                  <th style="color:rgba(255,255,255,.35);padding:.4rem .6rem;text-align:right;font-weight:700;">Net Profit</th>
+                  <th style="color:rgba(255,255,255,.35);padding:.4rem .6rem;text-align:right;font-weight:700;">Margin %</th>
+                  <th style="color:rgba(255,255,255,.35);padding:.4rem .6rem;text-align:right;font-weight:700;">Profit/Unit</th>
+                  <th style="color:rgba(255,255,255,.35);padding:.4rem .6rem;text-align:left;font-weight:700;">Trend Signal</th>
+                </tr>
+              </thead>
+              <tbody id="ptWeekTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cumulative 3-Month Summary -->
+        <div id="ptCumulative" class="mt-3 p-3 rounded-3" style="background:rgba(40,199,111,.05);border:1px solid rgba(40,199,111,.15);">
+          <div style="color:#28c76f;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem;">
+            <i class="bi bi-calculator me-1"></i>Cumulative 90-Day Total (If Trend Holds)
+          </div>
+          <div id="ptCumulativeCards" class="row g-2"></div>
+        </div>
+
+      </div><!-- /forecast section -->
+
+      <!-- Projected Next-Month Summary Cards -->
       <div class="row g-2 mb-3" id="ptProjectedRow"></div>
 
       <!-- Verdict -->
@@ -554,7 +629,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
       </div>
       <div>
         <div class="ai-card-title">Smart Price Optimizer</div>
-        <div class="ai-card-sub">AI best selling price recommend karta hai — har product ke liye optimal margin target</div>
+        <div class="ai-card-sub">AI recommends the best selling price — optimal margin target for every product</div>
       </div>
     </div>
 
@@ -564,19 +639,19 @@ shopHeader('AI Smart Lab', 'ai_lab');
         <div class="col-6 col-md-3">
           <div class="summary-stat" style="border-color:rgba(40,199,111,.2);">
             <div class="s-num" style="color:#28c76f;"><?= $raiseCount ?></div>
-            <div class="s-lbl"><i class="bi bi-arrow-up me-1"></i>Price Badhao</div>
+            <div class="s-lbl"><i class="bi bi-arrow-up me-1"></i>Raise Price</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="summary-stat" style="border-color:rgba(108,99,255,.2);">
             <div class="s-num" style="color:#6C63FF;"><?= $keepCount ?></div>
-            <div class="s-lbl"><i class="bi bi-check-circle me-1"></i>Theek Hai</div>
+            <div class="s-lbl"><i class="bi bi-check-circle me-1"></i>Optimal</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="summary-stat" style="border-color:rgba(234,84,85,.2);">
             <div class="s-num" style="color:#ea5455;"><?= $lowerCount ?></div>
-            <div class="s-lbl"><i class="bi bi-arrow-down me-1"></i>Kam Karo</div>
+            <div class="s-lbl"><i class="bi bi-arrow-down me-1"></i>Lower Price</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
@@ -686,7 +761,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
       </div>
       <div>
         <div class="ai-card-title">Demand Prediction Engine</div>
-        <div class="ai-card-sub">AI batayega — next 7 days mein kaunsa product zyada bikega ya slow hoga</div>
+        <div class="ai-card-sub">AI predicts which products will sell more or slow down in the next 7 days</div>
       </div>
     </div>
 
@@ -741,7 +816,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
       <?php if (empty($demandData)): ?>
       <div class="ai-empty">
         <div class="emoji">📊</div>
-        <p>Zyada data chahiye — pehle kuch sales record karo</p>
+        <p>More data needed — record some sales first to enable AI demand predictions</p>
       </div>
       <?php else: ?>
       <div class="scroll-list" id="demandList">
@@ -821,7 +896,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
       </div>
       <div>
         <div class="ai-card-title">Loss Prevention AI</div>
-        <div class="ai-card-sub">AI automatically detect karta hai — kahan se loss ho raha hai ya hone wala hai</div>
+        <div class="ai-card-sub">AI automatically detects where losses are occurring or likely to happen</div>
       </div>
     </div>
 
@@ -830,7 +905,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
       <div class="ai-empty">
         <div class="emoji">🛡️</div>
         <p style="color:#28c76f;font-weight:800;font-size:1rem;">No Loss Detected!</p>
-        <p style="color:rgba(255,255,255,.3);">Tamam products normal range mein hain. Business safe lag raha hai.</p>
+        <p style="color:rgba(255,255,255,.3);">All products are within normal range. Your business looks healthy.</p>
       </div>
       <?php else: ?>
 
@@ -942,20 +1017,20 @@ shopHeader('AI Smart Lab', 'ai_lab');
       <div style="color:rgba(255,255,255,.35);font-size:.7rem;font-weight:700;text-transform:uppercase;
                   letter-spacing:.8px;margin-bottom:.6rem;">Quick Questions</div>
       <div class="d-flex flex-wrap gap-2 mb-4">
-        <span class="advisor-chip" onclick="askAdvisor('Profit kaise badhao?')">💰 Profit kaise badhao?</span>
-        <span class="advisor-chip" onclick="askAdvisor('Konsa product stock karna chahiye?')">📦 Stock kya karo?</span>
-        <span class="advisor-chip" onclick="askAdvisor('Business slow kyun hai?')">📉 Business slow kyun?</span>
-        <span class="advisor-chip" onclick="askAdvisor('Best selling products kaun se hain?')">🏆 Best sellers?</span>
-        <span class="advisor-chip" onclick="askAdvisor('Konsa product band kar dena chahiye?')">❌ Kya band karo?</span>
-        <span class="advisor-chip" onclick="askAdvisor('Agle hafte ki strategy kya ho?')">🎯 Weekly strategy?</span>
-        <span class="advisor-chip" onclick="askAdvisor('Expenses kam kaise karo?')">✂️ Expenses kam karo</span>
-        <span class="advisor-chip" onclick="askAdvisor('Kaun sa product sabse zyada profit de raha hai?')">💎 Most profitable?</span>
+        <span class="advisor-chip" onclick="askAdvisor('How can I increase profit?')">💰 Increase profit?</span>
+        <span class="advisor-chip" onclick="askAdvisor('Which products should I stock?')">📦 Which to stock?</span>
+        <span class="advisor-chip" onclick="askAdvisor('Why is business slow?')">📉 Why is sales slow?</span>
+        <span class="advisor-chip" onclick="askAdvisor('What are my best selling products?')">🏆 Best sellers?</span>
+        <span class="advisor-chip" onclick="askAdvisor('Which products should I discontinue?')">❌ Discontinue what?</span>
+        <span class="advisor-chip" onclick="askAdvisor('What is the weekly strategy?')">🎯 Weekly strategy?</span>
+        <span class="advisor-chip" onclick="askAdvisor('How can I reduce expenses?')">✂️ Reduce expenses</span>
+        <span class="advisor-chip" onclick="askAdvisor('Which product is most profitable?')">💎 Most profitable?</span>
       </div>
 
       <!-- Chat Input -->
       <div class="advisor-input-row mb-3">
         <input type="text" id="advisorInput" class="advisor-text-input"
-          placeholder="Koi bhi sawaal puchho... jaise 'Main margin kaise improve karun?'"
+          placeholder="Ask anything... e.g. 'How can I improve my margin?'"
           onkeypress="if(event.key==='Enter')askAdvisor(this.value)">
         <button class="advisor-send-btn" onclick="askAdvisor(document.getElementById('advisorInput').value)">
           <i class="bi bi-send-fill"></i>
@@ -982,7 +1057,7 @@ shopHeader('AI Smart Lab', 'ai_lab');
       </div>
       <div>
         <div class="ai-card-title">Auto Product Tagging</div>
-        <div class="ai-card-sub">AI ne har product ko automatically tag kiya hai — sorting easy, decision fast</div>
+        <div class="ai-card-sub">AI has automatically tagged every product — easier sorting, faster decisions</div>
       </div>
     </div>
 
@@ -1181,287 +1256,520 @@ function runProductTest() {
         daysActive:  parseInt(opt.dataset.daysactive)    || 0,
     };
 
-    // Loading animation
+    // Loading state
     ptBtn.disabled = true;
-    ptBtn.innerHTML = '<i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block;"></i> Analyzing...';
+    ptBtn.innerHTML = '<i class="bi bi-arrow-repeat" style="animation:spin .7s linear infinite;display:inline-block;"></i> AI Analyzing...';
     document.getElementById('ptResult').style.display = 'none';
     document.getElementById('ptEmpty').style.display  = 'none';
 
     setTimeout(() => {
-        // ── Core metrics ──────────────────────────────────
-        const margin     = d.retail > 0 ? ((d.retail-d.cost)/d.retail*100) : 0;
-        const markup     = d.cost   > 0 ? ((d.retail-d.cost)/d.cost*100)   : 0;
+
+        // ═══════════════════════════════════════════════
+        //  CORE METRICS
+        // ═══════════════════════════════════════════════
+        const margin     = d.retail > 0 ? ((d.retail - d.cost) / d.retail * 100) : 0;
+        const markup     = d.cost   > 0 ? ((d.retail - d.cost) / d.cost   * 100) : 0;
         const profitUnit = d.retail - d.cost;
-        const ss         = d.stock<=0 ? 'danger' : d.stock<=d.min ? 'warning' : 'good';
+        const ss         = d.stock <= 0 ? 'danger' : d.stock <= d.min ? 'warning' : 'good';
         const avg30Daily = d.qty30 / 30;
         const avg7Daily  = d.qty7  / 7;
-        const stockDays  = avg7Daily>0 ? Math.round(d.stock/avg7Daily) : (d.stock>0 ? 999 : 0);
-        const velRatio   = avg30Daily>0 ? (avg7Daily/avg30Daily) : (d.qty7>0 ? 2 : 0);
+        const stockDays  = avg7Daily > 0 ? Math.round(d.stock / avg7Daily) : (d.stock > 0 ? 999 : 0);
+        const velRatio   = avg30Daily > 0 ? (avg7Daily / avg30Daily) : (d.qty7 > 0 ? 2 : 0);
 
-        // ── AI Score (0-100) ──────────────────────────────
+        // ═══════════════════════════════════════════════
+        //  AI SCORE  (0 – 100)
+        // ═══════════════════════════════════════════════
         let score = 0;
-        score += margin>=40?30 : margin>=30?25 : margin>=20?18 : margin>=12?10 : margin>=5?4 : 0;
-        score += d.qty30>=40?25 : d.qty30>=20?20 : d.qty30>=8?13 : d.qty30>=2?7 : d.qty30>=1?3 : 0;
-        score += ss==='good'?20  : ss==='warning'?10 : 0;
-        score += stockDays<=0?0  : stockDays<=7?5 : stockDays<=30?12 : stockDays<=90?15 : 10;
-        score += d.profit30>=1000?10 : d.profit30>=300?7 : d.profit30>0?4 : d.profit30<0?-5 : 0;
-        // Penalty for selling below cost
-        if (d.cost > d.retail && d.retail > 0) score -= 20;
+        score += margin >= 40 ? 30 : margin >= 30 ? 25 : margin >= 20 ? 18 : margin >= 12 ? 10 : margin >= 5 ? 4 : 0;
+        score += d.qty30 >= 40 ? 25 : d.qty30 >= 20 ? 20 : d.qty30 >= 8 ? 13 : d.qty30 >= 2 ? 7 : d.qty30 >= 1 ? 3 : 0;
+        score += ss === 'good' ? 20 : ss === 'warning' ? 10 : 0;
+        score += stockDays <= 0 ? 0 : stockDays <= 7 ? 5 : stockDays <= 30 ? 12 : stockDays <= 90 ? 15 : 10;
+        score += d.profit30 >= 1000 ? 10 : d.profit30 >= 300 ? 7 : d.profit30 > 0 ? 4 : d.profit30 < 0 ? -5 : 0;
+        if (d.cost > d.retail && d.retail > 0) score -= 20;   // penalty: selling below cost
         score = Math.min(100, Math.max(1, Math.round(score)));
 
         const winPct  = score;
         const losePct = 100 - score;
-        const stars   = '★'.repeat(Math.ceil(score/20))+'☆'.repeat(5-Math.ceil(score/20));
+        const stars   = '★'.repeat(Math.ceil(score / 20)) + '☆'.repeat(5 - Math.ceil(score / 20));
 
-        const grade = score>=88?{g:'A+',c:'#28c76f',l:'Star Product'} :
-                      score>=72?{g:'A', c:'#3ECFCF',l:'Strong Product'} :
-                      score>=52?{g:'B', c:'#6C63FF',l:'Good Product'} :
-                      score>=32?{g:'C', c:'#ff9f43',l:'Average Product'} :
-                                {g:'D', c:'#ea5455',l:'Weak Product'};
+        const grade = score >= 88 ? { g:'A+', c:'#28c76f', l:'Star Product'   } :
+                      score >= 72 ? { g:'A',  c:'#3ECFCF', l:'Strong Product'  } :
+                      score >= 52 ? { g:'B',  c:'#6C63FF', l:'Good Product'    } :
+                      score >= 32 ? { g:'C',  c:'#ff9f43', l:'Average Product' } :
+                                    { g:'D',  c:'#ea5455', l:'Weak Product'    };
 
-        // ── 6-week Forecast (weeks 1-4 = historical, 5-6 = projected) ──
-        const growthFactor = velRatio>=1.5 ? 1.15 : velRatio>=0.8 ? 1.0 : 0.82;
-        const weeklyQty    = d.qty30 / 4;
-        const weeklyProfit = d.profit30 / 4;
-        const weeklyRev    = d.rev30 / 4;
+        // ═══════════════════════════════════════════════
+        //  GROWTH FACTOR  (based on velocity trend)
+        // ═══════════════════════════════════════════════
+        //  velRatio >= 1.5  → accelerating  (+15 % / month)
+        //  velRatio >= 0.8  → stable        (  0 % / month)
+        //  velRatio <  0.5  → declining     ( -18 % / month)
+        //  velRatio == 0    → dead stock    ( -25 % / month)
+        const gf = velRatio >= 1.5 ? 1.15 :
+                   velRatio >= 0.8 ? 1.00 :
+                   velRatio >= 0.5 ? 0.92 :
+                   d.qty30  > 0    ? 0.82 : 0.75;
 
-        const fWeeks = ['W1','W2','W3','W4','W5 ↗','W6 ↗'];
-        const fRev    = [weeklyRev, weeklyRev, weeklyRev, weeklyRev,
-                         weeklyRev*growthFactor, weeklyRev*growthFactor*growthFactor].map(v=>Math.round(v));
-        const fProfit = [weeklyProfit, weeklyProfit, weeklyProfit, weeklyProfit,
-                         weeklyProfit*growthFactor, weeklyProfit*growthFactor*growthFactor].map(v=>parseFloat(v.toFixed(0)));
-        const fLoss   = fProfit.map(v => v<0 ? Math.abs(v) : 0);
+        // ═══════════════════════════════════════════════
+        //  BASE VALUES  (from last 30 days)
+        // ═══════════════════════════════════════════════
+        const baseQty    = d.qty30;
+        const baseRev    = d.rev30;
+        const baseProfit = d.profit30;
 
-        // ── Projected 30d figures ──────────────────────────
-        const proj30Rev    = Math.round(weeklyRev*4*growthFactor);
-        const proj30Profit = parseFloat((weeklyProfit*4*growthFactor).toFixed(0));
-        const proj30Qty    = Math.round(weeklyQty*4*growthFactor);
-        const proj30Margin = proj30Rev>0 ? (proj30Profit/proj30Rev*100) : margin;
-        // Break-even: how many units needed to cover stock cost
-        const breakEvenUnits = profitUnit>0 ? Math.ceil((d.stock*d.cost)/profitUnit) : 0;
+        // ═══════════════════════════════════════════════
+        //  3-MONTH MONTHLY FORECAST
+        // ═══════════════════════════════════════════════
+        const months = ['Next 30 Days (Month 1)', 'Days 31–60 (Month 2)', 'Days 61–90 (Month 3)'];
+        const mQty    = [Math.round(baseQty * gf),    Math.round(baseQty * gf * gf),    Math.round(baseQty * gf * gf * gf)];
+        const mRev    = [Math.round(baseRev * gf),    Math.round(baseRev * gf * gf),    Math.round(baseRev * gf * gf * gf)];
+        const mProfit = [Math.round(baseProfit * gf), Math.round(baseProfit * gf * gf), Math.round(baseProfit * gf * gf * gf)];
+        const mMargin = mRev.map((r, i) => r > 0 ? (mProfit[i] / r * 100) : margin);
 
-        // ── Verdict ───────────────────────────────────────
-        let vBg, vBc, vTc, vIc, vTitle, vText;
-        if (score >= 75) {
-            [vBg,vBc,vTc,vIc] = ['rgba(40,199,111,.09)','rgba(40,199,111,.28)','#28c76f','trophy-fill'];
-            vTitle = `Star Product 🏆 — Score ${score}/100`;
-            vText  = d.qty30>0
-                ? `"${d.name}" ek top performer hai! 30 din mein ${d.qty30} ${d.unit} biki, Rs.${Math.round(d.profit30)} net profit at ${margin.toFixed(1)}% margin. Hamesha stock mein rakhein — ye apna capital wapas karta hai fast!`
-                : `"${d.name}" ki pricing excellent hai (${margin.toFixed(1)}% margin, Rs.${profitUnit.toFixed(0)} profit/unit). Abhi sales slow hain — visibility badhao, POS pe feature karo aur promote karo.`;
-        } else if (score >= 50) {
-            [vBg,vBc,vTc,vIc] = ['rgba(108,99,255,.08)','rgba(108,99,255,.24)','#6C63FF','graph-up-arrow'];
-            vTitle = `Good Product ⚡ — Score ${score}/100`;
-            vText  = d.qty30>0
-                ? `"${d.name}" average perform kar raha hai. 30d mein ${d.qty30} ${d.unit} biki at ${margin.toFixed(1)}% margin. Supplier rate ya selling price review karo — 5% margin improvement se Rs.${Math.round(d.qty30*d.retail*0.05)}/mo extra profit hoga.`
-                : `"${d.name}" ka margin ${margin.toFixed(1)}% theek hai lekin sales slow hain. Customer ko recommend karo ya shelf placement change karo.`;
-        } else if (score >= 30) {
-            [vBg,vBc,vTc,vIc] = ['rgba(255,159,67,.08)','rgba(255,159,67,.24)','#ff9f43','exclamation-circle-fill'];
-            vTitle = `Weak Product ⚠️ — Score ${score}/100`;
-            vText  = `"${d.name}" average se neeche perform kar raha hai. Margin ${margin.toFixed(1)}%${d.qty30<3?' aur sales negligible hain':''} — pricing review karo ya better alternative dhoondo.`;
-        } else {
-            [vBg,vBc,vTc,vIc] = ['rgba(234,84,85,.1)','rgba(234,84,85,.35)','#ea5455','radioactive'];
-            vTitle = `Critical Risk 🚨 — Score ${score}/100`;
-            vText  = d.cost>d.retail
-                ? `"${d.name}" SELLING BELOW COST! Har sale pe Rs.${Math.abs(Math.round(profitUnit))} LOSS! Foran price fix karo min: Rs.${Math.round(d.cost/0.85/5)*5}`
-                : d.qty30===0&&d.stock>0
-                ? `"${d.name}" — ${d.stock} ${d.unit} stock, 30d mein ZERO sales! Dead stock ban raha hai. Discount lagao ya supplier ko wapas karo.`
-                : `"${d.name}" critically underperform kar raha hai. Immediate action required.`;
+        // ═══════════════════════════════════════════════
+        //  12-WEEK FORECAST  (for chart + table)
+        // ═══════════════════════════════════════════════
+        const wkQty = baseQty / 4;
+        const wkRev = baseRev / 4;
+        const wkPro = baseProfit / 4;
+        // Compound growth per week = monthly gf ^ (1/4)
+        const wkGF  = Math.pow(gf, 0.25);
+
+        const wkLabels  = [];
+        const wkQtyArr  = [];
+        const wkRevArr  = [];
+        const wkProArr  = [];
+        for (let w = 1; w <= 12; w++) {
+            const factor = Math.pow(wkGF, w);
+            wkLabels.push(w <= 4 ? `W${w}` : `W${w} ›`);
+            wkQtyArr.push(Math.round(wkQty * factor));
+            wkRevArr.push(Math.round(wkRev * factor));
+            wkProArr.push(Math.round(wkPro * factor));
         }
 
-        // ── Actionable Suggestions ────────────────────────
+        // Break-even units (how many to sell to recover current stock cost)
+        const breakEvenUnits = profitUnit > 0 ? Math.ceil((d.stock * d.cost) / profitUnit) : 0;
+        const breakEvenDays  = avg30Daily > 0 ? Math.ceil(breakEvenUnits / avg30Daily) : 0;
+
+        // ═══════════════════════════════════════════════
+        //  VERDICT  (all English)
+        // ═══════════════════════════════════════════════
+        let vBg, vBc, vTc, vIc, vTitle, vText;
+        if (score >= 75) {
+            [vBg, vBc, vTc, vIc] = ['rgba(40,199,111,.09)', 'rgba(40,199,111,.28)', '#28c76f', 'trophy-fill'];
+            vTitle = `Star Product 🏆 — AI Score ${score}/100`;
+            vText  = d.qty30 > 0
+                ? `<b>${d.name}</b> is a top performer! Sold <b>${d.qty30} ${d.unit}</b> in the last 30 days, generating <b>Rs.${Math.round(d.profit30).toLocaleString()}</b> net profit at a <b>${margin.toFixed(1)}%</b> margin. Keep this product well-stocked at all times — it recovers capital fast. Based on current velocity, expect <b>${mQty[0]} ${d.unit}</b> sold and <b>${fmtRs(mProfit[0])}</b> profit next month.`
+                : `<b>${d.name}</b> has excellent pricing — <b>${margin.toFixed(1)}% margin</b>, Rs.${profitUnit.toFixed(0)} profit per ${d.unit}. Sales are currently slow — feature it on your POS screen and promote it to regular customers to unlock its potential.`;
+        } else if (score >= 50) {
+            [vBg, vBc, vTc, vIc] = ['rgba(108,99,255,.08)', 'rgba(108,99,255,.24)', '#6C63FF', 'graph-up-arrow'];
+            vTitle = `Good Product ⚡ — AI Score ${score}/100`;
+            vText  = d.qty30 > 0
+                ? `<b>${d.name}</b> is performing at an average level. Sold <b>${d.qty30} ${d.unit}</b> in 30 days at <b>${margin.toFixed(1)}% margin</b>. A 5% margin improvement would generate an extra <b>Rs.${Math.round(d.qty30 * d.retail * 0.05).toLocaleString()}/month</b>. Review your supplier rate or adjust the selling price slightly.`
+                : `<b>${d.name}</b> has a <b>${margin.toFixed(1)}% margin</b> but sales are slow. Change its shelf placement or recommend it to customers at checkout to boost movement.`;
+        } else if (score >= 30) {
+            [vBg, vBc, vTc, vIc] = ['rgba(255,159,67,.08)', 'rgba(255,159,67,.24)', '#ff9f43', 'exclamation-circle-fill'];
+            vTitle = `Weak Product ⚠️ — AI Score ${score}/100`;
+            vText  = `<b>${d.name}</b> is underperforming. Margin is only <b>${margin.toFixed(1)}%</b>${d.qty30 < 3 ? ' and sales are negligible' : ''}. Review your pricing strategy, negotiate a better supplier rate, or consider replacing it with a higher-margin alternative.`;
+        } else {
+            [vBg, vBc, vTc, vIc] = ['rgba(234,84,85,.1)', 'rgba(234,84,85,.35)', '#ea5455', 'radioactive'];
+            vTitle = `Critical Risk 🚨 — AI Score ${score}/100`;
+            vText  = d.cost > d.retail
+                ? `<b>${d.name}</b> is being sold BELOW COST! Every sale generates a loss of <b>Rs.${Math.abs(Math.round(profitUnit))}</b>. Fix the price immediately — minimum recommended price: <b>Rs.${Math.round(d.cost / 0.85 / 5) * 5}</b> (15% margin).`
+                : d.qty30 === 0 && d.stock > 0
+                ? `<b>${d.name}</b> has <b>${d.stock} ${d.unit}</b> in stock but <b>ZERO sales in 30 days</b>. This is becoming dead stock with <b>Rs.${Math.round(d.stock * d.cost).toLocaleString()}</b> capital locked. Apply a 15–20% discount or bundle it with a fast-moving product to clear it.`
+                : `<b>${d.name}</b> is critically underperforming. Immediate corrective action is required — review price, margin, supplier, or consider discontinuing.`;
+        }
+
+        // ═══════════════════════════════════════════════
+        //  ACTIONABLE SUGGESTIONS  (all English)
+        // ═══════════════════════════════════════════════
         const suggs = [];
 
-        // Margin suggestion
+        // — Pricing —
         if (d.cost > d.retail && d.retail > 0)
-            suggs.push({ic:'exclamation-octagon-fill',cl:'#ea5455',
-                tx:`SELLING BELOW COST! Minimum price set karo: Rs.${Math.round(d.cost/0.85/5)*5} (15% margin). Current price: Rs.${d.retail}, Cost: Rs.${d.cost}.`});
+            suggs.push({ ic:'exclamation-octagon-fill', cl:'#ea5455',
+                tx:`<b>Selling Below Cost!</b> You lose Rs.${Math.abs(Math.round(profitUnit))} on every sale. Set the minimum price to <b>Rs.${Math.round(d.cost / 0.85 / 5) * 5}</b> to achieve a 15% margin. Current cost price: Rs.${d.cost}.` });
         else if (margin < 12)
-            suggs.push({ic:'arrow-up-circle-fill',cl:'#ea5455',
-                tx:`Margin sirf ${margin.toFixed(1)}% — bahut kam. Recommended price: Rs.${Math.round(d.cost/0.80/5)*5} (20% margin target). Ya supplier se better rate negotiate karo.`});
-        else if (margin >= 30)
-            suggs.push({ic:'star-fill',cl:'#28c76f',
-                tx:`Excellent ${margin.toFixed(1)}% margin! Bundle deal banao (2 kharedo, 5% off) — volume badhega while maintaining profit per unit.`});
+            suggs.push({ ic:'arrow-up-circle-fill', cl:'#ea5455',
+                tx:`<b>Margin is critically low at ${margin.toFixed(1)}%.</b> Recommended selling price: <b>Rs.${Math.round(d.cost / 0.80 / 5) * 5}</b> (targets 20% margin). Alternatively, negotiate a lower cost price from your supplier.` });
+        else if (margin >= 35)
+            suggs.push({ ic:'star-fill', cl:'#28c76f',
+                tx:`<b>Excellent ${margin.toFixed(1)}% margin!</b> Create a bundle deal (buy 2 + get 5% off) — this increases volume while maintaining strong profit per unit. You earn Rs.${profitUnit.toFixed(0)} per ${d.unit}.` });
         else
-            suggs.push({ic:'arrow-up-circle',cl:'#ff9f43',
-                tx:`${margin.toFixed(1)}% margin ok hai. Target 25%+ achieve karo — price Rs.${Math.round(d.cost/0.75/5)*5} try karo. Customer sensitivity check karo.`});
+            suggs.push({ ic:'arrow-up-circle', cl:'#ff9f43',
+                tx:`<b>Margin is ${margin.toFixed(1)}% — there is room to improve.</b> Try raising the price to <b>Rs.${Math.round(d.cost / 0.75 / 5) * 5}</b> to hit a 25% margin target. Test customer sensitivity before making it permanent.` });
 
-        // Stock suggestion
+        // — Stock —
         if (d.stock <= 0)
-            suggs.push({ic:'box-seam',cl:'#ea5455',
-                tx:`Stock ZERO! Immediately reorder karo — min ${Math.max(20,d.min*5)} ${d.unit}. Har din Rs.${Math.round(avg30Daily*profitUnit)} profit loss ho raha hai.`});
+            suggs.push({ ic:'box-seam', cl:'#ea5455',
+                tx:`<b>Out of Stock!</b> Reorder immediately — minimum <b>${Math.max(20, d.min * 5)} ${d.unit}</b> recommended. You are losing approximately <b>Rs.${Math.round(avg30Daily * profitUnit).toLocaleString()}/day</b> in missed profit at your current sales rate.` });
         else if (stockDays < 7 && d.qty30 > 0)
-            suggs.push({ic:'exclamation-triangle-fill',cl:'#ff9f43',
-                tx:`Sirf ${stockDays} din ka stock bacha hai current rate pe. Aaj reorder karo: ${Math.max(d.min*4, d.qty30)} ${d.unit}.`});
+            suggs.push({ ic:'exclamation-triangle-fill', cl:'#ff9f43',
+                tx:`<b>Only ${stockDays} days of stock remaining</b> at your current sales pace. Place a reorder today for at least <b>${Math.max(d.min * 4, d.qty30)} ${d.unit}</b> to avoid a stockout.` });
         else if (stockDays > 90 && d.qty30 === 0)
-            suggs.push({ic:'archive',cl:'#ff9f43',
-                tx:`${d.stock} ${d.unit} 90+ din se pada hai, koi sale nahi. 15-20% discount lagao ya bundle deal banao — Rs.${Math.round(d.stock*d.cost)} capital free hoga.`});
+            suggs.push({ ic:'archive', cl:'#ff9f43',
+                tx:`<b>${d.stock} ${d.unit} sitting idle for 90+ days with zero sales.</b> Apply a 15–20% discount or bundle with a fast-seller to clear this stock. Capital locked: <b>Rs.${Math.round(d.stock * d.cost).toLocaleString()}</b>.` });
         else if (breakEvenUnits > 0 && d.qty30 > 0)
-            suggs.push({ic:'calculator',cl:'#3ECFCF',
-                tx:`Break-even: ${breakEvenUnits} ${d.unit} sell karke stock cost recover hogi (current rate pe ~${Math.ceil(breakEvenUnits/Math.max(1,avg30Daily))} din).`});
+            suggs.push({ ic:'calculator', cl:'#3ECFCF',
+                tx:`<b>Break-even point:</b> Sell <b>${breakEvenUnits} ${d.unit}</b> to fully recover the cost of your current stock. At your current sales rate, that takes approximately <b>${breakEvenDays} days</b>.` });
 
-        // Velocity / trend suggestion
+        // — Velocity / trend —
         if (d.qty30 === 0 && d.stock > 0)
-            suggs.push({ic:'megaphone-fill',cl:'#6C63FF',
-                tx:`30d mein koi sale nahi! POS screen pe "Featured" label lagao, regulars ko personally suggest karo, ya WhatsApp status pe promote karo.`});
+            suggs.push({ ic:'megaphone-fill', cl:'#6C63FF',
+                tx:`<b>Zero sales in 30 days.</b> Place it in the "Featured" section on your POS screen. Personally recommend it to regular customers at checkout. Promote it on your WhatsApp Business status for quick visibility.` });
         else if (velRatio >= 1.5 && d.qty30 > 0)
-            suggs.push({ic:'rocket-takeoff-fill',cl:'#28c76f',
-                tx:`Sales momentum strong hai (7d rate ${velRatio.toFixed(1)}× of 30d avg)! Stock ensure karo aur quantity discount add karo — momentum ka faida uthao.`});
+            suggs.push({ ic:'rocket-takeoff-fill', cl:'#28c76f',
+                tx:`<b>Sales are accelerating fast!</b> Your 7-day rate is <b>${velRatio.toFixed(1)}× your 30-day average</b>. Ensure sufficient stock and add a quantity discount — capitalize on this momentum before it slows.` });
         else if (d.txn30 >= 5)
-            suggs.push({ic:'people-fill',cl:'#3ECFCF',
-                tx:`${d.txn30} transactions in 30d — regular buyers hain! Loyalty offer add karo: "3 kharedo 10% off" — per-customer value badhegi.`});
+            suggs.push({ ic:'people-fill', cl:'#3ECFCF',
+                tx:`<b>${d.txn30} transactions in 30 days</b> — you have a consistent customer base for this product. Introduce a loyalty reward: "Buy 3, get 10% off" to increase the average transaction value.` });
 
-        // Padding suggestion
-        if (suggs.length < 3)
-            suggs.push({ic:'check-circle-fill',cl:'#28c76f',
-                tx:`Score ${score}/100 — continue karo! Future mein bulk purchase consider karo to reduce cost price by 5-10% on volume orders.`});
+        // — Future outlook —
+        const futureProfit3m = mProfit[0] + mProfit[1] + mProfit[2];
+        const futureQty3m    = mQty[0] + mQty[1] + mQty[2];
+        if (futureProfit3m > 0)
+            suggs.push({ ic:'graph-up-arrow', cl:'#3ECFCF',
+                tx:`<b>3-Month Profit Outlook: ${fmtRs(futureProfit3m)}</b> projected over the next 90 days on <b>${futureQty3m} ${d.unit}</b> sold. To maximise this: maintain stock above <b>${Math.max(d.min, Math.round(mQty[0] * 1.2))} ${d.unit}</b> per month and keep the price stable.` });
+        else if (futureProfit3m < 0)
+            suggs.push({ ic:'exclamation-octagon-fill', cl:'#ea5455',
+                tx:`<b>Warning: 3-Month Loss Forecast of ${fmtRs(Math.abs(futureProfit3m))}</b>. The current trend suggests continued losses. Consider: raising the selling price to Rs.${Math.round(d.cost/0.8/5)*5} (20% margin), reducing cost via supplier negotiation, or discontinuing this product.` });
+        else if (suggs.length < 3)
+            suggs.push({ ic:'check-circle-fill', cl:'#28c76f',
+                tx:`<b>Score ${score}/100 — keep improving!</b> Consider bulk purchasing to reduce your cost price by 5–10% on volume orders — this directly improves your margin without changing the retail price.` });
 
-        // ═══ RENDER ═══════════════════════════════════════
+        // — Stock adequacy for forecast —
+        const stockNeededForSugg = Math.max(0, mQty[0] - d.stock);
+        if (stockNeededForSugg > 0 && d.stock >= 0)
+            suggs.push({ ic:'box-seam', cl:'#ff9f43',
+                tx:`<b>Stock shortfall detected!</b> You currently have <b>${d.stock} ${d.unit}</b> but are projected to sell <b>${mQty[0]} ${d.unit}</b> next month. Order at least <b>${stockNeededForSugg + Math.round(mQty[0]*0.15)} ${d.unit}</b> extra (includes 15% safety buffer) to avoid a stockout.` });
 
-        // Banner
+        // ═══════════════════════════════════════════════
+        //  RENDER — Daily Stats Row  (NEW)
+        // ═══════════════════════════════════════════════
+        const dailyQty    = (avg7Daily > 0 ? avg7Daily : avg30Daily);
+        const dailyRev    = dailyQty * d.retail;
+        const dailyProfit = dailyQty * profitUnit;
+        const dailyColor  = dailyProfit > 0 ? '#28c76f' : dailyProfit < 0 ? '#ea5455' : '#ff9f43';
+        document.getElementById('ptDailyStats').innerHTML = [
+            { l:'Daily Sales Rate',   v: dailyQty.toFixed(1)+' '+d.unit,  s:'Based on last 7d',        c:'#3ECFCF'    },
+            { l:'Daily Revenue Est.', v: fmtRs(dailyRev),                 s:'At Rs.'+d.retail+'/unit', c:'#6C63FF'    },
+            { l:'Daily Profit Est.',  v: fmtRs(dailyProfit),              s:'At Rs.'+profitUnit.toFixed(0)+' margin', c: dailyColor },
+            { l:'Stock Will Last',    v: stockDays<999 ? stockDays+' days' : '∞ Sufficient', s: stockDays<7?'⚠️ Reorder soon':stockDays<30?'Monitor closely':'Healthy stock', c: ss==='good'?'#28c76f':ss==='warning'?'#ff9f43':'#ea5455' },
+        ].map(m => `<div class="col-6 col-md-3"><div class="summary-stat" style="border-color:${m.c}33;"><div class="s-num" style="color:${m.c};font-size:1.05rem;">${m.v}</div><div class="s-lbl">${m.l}</div><div style="font-size:.62rem;color:rgba(255,255,255,.28);margin-top:2px;">${m.s}</div></div></div>`).join('');
+
+        // ═══════════════════════════════════════════════
+        //  RENDER — 7-Day Forecast Cards  (NEW)
+        // ═══════════════════════════════════════════════
+        const day7GF    = Math.pow(gf, 7/30);   // growth factor for 7 days
+        const day7Qty   = Math.round(dailyQty * 7 * day7GF);
+        const day7Rev   = Math.round(day7Qty * d.retail);
+        const day7Pro   = Math.round(day7Qty * profitUnit);
+        const day7Mgn   = day7Rev > 0 ? (day7Pro / day7Rev * 100) : margin;
+        const day7PColor= day7Pro >= 0 ? '#28c76f' : '#ea5455';
+        const day7Trend = day7GF > 1.03 ? '📈 Rising demand' : day7GF < 0.97 ? '📉 Falling demand' : '➡️ Steady demand';
+        document.getElementById('pt7DayCards').innerHTML = [
+            { l:'Pieces to Sell',  v: day7Qty+' '+d.unit,  s:'Projected units',     c:'#ff9f43'  },
+            { l:'Expected Revenue',v: fmtRs(day7Rev),       s:'Gross sales',         c:'#6C63FF'  },
+            { l:'Expected Profit', v: fmtRs(day7Pro),       s: day7Pro>=0?'Net profit':'Net loss', c: day7PColor },
+            { l:'Avg Margin',      v: day7Mgn.toFixed(1)+'%', s:'7-day projected',   c: day7Mgn>=25?'#28c76f':day7Mgn>=12?'#ff9f43':'#ea5455' },
+        ].map(m => `<div class="col-6 col-md-3"><div style="background:rgba(0,0,0,.22);border:1px solid ${m.c}33;border-radius:12px;padding:.75rem .9rem;"><div style="font-size:.62rem;color:rgba(255,255,255,.32);margin-bottom:3px;">${m.l}</div><div style="font-size:1.1rem;font-weight:900;color:${m.c};">${m.v}</div><div style="font-size:.62rem;color:rgba(255,255,255,.22);margin-top:2px;">${m.s}</div></div></div>`).join('') +
+            `<div class="col-12 mt-1"><div style="font-size:.72rem;color:rgba(255,255,255,.32);padding:.3rem .4rem;">${day7Trend} · <b style="color:#3ECFCF;">${velRatio.toFixed(2)}× velocity</b> vs 30-day average · Daily rate: <b>${dailyQty.toFixed(1)} ${d.unit}/day</b></div></div>`;
+
+
         document.getElementById('ptProdName').textContent = d.name;
         document.getElementById('ptProdMeta').textContent =
-            `${d.cat} · Rs.${d.retail.toFixed(0)} retail · Rs.${d.cost.toFixed(0)} cost · ${d.stock} ${d.unit} stock`;
-        document.getElementById('ptScoreBadge').innerHTML = `<span style="color:${grade.c};">${score}<span style="font-size:.65rem;">/100</span></span>`;
-        document.getElementById('ptGrade').innerHTML = `<span style="color:${grade.c};">${grade.g}</span> <span style="color:rgba(255,255,255,.4);">— ${grade.l}</span>`;
+            `${d.cat}  ·  Rs.${d.retail.toFixed(0)} selling price  ·  Rs.${d.cost.toFixed(0)} cost  ·  ${d.stock} ${d.unit} in stock`;
+        document.getElementById('ptScoreBadge').innerHTML =
+            `<span style="color:${grade.c};">${score}<span style="font-size:.65rem;">/100</span></span>`;
+        document.getElementById('ptGrade').innerHTML =
+            `<span style="color:${grade.c};">${grade.g}</span> <span style="color:rgba(255,255,255,.4);">— ${grade.l}</span>`;
         document.getElementById('ptStars').textContent = stars;
 
-        // Metric Tiles
+        // ═══════════════════════════════════════════════
+        //  RENDER — Metric Tiles (current performance)
+        // ═══════════════════════════════════════════════
         document.getElementById('ptMetrics').innerHTML = [
-            {l:'Profit Margin',  v:margin.toFixed(1)+'%',            s:'Per sale',          c:margin>=25?'#28c76f':margin>=12?'#ff9f43':'#ea5455'},
-            {l:'Profit/Unit',    v:'Rs.'+profitUnit.toFixed(0),       s:'Per '+d.unit,       c:profitUnit>0?'#28c76f':'#ea5455'},
-            {l:'Sold (30d)',     v:d.qty30+' '+d.unit,                s:d.txn30+' transactions',c:d.qty30>=10?'#28c76f':d.qty30>=3?'#ff9f43':'#ea5455'},
-            {l:'Stock Left',    v:d.stock+' '+d.unit,                 s:stockDays<999?stockDays+'d left':'Sufficient', c:ss==='good'?'#28c76f':ss==='warning'?'#ff9f43':'#ea5455'},
-            {l:'30d Revenue',   v:fmtRs(d.rev30),                     s:'Gross',             c:d.rev30>=5000?'#28c76f':d.rev30>=500?'#ff9f43':'#ea5455'},
-            {l:'30d Profit',    v:fmtRs(d.profit30),                  s:'Net',               c:d.profit30>0?'#28c76f':'#ea5455'},
-        ].map(m=>`<div class="ai-metric-tile"><div class="lbl">${m.l}</div><div class="val" style="color:${m.c};">${m.v}</div><div class="sub">${m.s}</div></div>`).join('');
+            { l:'Profit Margin',  v: margin.toFixed(1) + '%',          s:'Per sale',                   c: margin >= 25 ? '#28c76f' : margin >= 12 ? '#ff9f43' : '#ea5455' },
+            { l:'Profit / Unit',  v: 'Rs.' + profitUnit.toFixed(0),    s:'Per ' + d.unit,              c: profitUnit > 0 ? '#28c76f' : '#ea5455' },
+            { l:'Sold (30d)',      v: d.qty30 + ' ' + d.unit,          s: d.txn30 + ' transactions',   c: d.qty30 >= 10 ? '#28c76f' : d.qty30 >= 3 ? '#ff9f43' : '#ea5455' },
+            { l:'Stock Remaining',v: d.stock + ' ' + d.unit,           s: stockDays < 999 ? stockDays + 'd at current rate' : 'Sufficient', c: ss === 'good' ? '#28c76f' : ss === 'warning' ? '#ff9f43' : '#ea5455' },
+            { l:'30d Revenue',    v: fmtRs(d.rev30),                   s:'Gross revenue',              c: d.rev30 >= 5000 ? '#28c76f' : d.rev30 >= 500 ? '#ff9f43' : '#ea5455' },
+            { l:'30d Net Profit', v: fmtRs(d.profit30),                s:'After cost',                 c: d.profit30 > 0 ? '#28c76f' : '#ea5455' },
+        ].map(m => `<div class="ai-metric-tile"><div class="lbl">${m.l}</div><div class="val" style="color:${m.c};">${m.v}</div><div class="sub">${m.s}</div></div>`).join('');
 
-        // Gauge Chart
+        // ═══════════════════════════════════════════════
+        //  RENDER — Win/Loss Gauge (doughnut)
+        // ═══════════════════════════════════════════════
         if (ptGaugeInst) ptGaugeInst.destroy();
-        const gc = winPct>=65?'#28c76f':winPct>=45?'#ff9f43':'#ea5455';
+        const gc = winPct >= 65 ? '#28c76f' : winPct >= 45 ? '#ff9f43' : '#ea5455';
         ptGaugeInst = new Chart(document.getElementById('ptGaugeChart'), {
             type: 'doughnut',
             data: {
-                labels: ['Win Chance','Risk'],
-                datasets: [{
-                    data: [winPct, losePct],
-                    backgroundColor: [gc, 'rgba(255,255,255,.05)'],
-                    borderWidth: 0, hoverOffset: 4
-                }]
+                labels: ['Win Chance', 'Risk'],
+                datasets: [{ data: [winPct, losePct], backgroundColor: [gc, 'rgba(255,255,255,.05)'], borderWidth: 0, hoverOffset: 4 }]
             },
             options: {
-                responsive:false, cutout:'74%',
-                plugins:{
-                    legend:{display:false},
-                    tooltip:{callbacks:{label:c=>c.label+': '+c.raw+'%'}}
-                },
-                animation:{animateRotate:true,duration:800}
+                responsive: false, cutout: '74%',
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.label + ': ' + c.raw + '%' } } },
+                animation: { animateRotate: true, duration: 900 }
             }
         });
         document.getElementById('ptGaugeLabel').innerHTML =
-            `<span style="color:${gc};font-weight:800;">${winPct}% Win</span> · <span style="color:rgba(255,255,255,.4);">${losePct}% Risk</span>`;
+            `<span style="color:${gc};font-weight:800;">${winPct}% Win Chance</span><br><span style="color:rgba(255,255,255,.35);font-size:.7rem;">${losePct}% Risk</span>`;
         document.getElementById('ptBreakEven').textContent =
-            breakEvenUnits>0 ? `Break-even: ${breakEvenUnits} ${d.unit}` : '';
+            breakEvenUnits > 0 ? `Break-even: sell ${breakEvenUnits} ${d.unit} (~${breakEvenDays} days)` : '';
 
-        // Forecast Chart
+        // ═══════════════════════════════════════════════
+        //  RENDER — Last-30d History Chart
+        // ═══════════════════════════════════════════════
+        if (ptHistoryInst) ptHistoryInst.destroy();
+        const hWks = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+        const hRev = [Math.round(d.rev30/4), Math.round(d.rev30/4), Math.round(d.rev30/4), Math.round(d.rev30/4)];
+        const hPro = [Math.round(d.profit30/4), Math.round(d.profit30/4), Math.round(d.profit30/4), Math.round(d.profit30/4)];
+        ptHistoryInst = new Chart(document.getElementById('ptHistoryChart'), {
+            type: 'bar',
+            data: {
+                labels: hWks,
+                datasets: [
+                    { label: 'Revenue', data: hRev, backgroundColor: 'rgba(108,99,255,.5)', borderColor: '#6C63FF', borderWidth: 1.5, borderRadius: 6, order: 2 },
+                    { label: 'Profit',  data: hPro, type: 'line', borderColor: '#28c76f', backgroundColor: 'rgba(40,199,111,.1)', borderWidth: 2, pointBackgroundColor: '#28c76f', pointRadius: 4, fill: true, tension: .4, order: 1 }
+                ]
+            },
+            options: {
+                responsive: true, interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { display: true, position: 'top', labels: { color: 'rgba(255,255,255,.45)', boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: c => ' ' + fmtRs(c.parsed.y) } } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: 'rgba(255,255,255,.4)', callback: v => fmtRs(v) } },
+                    x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,.4)', font: { size: 10 } } }
+                },
+                animation: { duration: 700 }
+            }
+        });
+
+        // ═══════════════════════════════════════════════
+        //  RENDER — 3-Month Forecast Cards
+        // ═══════════════════════════════════════════════
+        const mColors  = ['#6C63FF', '#3ECFCF', '#28c76f'];
+        const mBorders = ['rgba(108,99,255,.25)', 'rgba(62,207,207,.25)', 'rgba(40,199,111,.25)'];
+        document.getElementById('ptMonthCards').innerHTML = [0, 1, 2].map(i => {
+            const pColor = mProfit[i] >= 0 ? '#28c76f' : '#ea5455';
+            const mColor = mMargin[i] >= 25 ? '#28c76f' : mMargin[i] >= 12 ? '#ff9f43' : '#ea5455';
+            return `
+            <div class="col-12 col-md-4">
+              <div style="background:rgba(0,0,0,.25);border:1px solid ${mBorders[i]};border-radius:14px;padding:1rem 1.1rem;">
+                <div style="color:${mColors[i]};font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.7rem;">
+                  <i class="bi bi-calendar3 me-1"></i>${months[i]}
+                </div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.3);margin-bottom:2px;">Units Sold</div>
+                    <div style="font-size:1.25rem;font-weight:900;color:${mColors[i]};">${mQty[i]}</div>
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.22);">${d.unit}</div>
+                  </div>
+                  <div class="col-6">
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.3);margin-bottom:2px;">Revenue</div>
+                    <div style="font-size:1.1rem;font-weight:900;color:#fff;">${fmtRs(mRev[i])}</div>
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.22);">gross</div>
+                  </div>
+                  <div class="col-6">
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.3);margin-bottom:2px;">Net Profit</div>
+                    <div style="font-size:1.1rem;font-weight:900;color:${pColor};">${fmtRs(mProfit[i])}</div>
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.22);">${mProfit[i] >= 0 ? 'profit' : 'LOSS'}</div>
+                  </div>
+                  <div class="col-6">
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.3);margin-bottom:2px;">Margin</div>
+                    <div style="font-size:1.1rem;font-weight:900;color:${mColor};">${mMargin[i].toFixed(1)}%</div>
+                    <div style="font-size:.62rem;color:rgba(255,255,255,.22);">projected</div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Forecast trend label
+        const totalProj3m = mProfit[0] + mProfit[1] + mProfit[2];
+        const trendLabel  = gf > 1 ? `📈 Growing +${((gf-1)*100).toFixed(0)}%/mo` : gf < 1 ? `📉 Declining ${(((1-gf)*100).toFixed(0))}%/mo` : `➡️ Stable trend`;
+        document.getElementById('ptForecastTrend').innerHTML =
+            `<span style="color:${gf>=1?'#28c76f':'#ea5455'};">${trendLabel}</span>
+             <span style="color:rgba(255,255,255,.28);margin-left:.6rem;font-size:.7rem;">90d total: ${fmtRs(totalProj3m)}</span>`;
+
+        // ═══════════════════════════════════════════════
+        //  RENDER — 12-Week Forecast Chart
+        // ═══════════════════════════════════════════════
         if (ptForecastInst) ptForecastInst.destroy();
         ptForecastInst = new Chart(document.getElementById('ptForecastChart'), {
             type: 'bar',
             data: {
-                labels: fWeeks,
+                labels: wkLabels,
                 datasets: [
                     {
                         label: 'Revenue (Rs.)',
-                        data: fRev,
-                        backgroundColor: ['rgba(108,99,255,.55)','rgba(108,99,255,.55)','rgba(108,99,255,.55)','rgba(108,99,255,.55)',
-                                          'rgba(108,99,255,.28)','rgba(108,99,255,.18)'],
-                        borderColor: '#6C63FF', borderWidth:1.5, borderRadius:6, order:2
+                        data: wkRevArr,
+                        backgroundColor: wkLabels.map((_, i) => i < 4 ? 'rgba(108,99,255,.55)' : i < 8 ? 'rgba(62,207,207,.35)' : 'rgba(40,199,111,.25)'),
+                        borderColor:     wkLabels.map((_, i) => i < 4 ? '#6C63FF' : i < 8 ? '#3ECFCF' : '#28c76f'),
+                        borderWidth: 1.5, borderRadius: 5, order: 2
                     },
                     {
                         label: 'Profit (Rs.)',
                         type: 'line',
-                        data: fProfit,
+                        data: wkProArr,
                         borderColor: '#28c76f',
-                        backgroundColor: 'rgba(40,199,111,.1)',
-                        borderWidth:2.5, pointBackgroundColor:'#28c76f', pointRadius:4,
-                        fill:true, tension:.4, order:1,
-                        segment: {
-                            borderDash: ctx => ctx.p0DataIndex >= 3 ? [5,4] : undefined
-                        }
+                        backgroundColor: 'rgba(40,199,111,.08)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: wkProArr.map(v => v >= 0 ? '#28c76f' : '#ea5455'),
+                        pointRadius: 4,
+                        fill: true, tension: .38, order: 1,
+                        segment: { borderDash: ctx => ctx.p0DataIndex >= 3 ? [5, 4] : undefined }
+                    },
+                    {
+                        label: 'Units Sold',
+                        type: 'line',
+                        data: wkQtyArr,
+                        borderColor: '#ff9f43',
+                        backgroundColor: 'transparent',
+                        borderWidth: 1.8,
+                        pointBackgroundColor: '#ff9f43',
+                        pointRadius: 3,
+                        fill: false, tension: .38, order: 0,
+                        yAxisID: 'y2',
+                        segment: { borderDash: ctx => ctx.p0DataIndex >= 3 ? [4, 3] : undefined }
                     }
                 ]
             },
             options: {
-                responsive:true,
-                interaction:{mode:'index',intersect:false},
-                plugins:{
-                    legend:{display:true,position:'top',labels:{color:'rgba(255,255,255,.5)',boxWidth:10,font:{size:10}}},
-                    tooltip:{callbacks:{label:c=>' '+fmtRs(c.parsed.y)}}
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top', labels: { color: 'rgba(255,255,255,.45)', boxWidth: 10, font: { size: 10 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: c => {
+                                if (c.dataset.yAxisID === 'y2') return ` Units: ${c.parsed.y}`;
+                                return ' ' + fmtRs(c.parsed.y);
+                            }
+                        }
+                    }
                 },
-                scales:{
-                    y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'},
-                       ticks:{color:'rgba(255,255,255,.4)',callback:v=>fmtRs(v)}},
-                    x:{grid:{display:false},ticks:{color:'rgba(255,255,255,.4)',font:{size:9}}}
+                scales: {
+                    y:  { beginAtZero: true, position: 'left',  grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: 'rgba(255,255,255,.4)', callback: v => fmtRs(v) } },
+                    y2: { beginAtZero: true, position: 'right', grid: { display: false },                 ticks: { color: '#ff9f43', font: { size: 9 } }, title: { display: true, text: 'Units', color: '#ff9f43', font: { size: 9 } } },
+                    x:  { grid: { display: false }, ticks: { color: 'rgba(255,255,255,.4)', font: { size: 9 } } }
                 },
-                animation:{duration:800}
+                animation: { duration: 900 }
             }
         });
 
-        // Projected Summary Row
-        const projMarginColor = proj30Margin>=25?'#28c76f':proj30Margin>=12?'#ff9f43':'#ea5455';
+        // ═══════════════════════════════════════════════
+        //  RENDER — 12-Week Table  (enhanced with profit/unit)
+        // ═══════════════════════════════════════════════
+        const signals = ['Historical', 'Historical', 'Historical', 'Historical'];
+        for (let w = 4; w < 12; w++) {
+            const wRatio = wkQtyArr[w] / Math.max(1, wkQtyArr[3]);
+            signals.push(wRatio > 1.08 ? '🟢 Growing' : wRatio < 0.92 ? '🔴 Declining' : '🟡 Stable');
+        }
+        document.getElementById('ptWeekTableBody').innerHTML = wkLabels.map((lbl, i) => {
+            const pColor   = wkProArr[i] >= 0 ? '#28c76f' : '#ea5455';
+            const mPct     = wkRevArr[i] > 0 ? (wkProArr[i] / wkRevArr[i] * 100).toFixed(1) : '0.0';
+            const profitPU = wkQtyArr[i] > 0 ? (wkProArr[i] / wkQtyArr[i]).toFixed(0) : profitUnit.toFixed(0);
+            const rowBg    = i < 4 ? '' : i < 8 ? 'background:rgba(62,207,207,.04);' : 'background:rgba(40,199,111,.04);';
+            const lbl2     = i < 4 ? `<span style="font-size:.62rem;color:rgba(255,255,255,.3);margin-left:4px;">(hist)</span>` : '';
+            return `<tr style="border-bottom:1px solid rgba(255,255,255,.04);${rowBg}">
+                <td style="padding:.38rem .6rem;color:${i<4?'rgba(255,255,255,.45)':'#fff'};font-weight:${i<4?'400':'600'};">${lbl}${lbl2}</td>
+                <td style="padding:.38rem .6rem;text-align:right;color:#ff9f43;font-weight:700;">${wkQtyArr[i]} <span style="font-size:.62rem;color:rgba(255,255,255,.25);">${d.unit}</span></td>
+                <td style="padding:.38rem .6rem;text-align:right;color:#6C63FF;font-weight:700;">${fmtRs(wkRevArr[i])}</td>
+                <td style="padding:.38rem .6rem;text-align:right;color:${pColor};font-weight:700;">${fmtRs(wkProArr[i])}</td>
+                <td style="padding:.38rem .6rem;text-align:right;color:rgba(255,255,255,.4);">${mPct}%</td>
+                <td style="padding:.38rem .6rem;text-align:right;color:rgba(255,255,255,.35);">Rs.${profitPU}</td>
+                <td style="padding:.38rem .6rem;font-size:.7rem;color:rgba(255,255,255,.35);">${signals[i]}</td>
+            </tr>`;
+        }).join('');
+
+        // ═══════════════════════════════════════════════
+        //  RENDER — Cumulative 90-Day Totals  (NEW)
+        // ═══════════════════════════════════════════════
+        const cum90Qty    = mQty[0]    + mQty[1]    + mQty[2];
+        const cum90Rev    = mRev[0]    + mRev[1]    + mRev[2];
+        const cum90Pro    = mProfit[0] + mProfit[1] + mProfit[2];
+        const cum90Margin = cum90Rev > 0 ? (cum90Pro / cum90Rev * 100) : margin;
+        const cum90PColor = cum90Pro >= 0 ? '#28c76f' : '#ea5455';
+        document.getElementById('ptCumulativeCards').innerHTML = [
+            { l:'Total Pieces Sold',  v: cum90Qty+' '+d.unit,      s:'Over 90 days',                 c:'#ff9f43'    },
+            { l:'Total Revenue',      v: fmtRs(cum90Rev),           s:'Gross 3-month sales',          c:'#6C63FF'    },
+            { l:'Total Net Profit',   v: fmtRs(cum90Pro),           s: cum90Pro>=0?'3-month profit':'3-month LOSS', c: cum90PColor },
+            { l:'Avg Margin',         v: cum90Margin.toFixed(1)+'%', s:'Projected average',           c: cum90Margin>=25?'#28c76f':cum90Margin>=12?'#ff9f43':'#ea5455' },
+        ].map(m => `<div class="col-6 col-md-3"><div class="summary-stat" style="border-color:${m.c}33;"><div class="s-num" style="color:${m.c};font-size:1.05rem;">${m.v}</div><div class="s-lbl">${m.l}</div><div style="font-size:.62rem;color:rgba(255,255,255,.28);margin-top:2px;">${m.s}</div></div></div>`).join('');
+
+        // ═══════════════════════════════════════════════
+        //  RENDER — Projected Next-Month Summary Row  (enhanced)
+        // ═══════════════════════════════════════════════
+        const pm = mMargin[0];
+        const pmColor = pm >= 25 ? '#28c76f' : pm >= 12 ? '#ff9f43' : '#ea5455';
+        const profitPerUnitNext = mQty[0] > 0 ? (mProfit[0] / mQty[0]) : profitUnit;
+        const stockNeeded = Math.max(0, mQty[0] - d.stock);
         document.getElementById('ptProjectedRow').innerHTML = `
             <div class="col-6 col-md-3">
-              <div class="summary-stat" style="border-color:rgba(108,99,255,.2);">
-                <div class="s-num" style="color:#6C63FF;font-size:1.15rem;">${fmtRs(proj30Rev)}</div>
-                <div class="s-lbl">📈 Projected Revenue</div>
+              <div class="summary-stat" style="border-color:rgba(255,159,67,.25);">
+                <div class="s-num" style="color:#ff9f43;font-size:1.2rem;">${mQty[0]} <span style="font-size:.75rem;font-weight:400;">${d.unit}</span></div>
+                <div class="s-lbl">📦 Next-Month Units</div>
+                <div style="font-size:.62rem;color:rgba(255,255,255,.28);margin-top:3px;">~${(mQty[0]/30).toFixed(1)}/day average</div>
               </div>
             </div>
             <div class="col-6 col-md-3">
-              <div class="summary-stat" style="border-color:${proj30Profit>=0?'rgba(40,199,111,.2)':'rgba(234,84,85,.2)'};">
-                <div class="s-num" style="color:${proj30Profit>=0?'#28c76f':'#ea5455'};font-size:1.15rem;">${fmtRs(proj30Profit)}</div>
-                <div class="s-lbl">${proj30Profit>=0?'💰 Projected Profit':'❌ Projected Loss'}</div>
+              <div class="summary-stat" style="border-color:rgba(108,99,255,.25);">
+                <div class="s-num" style="color:#6C63FF;font-size:1.2rem;">${fmtRs(mRev[0])}</div>
+                <div class="s-lbl">📈 Next-Month Revenue</div>
+                <div style="font-size:.62rem;color:rgba(255,255,255,.28);margin-top:3px;">${fmtRs(mRev[0]/4)}/week avg</div>
               </div>
             </div>
             <div class="col-6 col-md-3">
-              <div class="summary-stat" style="border-color:rgba(62,207,207,.2);">
-                <div class="s-num" style="color:${projMarginColor};font-size:1.15rem;">${proj30Margin.toFixed(1)}%</div>
+              <div class="summary-stat" style="border-color:${mProfit[0]>=0?'rgba(40,199,111,.25)':'rgba(234,84,85,.25)'};">
+                <div class="s-num" style="color:${mProfit[0]>=0?'#28c76f':'#ea5455'};font-size:1.2rem;">${fmtRs(mProfit[0])}</div>
+                <div class="s-lbl">${mProfit[0]>=0?'💰 Next-Month Profit':'❌ Next-Month Loss'}</div>
+                <div style="font-size:.62rem;color:rgba(255,255,255,.28);margin-top:3px;">Rs.${profitPerUnitNext.toFixed(0)} per ${d.unit}</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="summary-stat" style="border-color:rgba(62,207,207,.25);">
+                <div class="s-num" style="color:${pmColor};font-size:1.2rem;">${pm.toFixed(1)}%</div>
                 <div class="s-lbl">📊 Projected Margin</div>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="summary-stat" style="border-color:rgba(255,159,67,.2);">
-                <div class="s-num" style="color:#ff9f43;font-size:1.15rem;">${proj30Qty} <span style="font-size:.8rem;">${d.unit}</span></div>
-                <div class="s-lbl">📦 Projected Units Sold</div>
+                <div style="font-size:.62rem;color:${stockNeeded>0?'#ff9f43':'rgba(255,255,255,.28)'};margin-top:3px;">${stockNeeded>0?'Need '+stockNeeded+' '+d.unit+' more stock':'Stock sufficient'}</div>
               </div>
             </div>`;
 
-        // Verdict
+        // ═══════════════════════════════════════════════
+        //  RENDER — Verdict
+        // ═══════════════════════════════════════════════
         const vEl = document.getElementById('ptVerdict');
-        vEl.style.cssText = `background:${vBg};border:1px solid ${vBc};border-radius:14px;padding:1.1rem 1.2rem;`;
+        vEl.style.cssText = `background:${vBg};border:1px solid ${vBc};border-radius:14px;padding:1.15rem 1.2rem;`;
         vEl.innerHTML = `
-            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
                 <i class="bi bi-${vIc}" style="color:${vTc};font-size:1.1rem;"></i>
-                <span style="color:${vTc};font-weight:800;font-size:.94rem;">${vTitle}</span>
+                <span style="color:${vTc};font-weight:800;font-size:.95rem;">${vTitle}</span>
             </div>
-            <p style="color:rgba(255,255,255,.65);font-size:.82rem;margin:0;line-height:1.65;">${vText}</p>`;
+            <p style="color:rgba(255,255,255,.68);font-size:.83rem;margin:0;line-height:1.7;">${vText}</p>`;
 
-        // Suggestions
-        document.getElementById('ptSuggestions').innerHTML = suggs.map(s=>`
+        // ═══════════════════════════════════════════════
+        //  RENDER — AI Suggestions
+        // ═══════════════════════════════════════════════
+        document.getElementById('ptSuggestions').innerHTML = suggs.map(s => `
             <div class="pt-sugg">
                 <div class="pt-sugg-icon" style="background:${s.cl}1a;">
-                    <i class="bi bi-${s.ic}" style="color:${s.cl};font-size:.75rem;"></i>
+                    <i class="bi bi-${s.ic}" style="color:${s.cl};font-size:.76rem;"></i>
                 </div>
-                <span style="font-size:.8rem;color:rgba(255,255,255,.62);line-height:1.6;">${s.tx}</span>
+                <span style="font-size:.81rem;color:rgba(255,255,255,.65);line-height:1.65;">${s.tx}</span>
             </div>`).join('');
 
-        // Show result
+        // ═══════════════════════════════════════════════
+        //  SHOW RESULT
+        // ═══════════════════════════════════════════════
         document.getElementById('ptResult').style.display = '';
         document.getElementById('ptEmpty').style.display  = 'none';
         ptBtn.disabled = false;
         ptBtn.innerHTML = '<i class="bi bi-cpu-fill"></i> Test Again';
+        document.getElementById('ptResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-        // Scroll to result
-        document.getElementById('ptResult').scrollIntoView({behavior:'smooth', block:'start'});
-    }, 750);
+    }, 800);
 }
 
 
@@ -1564,104 +1872,104 @@ function generateAdvisorResponse(q, d) {
     const highProfit = [...d.products].sort((a,b)=>b.profit30-a.profit30).slice(0,3).filter(p=>p.profit30>0);
 
     // ── PROFIT IMPROVEMENT ──
-    if (q.includes('profit')) {
+    if (q.includes('profit') || q.includes('increase') || q.includes('improve')) {
         const tips = [];
         if (hiMargin.length)
-            tips.push(`<b>High-margin products pe focus karo:</b> ${hiMargin.map(p=>`${p.name} (${p.margin}%)`).join(', ')} — in pe zyada energy lagao`);
+            tips.push(`<b>Focus on high-margin products:</b> ${hiMargin.map(p=>`${p.name} (${p.margin}%)`).join(', ')} — put more energy into selling these`);
         if (deadStock.length)
-            tips.push(`<b>Dead stock clear karo:</b> ${deadStock.map(p=>p.name).join(', ')} — 30d se nahi bikey. 10-15% discount de ke capital free karo`);
+            tips.push(`<b>Clear dead stock:</b> ${deadStock.map(p=>p.name).join(', ')} — no sales in 30 days. Offer 10–15% discount to free up capital`);
         if (lossProds.length)
-            tips.push(`<b>Loss-making products fix karo immediately:</b> ${lossProds.map(p=>p.name).join(', ')} — cost se kam price pe sell ho rahe hain!`);
+            tips.push(`<b>Fix loss-making products immediately:</b> ${lossProds.map(p=>p.name).join(', ')} — these are being sold below cost!`);
         if (d.margin30 < 20)
-            tips.push(`<b>Overall margin ${d.margin30}% kam hai</b> — target 25%+. Slow-moving products ki prices raise karo`);
+            tips.push(`<b>Overall margin is only ${d.margin30}%</b> — target 25%+. Raise prices on slow-moving products to improve margins`);
         if (d.exp30 > 0)
-            tips.push(`<b>Expenses control:</b> Rs.${d.exp30.toLocaleString()} monthly — 10% reduction se Rs.${Math.round(d.exp30*0.1).toLocaleString()} monthly save hoga`);
+            tips.push(`<b>Control expenses:</b> Rs.${d.exp30.toLocaleString()}/month — a 10% reduction saves Rs.${Math.round(d.exp30*0.1).toLocaleString()} monthly`);
         if (lowMargin.length)
-            tips.push(`<b>${lowMargin.length} products ka margin 12% se kam hai</b> — Smart Price tab mein recommended prices check karo`);
+            tips.push(`<b>${lowMargin.length} products have margin below 12%</b> — check the Smart Price tab for recommended prices`);
         return tips.length
-            ? `💰 <b>Profit badhane ke liye ye karo:</b><br><br>✅ ` + tips.join('<br><br>✅ ')
-            : `✅ Aapka business healthy dikh raha hai! Consistent sales maintain karo aur high-margin products pe focus karo.`;
+            ? `💰 <b>Steps to increase profit:</b><br><br>✅ ` + tips.join('<br><br>✅ ')
+            : `✅ Your business looks healthy! Maintain consistent sales and keep focusing on high-margin products.`;
     }
 
     // ── STOCK RECOMMENDATIONS ──
-    if (q.includes('stock') || q.includes('order') || q.includes('purchase') || q.includes('kharidna')) {
-        if (!topProds.length) return '📦 Abhi tak koi sales data nahi. Pehle products sell karo toh AI stock recommendations de sakta hai.';
-        return `📦 <b>In products ko zaroor stock mein rakhein:</b><br><br>` +
+    if (q.includes('stock') || q.includes('order') || q.includes('purchase') || q.includes('reorder') || q.includes('which')) {
+        if (!topProds.length) return '📦 No sales data yet. Record some sales first so AI can give you stock recommendations.';
+        return `📦 <b>Always keep these products in stock:</b><br><br>` +
             topProds.map(p=>`• <b>${p.name}</b> — ${p.qty30} sold/30d, ${fmtRs(p.profit30)} profit/month`).join('<br>') +
-            (deadStock.length ? `<br><br>❌ <b>In products ka stock mat badhao:</b><br>${deadStock.slice(0,3).map(p=>`• ${p.name} (0 sales/30d)`).join('<br>')}` : '') +
-            '<br><br>💡 Rule: Jo products zyada bikte hain unka stock hamesha 30d supply se zyada rakhein.';
+            (deadStock.length ? `<br><br>❌ <b>Do NOT restock these products:</b><br>${deadStock.slice(0,3).map(p=>`• ${p.name} (0 sales/30d)`).join('<br>')}` : '') +
+            '<br><br>💡 Rule: For best-selling products, always maintain at least 30 days supply in stock.';
     }
 
     // ── SLOW BUSINESS ──
-    if (q.includes('slow') || q.includes('business') || q.includes('sales down')) {
+    if (q.includes('slow') || q.includes('business') || q.includes('sales down') || q.includes('why')) {
         const reasons = [];
-        if (deadStock.length) reasons.push(`${deadStock.length} products mein dead stock hai — capital block ho raha hai (Rs.${d.products.filter(p=>p.qty30===0&&p.stock>10).reduce((acc,p)=>acc+p.stock*p.cost,0).toLocaleString()})`);
-        if (d.margin30 < 15)  reasons.push(`Overall profit margin sirf ${d.margin30}% — pricing issue ho sakti hai`);
-        if (lossProds.length) reasons.push(`${lossProds.length} products loss pe sell ho rahe hain!`);
-        if (!topProds.length) reasons.push('Abhi tak sales data nahi — zyada transactions record karo');
-        reasons.push('Top products ki visibility badhao — POS pe featured karo');
-        reasons.push('Customer feedback lo — kaunsi cheez nahi mil rahi?');
-        return `🔍 <b>Possible reasons:</b><br><br>• ` + reasons.join('<br>• ');
+        if (deadStock.length) reasons.push(`${deadStock.length} products have dead stock — capital is blocked (Rs.${d.products.filter(p=>p.qty30===0&&p.stock>10).reduce((acc,p)=>acc+p.stock*p.cost,0).toLocaleString()})`);
+        if (d.margin30 < 15)  reasons.push(`Overall profit margin is only ${d.margin30}% — there may be a pricing issue`);
+        if (lossProds.length) reasons.push(`${lossProds.length} products are being sold at a loss!`);
+        if (!topProds.length) reasons.push('No sales data yet — record more transactions to get AI analysis');
+        reasons.push('Increase visibility of top products — feature them on your POS screen');
+        reasons.push('Collect customer feedback — find out what they are looking for');
+        return `🔍 <b>Possible reasons your sales are slow:</b><br><br>• ` + reasons.join('<br>• ');
     }
 
     // ── BEST SELLERS ──
-    if (q.includes('best') || q.includes('top') || q.includes('popular')) {
-        if (!topProds.length) return '🏆 Abhi kafi sales data nahi. Zyada transactions ke baad detail ayegi.';
+    if (q.includes('best') || q.includes('top') || q.includes('popular') || q.includes('selling')) {
+        if (!topProds.length) return '🏆 Not enough sales data yet. More transactions will reveal detailed rankings.';
         return `🏆 <b>Top performing products (last 30 days):</b><br><br>` +
-            topProds.map((p,i)=>`${['🥇','🥈','🥉'][i]} <b>${p.name}</b> — ${p.qty30} units, ${fmtRs(p.profit30)} profit, ${p.margin}% margin`).join('<br>') +
-            '<br><br>💡 In products pe focus karo — hamesha in stock rakhein aur display mein prominently rakhein!';
+            topProds.map((p,i)=>`${['🥇','🥈','🥉'][i]} <b>${p.name}</b> — ${p.qty30} units sold, ${fmtRs(p.profit30)} profit, ${p.margin}% margin`).join('<br>') +
+            '<br><br>💡 Focus on these products — always keep them in stock and display them prominently!';
     }
 
     // ── DISCONTINUE ──
-    if (q.includes('band') || q.includes('discontinue') || q.includes('hatao')) {
+    if (q.includes('discontinue') || q.includes('remove') || q.includes('stop') || q.includes('drop')) {
         const poorPerf = d.products.filter(p=>p.qty30===0&&p.stock>0).slice(0,5);
-        if (!poorPerf.length) return '✅ Koi clearly bad product nahi dikh raha. Zyada data ke baad better recommendation milegi.';
-        return `❌ <b>Ye products band karne par consider karo:</b><br><br>` +
-            poorPerf.map(p=>`• <b>${p.name}</b> — 30d mein zero sales, ${p.margin}% margin, ${p.stock} units in stock`).join('<br>') +
-            '<br><br>💡 Strategy: Pehle 15-20% discount de ke clear karo, phir discontinue karo. Capital free hogi.';
+        if (!poorPerf.length) return '✅ No clearly poor products found. More sales data will enable better recommendations.';
+        return `❌ <b>Consider discontinuing these products:</b><br><br>` +
+            poorPerf.map(p=>`• <b>${p.name}</b> — zero sales in 30 days, ${p.margin}% margin, ${p.stock} units in stock`).join('<br>') +
+            '<br><br>💡 Strategy: First apply a 15–20% discount to clear remaining stock, then discontinue. This frees up capital for better-performing products.';
     }
 
     // ── WEEKLY STRATEGY ──
-    if (q.includes('strategy') || q.includes('plan') || q.includes('hafte') || q.includes('weekly')) {
-        return `🎯 <b>Next Week Ki Strategy:</b><br><br>` +
-            (topProds.length ? `1. <b>Top products restock ensure karo:</b> ${topProds.map(p=>p.name).join(', ')}<br>` : '') +
-            (deadStock.length ? `2. <b>Dead stock discount sale:</b> ${deadStock.slice(0,2).map(p=>p.name).join(', ')} — 15% off<br>` : '') +
-            `3. <b>Daily sales target set karo</b> — Analytics tab mein check karo<br>` +
-            `4. <b>Margin improve karo</b> — current: ${d.margin30}%, target: 25%+ (Smart Price tab)<br>` +
-            (lossProds.length ? `5. <b>Loss-making price fix karo:</b> ${lossProds.map(p=>p.name).join(', ')}` :
-             hiMargin.length  ? `5. <b>High-margin products promote karo:</b> ${hiMargin[0]?.name} (${hiMargin[0]?.margin}% margin)` :
-                                `5. <b>New high-margin products explore karo</b>`);
+    if (q.includes('strategy') || q.includes('plan') || q.includes('weekly') || q.includes('week')) {
+        return `🎯 <b>Your Strategy for Next Week:</b><br><br>` +
+            (topProds.length ? `1. <b>Ensure top products are restocked:</b> ${topProds.map(p=>p.name).join(', ')}<br>` : '') +
+            (deadStock.length ? `2. <b>Run a discount sale on dead stock:</b> ${deadStock.slice(0,2).map(p=>p.name).join(', ')} — offer 15% off<br>` : '') +
+            `3. <b>Set a daily sales target</b> — track progress in the Analytics tab<br>` +
+            `4. <b>Improve your margin</b> — currently ${d.margin30}%, target 25%+ (use the Smart Price tab)<br>` +
+            (lossProds.length ? `5. <b>Fix loss-making product prices:</b> ${lossProds.map(p=>p.name).join(', ')}` :
+             hiMargin.length  ? `5. <b>Promote high-margin products:</b> ${hiMargin[0]?.name} (${hiMargin[0]?.margin}% margin)` :
+                                `5. <b>Explore new high-margin products</b> to expand your range`);
     }
 
     // ── EXPENSES ──
-    if (q.includes('expense') || q.includes('kharcha') || q.includes('cost')) {
-        return `✂️ <b>Expenses Reduce Karne Ke Tarike:</b><br><br>` +
+    if (q.includes('expense') || q.includes('reduce') || q.includes('cost') || q.includes('saving')) {
+        return `✂️ <b>Ways to Reduce Expenses:</b><br><br>` +
             `• Current monthly expenses: Rs.${d.exp30.toLocaleString()}<br>` +
-            `• Revenue ka ${d.rev30>0?((d.exp30/d.rev30)*100).toFixed(1):0}% expenses hain (target: <15%)<br><br>` +
-            `💡 <b>Tips:</b><br>` +
-            `• Suppliers se bulk discount negotiate karo<br>` +
-            `• Electricity wastage check karo<br>` +
-            `• Dead stock liquidate karo — storage cost save hogi<br>` +
-            `• Top products pe focus karo — variety reduce karna sometimes better hota hai`;
+            `• Expenses are ${d.rev30>0?((d.exp30/d.rev30)*100).toFixed(1):0}% of revenue (target: below 15%)<br><br>` +
+            `💡 <b>Action Tips:</b><br>` +
+            `• Negotiate bulk discounts with your suppliers<br>` +
+            `• Check for electricity and utility wastage<br>` +
+            `• Liquidate dead stock — this saves storage costs and frees up capital<br>` +
+            `• Focus on fewer, high-performing products — reducing variety can lower overhead`;
     }
 
     // ── MOST PROFITABLE ──
-    if (q.includes('most profitable') || q.includes('zyada profit')) {
-        if (!highProfit.length) return '💎 Abhi profit data limited hai. Zyada sales ke baad detail milegi.';
-        return `💎 <b>Sabse zyada profit dene wale products:</b><br><br>` +
+    if (q.includes('most profitable') || q.includes('profitable') || q.includes('profit')) {
+        if (!highProfit.length) return '💎 Limited profit data available. More sales will reveal detailed profitability rankings.';
+        return `💎 <b>Your most profitable products:</b><br><br>` +
             highProfit.map((p,i)=>`${['🥇','🥈','🥉'][i]} <b>${p.name}</b> — ${fmtRs(p.profit30)}/month, ${p.margin}% margin`).join('<br>') +
-            '<br><br>💡 In products ka stock hamesha maintain karo — ye aapka main income source hain!';
+            '<br><br>💡 Always maintain stock for these products — they are your primary income source!';
     }
 
     // ── DEFAULT ──
-    return `🤖 <b>Aapke Business Ka Summary:</b><br><br>` +
+    return `🤖 <b>Your Business Summary:</b><br><br>` +
         `• Monthly Revenue: ${fmtRs(d.rev30)}<br>` +
         `• Monthly Profit: ${fmtRs(d.prof30)} (${d.margin30}% margin)<br>` +
         `• Total Transactions: ${d.txn30}<br>` +
         `• Total Products: ${d.products.length}<br>` +
-        (topProds.length ? `• Best Seller: ${topProds[0].name} (${topProds[0].qty30} sold/mo)<br>` : '') +
-        (deadStock.length ? `• Dead Stock: ${deadStock.length} products (attention needed)<br>` : '') +
-        `<br>Koi specific sawaal puchho — profit, stock, pricing, ya strategy ke baare mein!`;
+        (topProds.length ? `• Best Seller: ${topProds[0].name} (${topProds[0].qty30} sold/month)<br>` : '') +
+        (deadStock.length ? `• Dead Stock: ${deadStock.length} products need attention<br>` : '') +
+        `<br>Ask me anything — about profit, stock, pricing, or business strategy!`;
 }
 
 function fmtRs(v) {
