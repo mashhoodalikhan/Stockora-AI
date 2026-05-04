@@ -1221,7 +1221,7 @@ function aiTab(name, btn) {
 // ═══════════════════════════════════════════════════════════════
 const ptSel = document.getElementById('ptProductSelect');
 const ptBtn = document.getElementById('ptRunBtn');
-let ptGaugeInst = null, ptForecastInst = null;
+let ptGaugeInst = null, ptForecastInst = null, ptHistoryInst = null;
 
 ptSel && ptSel.addEventListener('change', function(){
     ptBtn.disabled = !this.value;
@@ -1229,7 +1229,8 @@ ptSel && ptSel.addEventListener('change', function(){
         document.getElementById('ptResult').style.display = 'none';
         document.getElementById('ptEmpty').style.display  = '';
         if (ptGaugeInst)    { ptGaugeInst.destroy();    ptGaugeInst = null; }
-        if (ptForecastInst) { ptForecastInst.destroy();  ptForecastInst = null; }
+        if (ptForecastInst) { ptForecastInst.destroy(); ptForecastInst = null; }
+        if (ptHistoryInst)  { ptHistoryInst.destroy();  ptHistoryInst = null; }
     }
 });
 
@@ -1277,14 +1278,35 @@ function runProductTest() {
         const velRatio   = avg30Daily > 0 ? (avg7Daily / avg30Daily) : (d.qty7 > 0 ? 2 : 0);
 
         // ═══════════════════════════════════════════════
+        //  NEW PRODUCT DETECTION  (zero sales history)
+        //  AI estimates potential based on price & margin
+        // ═══════════════════════════════════════════════
+        const isNewProduct = (d.qty30 === 0 && d.qty7 === 0 && d.totalSold === 0 && d.daysActive <= 7);
+
+        // For new products: estimate conservative base demand by margin category
+        // High margin (≥30%) → assume 5/mo; medium (15-30%) → 8/mo; lower → 3/mo
+        const estMonthlyQty   = isNewProduct
+            ? (margin >= 30 ? 5 : margin >= 20 ? 8 : margin >= 12 ? 4 : 2)
+            : d.qty30;
+        const estMonthlyRev   = isNewProduct ? estMonthlyQty * d.retail     : d.rev30;
+        const estMonthlyProfit= isNewProduct ? estMonthlyQty * profitUnit   : d.profit30;
+
+        // ═══════════════════════════════════════════════
         //  AI SCORE  (0 – 100)
         // ═══════════════════════════════════════════════
         let score = 0;
         score += margin >= 40 ? 30 : margin >= 30 ? 25 : margin >= 20 ? 18 : margin >= 12 ? 10 : margin >= 5 ? 4 : 0;
-        score += d.qty30 >= 40 ? 25 : d.qty30 >= 20 ? 20 : d.qty30 >= 8 ? 13 : d.qty30 >= 2 ? 7 : d.qty30 >= 1 ? 3 : 0;
-        score += ss === 'good' ? 20 : ss === 'warning' ? 10 : 0;
-        score += stockDays <= 0 ? 0 : stockDays <= 7 ? 5 : stockDays <= 30 ? 12 : stockDays <= 90 ? 15 : 10;
-        score += d.profit30 >= 1000 ? 10 : d.profit30 >= 300 ? 7 : d.profit30 > 0 ? 4 : d.profit30 < 0 ? -5 : 0;
+        if (isNewProduct) {
+            // New product: score mainly on pricing quality + stock readiness
+            score += d.stock >= d.min * 2 ? 20 : d.stock > 0 ? 12 : 0;
+            score += margin >= 25 ? 15 : margin >= 15 ? 10 : 5;
+            score += 10; // bonus for being freshly listed
+        } else {
+            score += d.qty30 >= 40 ? 25 : d.qty30 >= 20 ? 20 : d.qty30 >= 8 ? 13 : d.qty30 >= 2 ? 7 : d.qty30 >= 1 ? 3 : 0;
+            score += ss === 'good' ? 20 : ss === 'warning' ? 10 : 0;
+            score += stockDays <= 0 ? 0 : stockDays <= 7 ? 5 : stockDays <= 30 ? 12 : stockDays <= 90 ? 15 : 10;
+            score += d.profit30 >= 1000 ? 10 : d.profit30 >= 300 ? 7 : d.profit30 > 0 ? 4 : d.profit30 < 0 ? -5 : 0;
+        }
         if (d.cost > d.retail && d.retail > 0) score -= 20;   // penalty: selling below cost
         score = Math.min(100, Math.max(1, Math.round(score)));
 
@@ -1301,21 +1323,23 @@ function runProductTest() {
         // ═══════════════════════════════════════════════
         //  GROWTH FACTOR  (based on velocity trend)
         // ═══════════════════════════════════════════════
+        //  isNewProduct     → neutral start (1.0), grows as sales kick in
         //  velRatio >= 1.5  → accelerating  (+15 % / month)
         //  velRatio >= 0.8  → stable        (  0 % / month)
         //  velRatio <  0.5  → declining     ( -18 % / month)
         //  velRatio == 0    → dead stock    ( -25 % / month)
-        const gf = velRatio >= 1.5 ? 1.15 :
+        const gf = isNewProduct ? 1.10 :   // new product: optimistic launch growth
+                   velRatio >= 1.5 ? 1.15 :
                    velRatio >= 0.8 ? 1.00 :
                    velRatio >= 0.5 ? 0.92 :
                    d.qty30  > 0    ? 0.82 : 0.75;
 
         // ═══════════════════════════════════════════════
-        //  BASE VALUES  (from last 30 days)
+        //  BASE VALUES  (actual or AI-estimated for new products)
         // ═══════════════════════════════════════════════
-        const baseQty    = d.qty30;
-        const baseRev    = d.rev30;
-        const baseProfit = d.profit30;
+        const baseQty    = estMonthlyQty;
+        const baseRev    = estMonthlyRev;
+        const baseProfit = estMonthlyProfit;
 
         // ═══════════════════════════════════════════════
         //  3-MONTH MONTHLY FORECAST
@@ -1354,8 +1378,25 @@ function runProductTest() {
         // ═══════════════════════════════════════════════
         //  VERDICT  (all English)
         // ═══════════════════════════════════════════════
+        //  VERDICT  (all English, new-product aware)
+        // ═══════════════════════════════════════════════
         let vBg, vBc, vTc, vIc, vTitle, vText;
-        if (score >= 75) {
+        if (isNewProduct) {
+            // Special verdict for brand-new products with no sales yet
+            if (margin >= 25) {
+                [vBg, vBc, vTc, vIc] = ['rgba(62,207,207,.08)', 'rgba(62,207,207,.28)', '#3ECFCF', 'rocket-takeoff-fill'];
+                vTitle = `New Product — Strong Potential 🚀 — AI Score ${score}/100`;
+                vText  = `<b>${d.name}</b> is a new product with <b>no sales history yet</b>. However, the pricing looks strong — <b>${margin.toFixed(1)}% margin</b> earns you <b>Rs.${profitUnit.toFixed(0)} profit per ${d.unit}</b>. AI estimates it could generate <b>Rs.${fmtRs(mRev[0])}</b> in revenue and <b>${fmtRs(mProfit[0])}</b> profit in Month 1 if marketed well. Feature it prominently on your POS and recommend it to regular customers to kickstart sales.`;
+            } else if (margin >= 12) {
+                [vBg, vBc, vTc, vIc] = ['rgba(108,99,255,.08)', 'rgba(108,99,255,.24)', '#6C63FF', 'info-circle-fill'];
+                vTitle = `New Product — Getting Started ⚡ — AI Score ${score}/100`;
+                vText  = `<b>${d.name}</b> is newly added with <b>no sales history yet</b>. The margin is <b>${margin.toFixed(1)}%</b> (Rs.${profitUnit.toFixed(0)}/unit profit). AI forecast is based on estimated market demand for this category. Consider pricing at <b>Rs.${Math.round(d.cost / 0.75 / 5) * 5}</b> to achieve 25% margin and improve future performance.`;
+            } else {
+                [vBg, vBc, vTc, vIc] = ['rgba(255,159,67,.08)', 'rgba(255,159,67,.24)', '#ff9f43', 'exclamation-circle-fill'];
+                vTitle = `New Product — Low Margin Warning ⚠️ — AI Score ${score}/100`;
+                vText  = `<b>${d.name}</b> is newly added but the margin is only <b>${margin.toFixed(1)}%</b> — which is below recommended (25%). Before pushing sales, consider raising the price to <b>Rs.${Math.round(d.cost / 0.75 / 5) * 5}</b> to achieve a 25% margin and ensure every unit sold is profitable.`;
+            }
+        } else if (score >= 75) {
             [vBg, vBc, vTc, vIc] = ['rgba(40,199,111,.09)', 'rgba(40,199,111,.28)', '#28c76f', 'trophy-fill'];
             vTitle = `Star Product 🏆 — AI Score ${score}/100`;
             vText  = d.qty30 > 0
@@ -1365,7 +1406,7 @@ function runProductTest() {
             [vBg, vBc, vTc, vIc] = ['rgba(108,99,255,.08)', 'rgba(108,99,255,.24)', '#6C63FF', 'graph-up-arrow'];
             vTitle = `Good Product ⚡ — AI Score ${score}/100`;
             vText  = d.qty30 > 0
-                ? `<b>${d.name}</b> is performing at an average level. Sold <b>${d.qty30} ${d.unit}</b> in 30 days at <b>${margin.toFixed(1)}% margin</b>. A 5% margin improvement would generate an extra <b>Rs.${Math.round(d.qty30 * d.retail * 0.05).toLocaleString()}/month</b>. Review your supplier rate or adjust the selling price slightly.`
+                ? `<b>${d.name}</b> is performing at a good level. Sold <b>${d.qty30} ${d.unit}</b> in 30 days at <b>${margin.toFixed(1)}% margin</b>. A 5% margin improvement would generate an extra <b>Rs.${Math.round(d.qty30 * d.retail * 0.05).toLocaleString()}/month</b>. Review your supplier rate or adjust the selling price slightly.`
                 : `<b>${d.name}</b> has a <b>${margin.toFixed(1)}% margin</b> but sales are slow. Change its shelf placement or recommend it to customers at checkout to boost movement.`;
         } else if (score >= 30) {
             [vBg, vBc, vTc, vIc] = ['rgba(255,159,67,.08)', 'rgba(255,159,67,.24)', '#ff9f43', 'exclamation-circle-fill'];
@@ -1810,7 +1851,7 @@ const advisorData = {
     margin30: <?= (float)$shopStats['margin30'] ?>,
     txn30:    <?= (int)$shopStats['txn30'] ?>,
     products: <?= json_encode(array_values(array_map(fn($p) => [
-        'name'     => $p['name'],
+        'name'     => str_replace('`', "'", $p['name']),
         'qty30'    => (int)$p['qty_30d'],
         'profit30' => round((float)$p['profit_30d'], 0),
         'margin'   => $p['retail_price']>0 ? round(($p['retail_price']-$p['company_price'])/$p['retail_price']*100,1) : 0,

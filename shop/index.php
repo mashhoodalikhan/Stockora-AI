@@ -514,70 +514,86 @@ shopHeader('Dashboard', 'dashboard');
         </div>
     </div>
 
-    <!-- AI PRODUCT TESTER -->
+    <!-- AI SMART LAB SHORTCUT -->
     <div class="col-12 col-lg-7">
         <div class="ai-tester-card h-100 p-0">
             <!-- Header -->
             <div class="p-3" style="border-bottom:1px solid rgba(255,255,255,.07);position:relative;z-index:1;">
-                <div class="d-flex align-items-center gap-2">
-                    <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ff9f43,#ea5455);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                        <i class="bi bi-robot text-white" style="font-size:.85rem;"></i>
+                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <div class="d-flex align-items-center gap-2">
+                        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6C63FF,#3ECFCF);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-robot text-white" style="font-size:.85rem;"></i>
+                        </div>
+                        <div>
+                            <div style="color:#fff;font-weight:800;font-size:.92rem;">AI Smart Lab</div>
+                            <div style="color:rgba(255,255,255,.4);font-size:.72rem;">6 powerful AI tools — product test, price, demand & more</div>
+                        </div>
                     </div>
-                    <div>
-                        <div style="color:#fff;font-weight:800;font-size:.92rem;">AI Product Testing</div>
-                        <div style="color:rgba(255,255,255,.4);font-size:.72rem;">Koi bhi product select karo — AI complete analysis karega</div>
-                    </div>
+                    <a href="/shop/ai_lab.php"
+                       style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);border:none;border-radius:10px;
+                              color:#fff;padding:.45rem 1.1rem;font-size:.78rem;font-weight:700;
+                              text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;
+                              box-shadow:0 4px 14px rgba(108,99,255,.4);white-space:nowrap;">
+                        <i class="bi bi-box-arrow-up-right"></i> Open AI Lab
+                    </a>
                 </div>
             </div>
-            <!-- Body -->
+            <!-- Feature Grid -->
             <div class="p-3" style="position:relative;z-index:1;">
-                <!-- Product Select -->
-                <div class="d-flex gap-2 flex-wrap mb-2">
-                    <select class="ai-product-select" id="aiProductSelect" style="flex:1;">
-                        <option value="">— Product select karo —</option>
-                        <?php foreach ($allProducts as $ap): ?>
-                        <option value="<?= $ap['id'] ?>"
-                            data-name="<?= htmlspecialchars($ap['name']) ?>"
-                            data-retail="<?= $ap['retail_price'] ?>"
-                            data-cost="<?= $ap['company_price'] ?>"
-                            data-stock="<?= $ap['stock_quantity'] ?>"
-                            data-unit="<?= htmlspecialchars($ap['unit'] ?: 'pcs') ?>"
-                            data-min="<?= $ap['min_stock_alert'] ?>"
-                            data-cat="<?= htmlspecialchars($ap['category_name'] ?: 'General') ?>"
-                            data-qty30="<?= (int)$ap['qty_30d'] ?>"
-                            data-profit30="<?= round((float)$ap['profit_30d'], 2) ?>"
-                            data-txn30="<?= (int)$ap['txn_30d'] ?>"
-                            data-qty7="<?= (int)$ap['qty_7d'] ?>">
-                            <?= htmlspecialchars($ap['name']) ?> — Rs.<?= number_format($ap['retail_price'],0) ?>
-                            <?php if ($ap['qty_30d'] > 0): ?>(<?= (int)$ap['qty_30d'] ?> sold)<?php endif; ?>
-                        </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button class="ai-test-btn" id="aiTestBtn" onclick="runAiTest()" disabled>
-                        <i class="bi bi-robot"></i> Test Product
-                    </button>
-                </div>
-
-                <!-- Metrics Result -->
-                <div class="ai-result-box" id="aiResultBox">
-                    <div class="d-flex flex-wrap gap-3 mb-3" id="aiMetrics"></div>
-
-                    <!-- Verdict -->
-                    <div class="ai-verdict" id="aiVerdict"></div>
-
-                    <!-- AI Suggestions -->
-                    <div id="aiSuggestions" style="display:none;">
-                        <div style="color:rgba(255,255,255,.5);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem;margin-top:.8rem;">
-                            <i class="bi bi-lightbulb-fill me-1" style="color:#ff9f43;"></i>AI Suggestions
-                        </div>
-                        <div id="aiSuggestionsList"></div>
+                <div class="row g-2">
+                    <?php
+                    $aiFeatures = [
+                        ['icon'=>'cpu-fill',             'color'=>'#6C63FF', 'title'=>'AI Product Test',    'desc'=>'Full analysis + forecast chart'],
+                        ['icon'=>'tags-fill',             'color'=>'#ff9f43', 'title'=>'Smart Price',        'desc'=>'Best price recommendation'],
+                        ['icon'=>'graph-up-arrow',        'color'=>'#3ECFCF', 'title'=>'Demand Predict',    'desc'=>'7-day demand forecast'],
+                        ['icon'=>'shield-exclamation',   'color'=>'#ea5455', 'title'=>'Loss Prevention',    'desc'=>'Auto loss detection'],
+                        ['icon'=>'chat-dots-fill',        'color'=>'#a55eea', 'title'=>'AI Advisor',        'desc'=>'Chat-like business Q&A'],
+                        ['icon'=>'lightning-charge-fill', 'color'=>'#00cfe8', 'title'=>'Auto Tags',         'desc'=>'Smart product categorization'],
+                    ];
+                    foreach ($aiFeatures as $f): ?>
+                    <div class="col-6">
+                        <a href="/shop/ai_lab.php" style="text-decoration:none;">
+                            <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+                                        border-radius:12px;padding:.65rem .85rem;display:flex;align-items:center;
+                                        gap:.65rem;transition:all .2s;cursor:pointer;"
+                                 onmouseover="this.style.borderColor='<?= $f['color'] ?>44';this.style.background='<?= $f['color'] ?>0d';"
+                                 onmouseout="this.style.borderColor='rgba(255,255,255,.07)';this.style.background='rgba(255,255,255,.03)';">
+                                <div style="width:30px;height:30px;border-radius:8px;background:<?= $f['color'] ?>22;
+                                            display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="bi bi-<?= $f['icon'] ?>" style="color:<?= $f['color'] ?>;font-size:.8rem;"></i>
+                                </div>
+                                <div style="min-width:0;">
+                                    <div style="color:#fff;font-weight:700;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= $f['title'] ?></div>
+                                    <div style="color:rgba(255,255,255,.32);font-size:.65rem;"><?= $f['desc'] ?></div>
+                                </div>
+                            </div>
+                        </a>
                     </div>
+                    <?php endforeach; ?>
                 </div>
 
-                <!-- Empty state -->
-                <div id="aiEmptyState" style="text-align:center;padding:1.5rem 0;">
-                    <i class="bi bi-search" style="font-size:2rem;color:rgba(255,255,255,.15);display:block;margin-bottom:.5rem;"></i>
-                    <span style="color:rgba(255,255,255,.3);font-size:.82rem;">Upar se product choose karo aur AI test start karo</span>
+                <!-- Quick stats from last run -->
+                <?php
+                $winCount  = $productEngine['summary']['winners'] ?? 0;
+                $loseCount = $productEngine['summary']['losers']  ?? 0;
+                ?>
+                <div class="mt-3 pt-2" style="border-top:1px solid rgba(255,255,255,.06);">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex gap-3">
+                            <span style="font-size:.72rem;color:rgba(255,255,255,.4);">
+                                <i class="bi bi-trophy-fill me-1" style="color:#28c76f;"></i><?= $winCount ?> winners
+                            </span>
+                            <span style="font-size:.72rem;color:rgba(255,255,255,.4);">
+                                <i class="bi bi-arrow-down-circle-fill me-1" style="color:#ea5455;"></i><?= $loseCount ?> losing
+                            </span>
+                            <span style="font-size:.72rem;color:rgba(255,255,255,.4);">
+                                <i class="bi bi-box-seam me-1" style="color:#6C63FF;"></i><?= count($allProducts) ?> products scanned
+                            </span>
+                        </div>
+                        <a href="/shop/ai_lab.php" style="font-size:.72rem;color:#6C63FF;text-decoration:none;font-weight:700;">
+                            Full Analysis <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -671,13 +687,13 @@ shopHeader('Dashboard', 'dashboard');
             </div>
             <div class="mt-3 p-3 rounded-3 d-flex gap-2 align-items-start" style="background:rgba(40,199,111,.06);border:1px dashed rgba(40,199,111,.25);">
                 <i class="bi bi-lightbulb-fill text-success mt-1 flex-shrink-0"></i>
-                <div style="font-size:.8rem;color:#2a6944;"><strong>Action:</strong> In products ko hamesha stock mein rakhein. Bundle deals banayein aur retail space barhaein — yahi aapka sabse ziada revenue generate karte hain.</div>
+                <div style="font-size:.8rem;color:#2a6944;"><strong>Action:</strong> Always keep these products in stock. Create bundle deals and expand retail display space — these are your highest revenue generators.</div>
             </div>
             <?php else: ?>
             <div class="text-center py-5 text-muted">
                 <i class="bi bi-trophy" style="font-size:2.8rem;opacity:.2;display:block;margin-bottom:.6rem;"></i>
-                <strong>Abhi tak koi winning product nahi</strong><br>
-                <small>Zyada sales karo, data yahan automatically ayega.</small>
+                <strong>No winning products yet</strong><br>
+                <small>Make more sales and data will appear here automatically.</small>
             </div>
             <?php endif; ?>
         </div>
@@ -732,8 +748,8 @@ shopHeader('Dashboard', 'dashboard');
             <?php else: ?>
             <div class="text-center py-5 text-muted">
                 <i class="bi bi-check2-circle" style="font-size:2.8rem;color:#28c76f;opacity:.35;display:block;margin-bottom:.6rem;"></i>
-                <strong>Koi under-performing product nahi!</strong><br>
-                <small>Tamam products acceptably perform kar rahe hain.</small>
+                <strong>No under-performing products!</strong><br>
+                <small>All products are performing at an acceptable level.</small>
             </div>
             <?php endif; ?>
         </div>
@@ -1018,23 +1034,23 @@ function runAiTest() {
         let verdict;
         if (score >= 75) {
             const txt = qty30 > 0
-                ? `"${name}" ek top-performing product hai. 30 din mein ${qty30} ${unit} biki aur Rs.${profit30.toFixed(0)} net profit hua. Margin ${margin.toFixed(1)}% strong hai. Isko hamesha stock mein rakhein aur promote karein!`
-                : `"${name}" ki pricing aur margin bahut achi hai (${margin.toFixed(1)}%). Abhi sales slow hain — marketing boost karein taki yeh product full potential pe aa sake.`;
+                ? `"${name}" is a top-performing product. Sold ${qty30} ${unit} in 30 days with Rs.${profit30.toFixed(0)} net profit. Margin ${margin.toFixed(1)}% is strong. Always keep it in stock and promote it!`
+                : `"${name}" has excellent pricing and margin (${margin.toFixed(1)}%). Sales are slow right now — give it a marketing boost to unlock its full potential.`;
             verdict = {bg:'rgba(40,199,111,.1)',bc:'rgba(40,199,111,.3)',tc:'#28c76f',ic:'trophy-fill',title:`Star Product 🏆 — Score ${score}/100`,text:txt};
         } else if (score >= 55) {
             const txt = qty30 > 0
-                ? `"${name}" averagely perform kar raha hai. 30 din mein ${qty30} ${unit} biki. Margin ${margin.toFixed(1)}% theek hai lekin zyada ho sakti hai. Pricing ya supplier review karein.`
-                : `"${name}" ka margin ${margin.toFixed(1)}% theek hai lekin last 30 din mein koi sales nahi. Visibility ya placement improve karein.`;
+                ? `"${name}" is performing at an average level. Sold ${qty30} ${unit} in 30 days. Margin ${margin.toFixed(1)}% is okay but could be improved. Review pricing or supplier rate.`
+                : `"${name}" has a ${margin.toFixed(1)}% margin but no sales in the last 30 days. Improve visibility or shelf placement.`;
             verdict = {bg:'rgba(255,159,67,.08)',bc:'rgba(255,159,67,.25)',tc:'#ff9f43',ic:'exclamation-circle-fill',title:`Good Product ⚠️ — Score ${score}/100`,text:txt};
         } else if (score >= 35) {
             const txt = qty30 > 0
-                ? `"${name}" weak performance dikha raha hai. Margin sirf ${margin.toFixed(1)}% hai${qty30 < 5?' aur sales bhi bahut slow hain':''}.  Re-pricing ya supplier change consider karein.`
-                : `"${name}" mein ${stock} ${unit} stock pada hai lekin 30 din mein ek bhi sale nahi. Yeh dead stock ban sakta hai — discount sale ya supplier wapsi consider karein.`;
+                ? `"${name}" is showing weak performance. Margin is only ${margin.toFixed(1)}%${qty30 < 5?' and sales are very slow too':''}. Consider re-pricing or switching supplier.`
+                : `"${name}" has ${stock} ${unit} in stock but zero sales in 30 days. This could become dead stock — consider a discount sale or returning to supplier.`;
             verdict = {bg:'rgba(234,84,85,.08)',bc:'rgba(234,84,85,.25)',tc:'#ea5455',ic:'x-circle-fill',title:`Weak Product ❌ — Score ${score}/100`,text:txt};
         } else {
             const txt = qty30 === 0 && stock > 0
-                ? `"${name}" — ${stock} ${unit} stock hai, 30 din mein ZERO sales! Yeh aapka capital block kar raha hai. Foran action lein: discount karein, bundle mein sell karein, ya supplier ko wapas karein.`
-                : `"${name}" ka performance critically low hai. Score sirf ${score}/100. Margin ${margin.toFixed(1)}%, sales almost zero. Is product ki immediate review zaroori hai.`;
+                ? `"${name}" — ${stock} ${unit} in stock, ZERO sales in 30 days! This is locking up your capital. Take action now: apply a discount, bundle it, or return stock to supplier.`
+                : `"${name}" performance is critically low. Score: ${score}/100. Margin ${margin.toFixed(1)}%, sales almost zero. Immediate review required.`;
             verdict = {bg:'rgba(234,84,85,.12)',bc:'rgba(234,84,85,.35)',tc:'#ff4455',ic:'radioactive',title:`Critical Risk 🚨 — Score ${score}/100`,text:txt};
         }
 
@@ -1042,37 +1058,37 @@ function runAiTest() {
         const suggestions = [];
         if (margin < 10)
             suggestions.push({ic:'arrow-up-circle-fill',cl:'#ea5455',
-                tx:`Margin sirf ${margin.toFixed(1)}% — bahut khatarnak! Retail price Rs.${(cost/0.85).toFixed(0)} tak barhayen ya supplier se sasta rate negotiate karein. Minimum 15% margin target rakhen.`});
+                tx:`Margin is only ${margin.toFixed(1)}% — critically low! Raise retail price to Rs.${(cost/0.85).toFixed(0)} or negotiate a better rate from your supplier. Target minimum 15% margin.`});
         else if (margin < 20)
             suggestions.push({ic:'arrow-up-circle',cl:'#ff9f43',
-                tx:`Margin ${margin.toFixed(1)}% — thoda improve karna chahiye. Price Rs.${(cost/0.80).toFixed(0)} ya Rs.${(cost/0.75).toFixed(0)} consider karein aur competitor prices check karein.`});
+                tx:`Margin ${margin.toFixed(1)}% — could be improved. Consider pricing at Rs.${(cost/0.80).toFixed(0)} or Rs.${(cost/0.75).toFixed(0)} and check competitor prices.`});
         else if (margin >= 30)
             suggestions.push({ic:'star-fill',cl:'#28c76f',
-                tx:`Excellent margin ${margin.toFixed(1)}%! Yeh product ke liye bundling deals banayein (jaise "2 pack sasta") ya bulk discounts offer karein — revenue aur volume dono barhenga.`});
+                tx:`Excellent margin ${margin.toFixed(1)}%! Create bundle deals (e.g. "Buy 2, save 5%") or offer bulk discounts — both revenue and volume will increase.`});
 
         if (stock <= 0)
             suggestions.push({ic:'box-seam',cl:'#ea5455',
-                tx:`⚠️ STOCK ZERO! Har baar koi customer maange aur available na ho, aap sale khote hain. Aaj hi reorder karein — minimum ${Math.max(10, min*4)} ${unit} order karein.`});
+                tx:`⚠️ OUT OF STOCK! Every time a customer asks and it's unavailable, you lose a sale. Reorder today — minimum ${Math.max(10, min*4)} ${unit} recommended.`});
         else if (stock <= min)
             suggestions.push({ic:'exclamation-triangle-fill',cl:'#ff9f43',
-                tx:`Stock low — sirf ${stock} ${unit} bachi hai (min alert: ${min}). ${qty30 > 0 ? `Is rate pe ${stockDays} din ka stock hai.` : ''} Jaldi reorder karein: ${min*4} ${unit} suggest.`});
+                tx:`Stock low — only ${stock} ${unit} remaining (min alert: ${min}). ${qty30 > 0 ? `At current rate, only ${stockDays} days of stock left.` : ''} Reorder soon: ${min*4} ${unit} suggested.`});
         else if (stockDays > 90 && qty30 === 0)
             suggestions.push({ic:'archive',cl:'#ff9f43',
-                tx:`${stock} ${unit} 90+ din se padi hai aur koi sale nahi. Dead stock risk! 15-20% discount offer karein ya related products ke saath bundle karein.`});
+                tx:`${stock} ${unit} sitting idle for 90+ days with zero sales. Dead stock risk! Offer a 15–20% discount or bundle with a related product to clear it.`});
 
         if (qty30 === 0 && stock > 0)
             suggestions.push({ic:'megaphone-fill',cl:'#6C63FF',
-                tx:`30 din mein koi sale nahi — display placement change karein, is product ko POS screen pe "Featured" rakhen, ya regular customers ko personally recommend karein.`});
+                tx:`Zero sales in 30 days — change the display placement, mark it as "Featured" on the POS screen, or personally recommend it to regular customers.`});
         else if (qty30 > 0 && velocity === 'fast')
             suggestions.push({ic:'rocket-takeoff-fill',cl:'#28c76f',
-                tx:`Sales trend fast hai! Pichhle 7 din mein ${qty7} ${unit} biki. Stock hamesha full rakhein aur quantity discounts introduce karein to maximise momentum.`});
+                tx:`Sales are trending fast! ${qty7} ${unit} sold in the last 7 days. Keep stock full at all times and introduce quantity discounts to maximise momentum.`});
         else if (qty30 >= 10 && txn30 >= 3)
             suggestions.push({ic:'people-fill',cl:'#3ECFCF',
-                tx:`${txn30} customers ne is product ko 30 din mein khareeda. Isko "Popular Pick" badge laga ke display karein — social proof se aur zyada customers attract honge.`});
+                tx:`${txn30} customers bought this product in 30 days. Display it with a "Popular Pick" badge — social proof will attract even more customers.`});
 
         if (suggestions.length === 0)
             suggestions.push({ic:'check-circle-fill',cl:'#28c76f',
-                tx:`All metrics healthy! "${name}" continue karein. Future mein bulk buying consider karein to improve margin further.`});
+                tx:`All metrics healthy! Keep stocking "${name}". Consider bulk purchasing in the future to improve the margin further.`});
 
         // ── Render metrics row ────────────────────────────────
         const metricsEl = document.getElementById('aiMetrics');
