@@ -922,7 +922,7 @@ shopHeader('Dashboard', 'dashboard');
 <!-- ═══ SCRIPTS ════════════════════════════════════════════════ -->
 <script>
 // ── Chart ────────────────────────────────────────────────────
-(function(){
+window.addEventListener('load', function(){
     const ctx = document.getElementById('salesChart').getContext('2d');
     new Chart(ctx, {
         type:'bar',
@@ -958,7 +958,7 @@ shopHeader('Dashboard', 'dashboard');
             }
         }
     });
-})();
+});
 
 // ── Product Engine tabs ──────────────────────────────────────
 function peTab(tab, btn) {
