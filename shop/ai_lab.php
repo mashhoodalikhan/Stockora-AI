@@ -199,19 +199,19 @@ shopHeader('AI Decision Engine', 'ai_lab');
 /* ═══════════════════════════════════════════════════════════════
    AI DECISION ENGINE — Complete Theme
 ═══════════════════════════════════════════════════════════════ */
-.ai-page-bg{background:linear-gradient(135deg,#050c1a 0%,#080f20 50%,#0b1530 100%);min-height:100%;}
+.ai-page-bg{background:#070a12;min-height:100%;}
 
 /* ── Glassmorphism Base ── */
-.glass{background:rgba(255,255,255,.045);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.09);border-radius:20px;}
-.glass-strong{background:rgba(255,255,255,.07);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.13);border-radius:20px;}
-.glass-card{background:rgba(12,14,35,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(108,99,255,.15);border-radius:20px;padding:1.5rem 1.6rem;position:relative;overflow:hidden;margin-bottom:1.2rem;}
+.glass{background:#0f1117;border:1px solid #1e2130;border-radius:20px;}
+.glass-strong{background:#141824;border:1px solid #232840;border-radius:20px;}
+.glass-card{background:#0c0e1e;border:1px solid rgba(108,99,255,.18);border-radius:20px;padding:1.5rem 1.6rem;position:relative;overflow:hidden;margin-bottom:1.2rem;box-shadow:0 4px 32px rgba(0,0,0,.4);}
 .glass-card::before{content:'';position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(108,99,255,.08),transparent 68%);pointer-events:none;}
-.glass-section{background:rgba(255,255,255,.03);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.2rem 1.3rem;margin-bottom:1rem;}
-.glass-tile{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1rem 1.1rem;transition:all .2s;}
-.glass-tile:hover{background:rgba(255,255,255,.07);border-color:rgba(108,99,255,.3);transform:translateY(-2px);}
+.glass-section{background:#0a0d14;border:1px solid #1a1e2e;border-radius:16px;padding:1.2rem 1.3rem;margin-bottom:1rem;}
+.glass-tile{background:#111420;border:1px solid #1e2130;border-radius:14px;padding:1rem 1.1rem;transition:all .2s;}
+.glass-tile:hover{background:#161b2e;border-color:rgba(108,99,255,.35);transform:translateY(-2px);}
 
 /* ── Tab Nav ── */
-.ai-tab-nav{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.8rem;padding:.55rem;background:rgba(255,255,255,.03);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:16px;border:1px solid rgba(255,255,255,.07);}
+.ai-tab-nav{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.8rem;padding:.55rem;background:#0a0c18;border-radius:16px;border:1px solid #1a1d2e;}
 .ai-tab{padding:.52rem 1.1rem;border-radius:12px;font-size:.79rem;font-weight:700;cursor:pointer;border:1.5px solid transparent;color:rgba(255,255,255,.45);background:transparent;transition:all .22s;display:flex;align-items:center;gap:.38rem;white-space:nowrap;}
 .ai-tab:hover{border-color:rgba(108,99,255,.3);color:rgba(255,255,255,.8);background:rgba(108,99,255,.07);}
 .ai-tab.active{background:linear-gradient(135deg,#6C63FF,#3ECFCF);color:#fff;border-color:transparent;box-shadow:0 4px 18px rgba(108,99,255,.4);}
@@ -226,16 +226,16 @@ shopHeader('AI Decision Engine', 'ai_lab');
 .ai-card-sub{color:rgba(255,255,255,.38);font-size:.76rem;margin-top:.15rem;}
 
 /* ── AI Summary Banner ── */
-.ai-summary-banner{background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(62,207,207,.1));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(108,99,255,.25);border-radius:20px;padding:1.5rem 1.6rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.ai-summary-banner{background:linear-gradient(135deg,#0e0c1e 0%,#0a1020 50%,#080e1c 100%);border:1px solid rgba(108,99,255,.25);border-radius:20px;padding:1.5rem 1.6rem;margin-bottom:1.5rem;position:relative;overflow:hidden;box-shadow:0 4px 32px rgba(108,99,255,.08);}
 .ai-summary-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(108,99,255,.15),transparent 65%);pointer-events:none;}
 .ai-summary-banner::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(62,207,207,.1),transparent 65%);pointer-events:none;}
-.summary-insight{background:rgba(255,255,255,.05);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.65rem .9rem;font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.5;}
+.summary-insight{background:#111420;border:1px solid #1e2130;border-radius:12px;padding:.65rem .9rem;font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.5;}
 
 /* ── Classification Badges ── */
 .ai-class-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.28rem .78rem;border-radius:30px;font-size:.72rem;font-weight:800;letter-spacing:.3px;}
 
 /* ── Product Selector ── */
-.ai-prod-select{background:rgba(255,255,255,.06);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.12);border-radius:13px;color:#fff;padding:.78rem 2.5rem .78rem 1rem;font-size:.87rem;width:100%;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:calc(100% - 14px) center;transition:all .2s;}
+.ai-prod-select{background:#111420;border:1.5px solid #1e2130;border-radius:13px;color:#fff;padding:.78rem 2.5rem .78rem 1rem;font-size:.87rem;width:100%;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:calc(100% - 14px) center;transition:all .2s;}
 .ai-prod-select option{background:#12122a;color:#fff;}
 .ai-prod-select:focus{border-color:#6C63FF;box-shadow:0 0 0 3px rgba(108,99,255,.18);}
 
@@ -245,22 +245,22 @@ shopHeader('AI Decision Engine', 'ai_lab');
 .ai-run-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
 
 /* ── Metric Tiles ── */
-.ai-metric-tile{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1rem 1.1rem;flex:1;min-width:130px;transition:all .2s;}
-.ai-metric-tile:hover{background:rgba(255,255,255,.07);transform:translateY(-2px);}
+.ai-metric-tile{background:#111420;border:1px solid #1e2130;border-radius:14px;padding:1rem 1.1rem;flex:1;min-width:130px;transition:all .2s;}
+.ai-metric-tile:hover{background:#161b2e;transform:translateY(-2px);}
 .ai-metric-tile .lbl{font-size:.62rem;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.7px;}
 .ai-metric-tile .val{font-size:1.15rem;font-weight:900;margin:.2rem 0 .04rem;}
 .ai-metric-tile .sub{font-size:.63rem;color:rgba(255,255,255,.25);}
 
 /* ── Chart Boxes ── */
-.pt-chart-box{background:rgba(255,255,255,.03);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.2rem;height:100%;}
+.pt-chart-box{background:#0a0d14;border:1px solid #1a1e2e;border-radius:16px;padding:1.2rem;height:100%;}
 .pt-chart-label{color:rgba(255,255,255,.4);font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.9px;margin-bottom:.7rem;}
 
 /* ── Verdict ── */
-.pt-verdict{border-radius:16px;padding:1.15rem 1.25rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.pt-verdict{border-radius:16px;padding:1.15rem 1.25rem;}
 
 /* ── Suggestions ── */
-.pt-sugg{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.55rem;background:rgba(255,255,255,.03);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:.75rem 1rem;transition:all .2s;}
-.pt-sugg:hover{background:rgba(255,255,255,.05);border-color:rgba(108,99,255,.2);}
+.pt-sugg{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.55rem;background:#0c0f1a;border:1px solid #1a1e2e;border-radius:12px;padding:.75rem 1rem;transition:all .2s;}
+.pt-sugg:hover{background:#111520;border-color:rgba(108,99,255,.28);}
 .pt-sugg-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
 
 /* ── Price Optimizer ── */
@@ -268,32 +268,32 @@ shopHeader('AI Decision Engine', 'ai_lab');
 .price-row:hover{background:rgba(255,255,255,.02);padding-left:.5rem;border-radius:8px;}
 .price-row:last-child{border-bottom:none;}
 .price-badge{padding:.3rem .8rem;border-radius:30px;font-size:.76rem;font-weight:800;}
-.price-impact-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:3px;}
+.price-impact-bar{height:6px;border-radius:6px;background:#141824;overflow:hidden;margin-top:3px;}
 .price-impact-fill{height:100%;border-radius:6px;transition:width .6s ease;}
 
 /* ── Demand Bars ── */
-.demand-row{background:rgba(255,255,255,.025);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:.95rem 1rem;margin-bottom:.7rem;transition:all .2s;}
-.demand-row:hover{background:rgba(255,255,255,.04);border-color:rgba(108,99,255,.2);}
-.demand-bar-bg{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.06);overflow:hidden;}
+.demand-row{background:#0c0f1a;border:1px solid #1a1e2e;border-radius:14px;padding:.95rem 1rem;margin-bottom:.7rem;transition:all .2s;}
+.demand-row:hover{background:#111520;border-color:rgba(108,99,255,.25);}
+.demand-bar-bg{flex:1;height:9px;border-radius:9px;background:#141824;overflow:hidden;}
 .demand-bar-fill{height:100%;border-radius:9px;transition:width .7s ease;}
 
 /* ── Loss Prevention ── */
-.loss-item{background:rgba(234,84,85,.04);backdrop-filter:blur(10px);border:1px solid rgba(234,84,85,.15);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.75rem;transition:all .2s;}
-.loss-item:hover{background:rgba(234,84,85,.07);border-color:rgba(234,84,85,.25);}
-.loss-action-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.3rem .8rem;font-size:.72rem;font-weight:700;color:rgba(255,255,255,.6);cursor:pointer;transition:all .18s;}
+.loss-item{background:rgba(234,84,85,.05);border:1px solid rgba(234,84,85,.15);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.75rem;transition:all .2s;}
+.loss-item:hover{background:rgba(234,84,85,.09);border-color:rgba(234,84,85,.28);}
+.loss-action-btn{background:#141824;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.3rem .8rem;font-size:.72rem;font-weight:700;color:rgba(255,255,255,.6);cursor:pointer;transition:all .18s;}
 .loss-action-btn:hover{background:rgba(108,99,255,.15);border-color:rgba(108,99,255,.35);color:#fff;}
 
 /* ── AI Advisor ── */
-.advisor-chip{display:inline-flex;align-items:center;gap:.38rem;background:rgba(255,255,255,.05);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.09);border-radius:30px;padding:.4rem .95rem;font-size:.78rem;color:rgba(255,255,255,.65);cursor:pointer;transition:all .2s;}
-.advisor-chip:hover{background:rgba(165,94,234,.18);border-color:rgba(165,94,234,.4);color:#fff;transform:translateY(-1px);}
-.advisor-bubble{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1.1rem 1.2rem;margin-top:.5rem;}
+.advisor-chip{display:inline-flex;align-items:center;gap:.38rem;background:#111420;border:1px solid #1e2130;border-radius:30px;padding:.4rem .95rem;font-size:.78rem;color:rgba(255,255,255,.65);cursor:pointer;transition:all .2s;}
+.advisor-chip:hover{background:rgba(165,94,234,.15);border-color:rgba(165,94,234,.4);color:#fff;transform:translateY(-1px);}
+.advisor-bubble{background:#0c0f1a;border:1px solid #1a1e2e;border-radius:16px;padding:1.1rem 1.2rem;margin-top:.5rem;}
 .advisor-q-bubble{background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.22);border-radius:16px 16px 4px 16px;padding:.55rem 1rem;font-size:.82rem;color:rgba(255,255,255,.75);display:inline-block;max-width:80%;margin-bottom:.7rem;}
 .advisor-typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#a55eea;animation:aTyping .9s ease-in-out infinite;margin:0 2px;}
 .advisor-typing span:nth-child(2){animation-delay:.15s;}
 .advisor-typing span:nth-child(3){animation-delay:.3s;}
 @keyframes aTyping{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
 .advisor-input-row{display:flex;gap:.6rem;}
-.advisor-text-input{flex:1;background:rgba(255,255,255,.05);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.1);border-radius:13px;color:#fff;padding:.72rem 1.1rem;font-size:.84rem;outline:none;transition:border-color .2s;}
+.advisor-text-input{flex:1;background:#111420;border:1.5px solid #1e2130;border-radius:13px;color:#fff;padding:.72rem 1.1rem;font-size:.84rem;outline:none;transition:border-color .2s;}
 .advisor-text-input::placeholder{color:rgba(255,255,255,.3);}
 .advisor-text-input:focus{border-color:#a55eea;box-shadow:0 0 0 3px rgba(165,94,234,.12);}
 .advisor-send-btn{background:linear-gradient(135deg,#a55eea,#7950d1);border:none;border-radius:13px;color:#fff;padding:.72rem 1.4rem;font-size:.9rem;cursor:pointer;transition:all .2s;}
@@ -303,8 +303,8 @@ shopHeader('AI Decision Engine', 'ai_lab');
 .tag-pill{font-size:.63rem;font-weight:800;padding:.22rem .62rem;border-radius:30px;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem;}
 
 /* ── Summary Stats ── */
-.summary-stat{background:rgba(255,255,255,.04);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:.95rem 1rem;text-align:center;transition:all .2s;}
-.summary-stat:hover{background:rgba(255,255,255,.07);transform:translateY(-2px);}
+.summary-stat{background:#0f1117;border:1px solid #1e2130;border-radius:14px;padding:.95rem 1rem;text-align:center;transition:all .2s;}
+.summary-stat:hover{background:#141824;transform:translateY(-2px);}
 .summary-stat .s-num{font-size:1.7rem;font-weight:900;line-height:1.1;}
 .summary-stat .s-lbl{font-size:.7rem;color:rgba(255,255,255,.4);margin-top:.2rem;}
 
@@ -320,7 +320,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
 .ai-empty p{color:rgba(255,255,255,.3);font-size:.87rem;margin:0;}
 
 /* ── Confidence Bar ── */
-.confidence-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:4px;}
+.confidence-bar{height:8px;border-radius:8px;background:#141824;overflow:hidden;margin-top:4px;}
 .confidence-fill{height:100%;border-radius:8px;transition:width .8s ease;}
 
 /* ── AI Pulse ── */
@@ -337,20 +337,15 @@ shopHeader('AI Decision Engine', 'ai_lab');
 .week-bar:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;font-size:.65rem;padding:.25rem .5rem;border-radius:6px;white-space:nowrap;margin-bottom:4px;z-index:10;}
 
 /* ── Product Classification Cards ── */
-.prod-class-card{background:rgba(255,255,255,.03);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1rem 1.1rem;transition:all .22s;cursor:pointer;}
-.prod-class-card:hover{background:rgba(255,255,255,.06);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3);}
+.prod-class-card{background:#0c0f1a;border:1px solid #1a1e2e;border-radius:16px;padding:1rem 1.1rem;transition:all .22s;cursor:pointer;}
+.prod-class-card:hover{background:#111520;transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.5);}
 
 /* ── Intelligence Overview ── */
 .intel-ring{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}
 
-/* ── Animated BG Orbs ── */
-.bg-orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;opacity:.4;}
-.bg-orb-1{width:400px;height:400px;background:radial-gradient(circle,rgba(108,99,255,.25),transparent 70%);top:-100px;right:-100px;animation:orbFloat 8s ease-in-out infinite;}
-.bg-orb-2{width:300px;height:300px;background:radial-gradient(circle,rgba(62,207,207,.18),transparent 70%);bottom:-80px;left:-80px;animation:orbFloat 10s ease-in-out infinite reverse;}
-@keyframes orbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
 
 /* ── Filter Buttons ── */
-.filter-btn{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);border-radius:30px;padding:.32rem .85rem;font-size:.76rem;font-weight:700;cursor:pointer;color:rgba(255,255,255,.5);transition:all .2s;}
+.filter-btn{background:#141824;border:1.5px solid rgba(255,255,255,.09);border-radius:30px;padding:.32rem .85rem;font-size:.76rem;font-weight:700;cursor:pointer;color:rgba(255,255,255,.5);transition:all .2s;}
 .filter-btn.active{background:linear-gradient(135deg,#6C63FF,#3ECFCF);color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(108,99,255,.3);}
 .filter-btn:hover:not(.active){background:rgba(108,99,255,.12);border-color:rgba(108,99,255,.3);color:#fff;}
 
@@ -373,9 +368,6 @@ shopHeader('AI Decision Engine', 'ai_lab');
 .ai-shimmer{animation:shimmer 2s ease-in-out infinite;}
 </style>
 
-<!-- BG Orbs -->
-<div class="bg-orb bg-orb-1"></div>
-<div class="bg-orb bg-orb-2"></div>
 
 <!-- PAGE HEADER -->
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
@@ -423,7 +415,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
     foreach($classData as [$lbl,$cnt,$clr,$ico]):
     ?>
     <div class="col-4 col-md-2">
-      <div style="background:<?= $clr ?>12;border:1px solid <?= $clr ?>28;border-radius:13px;padding:.65rem .7rem;text-align:center;backdrop-filter:blur(10px);">
+      <div style="background:<?= $clr ?>12;border:1px solid <?= $clr ?>28;border-radius:13px;padding:.65rem .7rem;text-align:center;">
         <i class="bi bi-<?= $ico ?>" style="color:<?= $clr ?>;font-size:1rem;display:block;margin-bottom:.25rem;"></i>
         <div style="font-size:1.4rem;font-weight:900;color:#fff;line-height:1;"><?= $cnt ?></div>
         <div style="font-size:.6rem;color:<?= $clr ?>;font-weight:700;margin-top:.2rem;line-height:1.2;"><?= $lbl ?></div>
@@ -526,7 +518,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
 
       <!-- Product Banner -->
       <div id="ptProdBanner" class="mb-3 p-3 rounded-4 d-flex align-items-center gap-3 flex-wrap"
-           style="background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.22);backdrop-filter:blur(12px);">
+           style="background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.22);">
         <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#6C63FF,#3ECFCF);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;box-shadow:0 4px 14px rgba(108,99,255,.4);">📦</div>
         <div style="flex:1;min-width:0;">
           <div id="ptProdName" style="color:#fff;font-weight:800;font-size:1.05rem;margin-bottom:3px;"></div>
@@ -589,7 +581,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
         </div>
 
         <!-- 7-Day Forecast -->
-        <div class="mb-3 p-3 rounded-3" style="background:rgba(62,207,207,.05);border:1px solid rgba(62,207,207,.18);backdrop-filter:blur(10px);">
+        <div class="mb-3 p-3 rounded-3" style="background:rgba(62,207,207,.05);border:1px solid rgba(62,207,207,.18);">
           <div style="color:#3ECFCF;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem;">
             <i class="bi bi-calendar-week me-1"></i>Next 7 Days Forecast
           </div>
@@ -603,7 +595,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
         <div class="row g-2 mb-3" id="ptMonthCards"></div>
 
         <!-- 12-Week Chart -->
-        <div style="background:rgba(0,0,0,.25);border-radius:14px;padding:1rem 1rem .5rem;backdrop-filter:blur(10px);">
+        <div style="background:#080a10;border-radius:14px;padding:1rem 1rem .5rem;">
           <div class="pt-chart-label mb-2">12-Week Forecast — Units Sold · Revenue · Profit</div>
           <canvas id="ptForecastChart" height="145"></canvas>
         </div>
@@ -628,7 +620,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
         </div>
 
         <!-- Cumulative 90d -->
-        <div class="mt-3 p-3 rounded-3" style="background:rgba(40,199,111,.05);border:1px solid rgba(40,199,111,.15);backdrop-filter:blur(10px);">
+        <div class="mt-3 p-3 rounded-3" style="background:rgba(40,199,111,.05);border:1px solid rgba(40,199,111,.15);">
           <div style="color:#28c76f;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem;">
             <i class="bi bi-calculator me-1"></i>Cumulative 90-Day Total
           </div>
@@ -759,9 +751,9 @@ shopHeader('AI Decision Engine', 'ai_lab');
           $next30=round($p['qty_30d']*$gf);
         ?>
         <div class="col-12 col-sm-6 col-xl-4 intel-prod-item" data-class="<?= $cls['label'] ?>">
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:15px;padding:.9rem 1rem;transition:all .22s;height:100%;backdrop-filter:blur(10px);"
-               onmouseover="this.style.borderColor='<?= $cls['color'] ?>44';this.style.background='rgba(255,255,255,.05)'"
-               onmouseout="this.style.borderColor='rgba(255,255,255,.07)';this.style.background='rgba(255,255,255,.03)'">
+          <div style="background:#0c0f1a;border:1px solid #1a1e2e;border-radius:15px;padding:.9rem 1rem;transition:all .22s;height:100%;"
+               onmouseover="this.style.borderColor='<?= $cls['color'] ?>44';this.style.background='#111520'"
+               onmouseout="this.style.borderColor='#1a1e2e';this.style.background='#0c0f1a'">
             <div class="d-flex align-items-start gap-2 mb-2">
               <div style="flex:1;min-width:0;">
                 <div style="color:#fff;font-weight:700;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?= htmlspecialchars($p['name']) ?>"><?= htmlspecialchars($p['name']) ?></div>
@@ -928,7 +920,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
         <?php foreach($demandData as $d):?>
         <div class="demand-row" data-forecast="<?= $d['forecast'] ?>">
           <div class="d-flex align-items-start gap-3 flex-wrap">
-            <div style="width:40px;height:40px;border-radius:12px;background:<?= $d['color'] ?>1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;backdrop-filter:blur(8px);">
+            <div style="width:40px;height:40px;border-radius:12px;background:<?= $d['color'] ?>1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
               <i class="bi bi-<?= $d['icon'] ?>" style="color:<?= $d['color'] ?>;font-size:1rem;"></i>
             </div>
             <div style="flex:1;min-width:0;">
@@ -1009,7 +1001,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
         <div class="loss-item">
           <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
             <span style="color:#fff;font-weight:800;font-size:.9rem;"><?= htmlspecialchars($la['name']) ?></span>
-            <span class="tag-pill" style="background:rgba(255,255,255,.07);color:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.1);">Margin: <?= $la['margin'] ?>% · Stock: <?= $la['stock'] ?> <?= $la['unit'] ?></span>
+            <span class="tag-pill" style="background:#161b2e;color:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.1);">Margin: <?= $la['margin'] ?>% · Stock: <?= $la['stock'] ?> <?= $la['unit'] ?></span>
             <?php if($la['profit30']<0):?><span class="tag-pill" style="background:rgba(234,84,85,.15);color:#ea5455;border:1px solid rgba(234,84,85,.3);">-Rs.<?= number_format(abs($la['profit30'])) ?> 30d loss</span><?php endif;?>
           </div>
           <?php foreach($la['alerts'] as $al):?>
@@ -1046,7 +1038,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
       </div>
     </div>
     <div style="position:relative;z-index:1;">
-      <div class="d-flex gap-2 flex-wrap mb-4 p-3 rounded-3" style="background:rgba(165,94,234,.07);border:1px solid rgba(165,94,234,.15);backdrop-filter:blur(10px);">
+      <div class="d-flex gap-2 flex-wrap mb-4 p-3 rounded-3" style="background:rgba(165,94,234,.07);border:1px solid rgba(165,94,234,.15);">
         <div style="font-size:.7rem;color:rgba(255,255,255,.35);">30d snapshot:</div>
         <span style="font-size:.78rem;font-weight:700;color:#a55eea;">Rev: Rs.<?= number_format((float)$shopStats['rev30']) ?></span>
         <span style="color:rgba(255,255,255,.2);">·</span>
@@ -1100,7 +1092,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
         ?>
         <div class="col-6 col-md-3 col-xl-2">
           <div onclick="filterTag('<?= htmlspecialchars(addslashes($tname)) ?>',this)" class="tag-filter-card"
-            style="background:<?= $tc ?>12;border:1.5px solid <?= $tc ?>2a;border-radius:13px;padding:.75rem .8rem;cursor:pointer;transition:all .2s;text-align:center;backdrop-filter:blur(10px);"
+            style="background:<?= $tc ?>12;border:1.5px solid <?= $tc ?>2a;border-radius:13px;padding:.75rem .8rem;cursor:pointer;transition:all .2s;text-align:center;"
             onmouseover="this.style.borderColor='<?= $tc ?>55';this.style.background='<?= $tc ?>20'"
             onmouseout="this.style.borderColor='<?= $tc ?>2a';this.style.background='<?= $tc ?>12'">
             <i class="bi bi-<?= $ti ?>" style="color:<?= $tc ?>;font-size:1.1rem;display:block;margin-bottom:.35rem;"></i>
@@ -1111,7 +1103,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
         <?php endforeach;?>
         <div class="col-6 col-md-3 col-xl-2">
           <div onclick="filterTag('all',this)" class="tag-filter-card" id="tagAllBtn"
-            style="background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(62,207,207,.15));border:1.5px solid rgba(108,99,255,.35);border-radius:13px;padding:.75rem .8rem;cursor:pointer;transition:all .2s;text-align:center;backdrop-filter:blur(10px);">
+            style="background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(62,207,207,.15));border:1.5px solid rgba(108,99,255,.35);border-radius:13px;padding:.75rem .8rem;cursor:pointer;transition:all .2s;text-align:center;">
             <i class="bi bi-grid-fill" style="color:#6C63FF;font-size:1.1rem;display:block;margin-bottom:.35rem;"></i>
             <div style="font-size:.73rem;font-weight:800;color:#6C63FF;">All Products</div>
             <div style="font-size:1.25rem;font-weight:900;color:#fff;line-height:1.2;"><?= count($allProducts) ?></div>
@@ -1132,9 +1124,9 @@ shopHeader('AI Decision Engine', 'ai_lab');
           $pt=$tags[0];
         ?>
         <div class="col-12 col-sm-6 col-xl-4 tag-prod-item" data-tags="<?= htmlspecialchars($tagNames) ?>">
-          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:.9rem 1rem;transition:all .2s;height:100%;backdrop-filter:blur(10px);"
-               onmouseover="this.style.borderColor='rgba(108,99,255,.28)';this.style.background='rgba(108,99,255,.05)'"
-               onmouseout="this.style.borderColor='rgba(255,255,255,.07)';this.style.background='rgba(255,255,255,.03)'">
+          <div style="background:#0c0f1a;border:1px solid #1a1e2e;border-radius:14px;padding:.9rem 1rem;transition:all .2s;height:100%;"
+               onmouseover="this.style.borderColor='rgba(108,99,255,.3)';this.style.background='#111520'"
+               onmouseout="this.style.borderColor='#1a1e2e';this.style.background='#0c0f1a'">
             <div class="d-flex align-items-start gap-2">
               <div style="flex:1;min-width:0;">
                 <div style="color:#fff;font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:.4rem;" title="<?= htmlspecialchars($p['name']) ?>"><?= htmlspecialchars($p['name']) ?></div>
@@ -1557,7 +1549,7 @@ function runProductTest() {
     var dColor   = dQty > avg7 ? '#28c76f' : (dQty > 0 ? '#3ECFCF' : '#ea5455');
     day7HTML +=
       '<div class="col-6 col-sm-4 col-md-3 col-lg-auto">' +
-        '<div style="background:rgba(255,255,255,.03);border:1px solid ' + dColor + '2a;border-radius:12px;padding:.6rem .75rem;text-align:center;backdrop-filter:blur(8px);">' +
+        '<div style="background:#0c0f1a;border:1px solid ' + dColor + '2a;border-radius:12px;padding:.6rem .75rem;text-align:center;">' +
           '<div style="font-size:.62rem;color:rgba(255,255,255,.3);font-weight:700;">' + dayNames[d] + '</div>' +
           '<div style="font-size:1.15rem;font-weight:900;color:' + dColor + ';line-height:1.1;margin:.25rem 0;">' + dQty + '</div>' +
           '<div style="font-size:.6rem;color:rgba(255,255,255,.25);">' + unit + '</div>' +
@@ -1577,7 +1569,7 @@ function runProductTest() {
     var mC   = monthColors[mi];
     monthHTML +=
       '<div class="col-12 col-md-4">' +
-        '<div style="background:' + mC + '0d;border:1px solid ' + mC + '28;border-radius:14px;padding:1rem;backdrop-filter:blur(10px);">' +
+        '<div style="background:' + mC + '0d;border:1px solid ' + mC + '28;border-radius:14px;padding:1rem;">' +
           '<div style="font-size:.62rem;color:' + mC + ';font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:.4rem;">' + monthNames[mi] + '</div>' +
           '<div style="font-size:1.3rem;font-weight:900;color:#fff;line-height:1.1;">' + mArr[0] + ' <span style="font-size:.7rem;color:rgba(255,255,255,.35);">' + unit + '</span></div>' +
           '<div class="d-flex gap-3 mt-2">' +
@@ -1729,7 +1721,7 @@ function runProductTest() {
                         : (score >= 38 ? 'Moderate Performer — Needs strategic attention'
                                        : 'Underperformer — Consider pricing or stock action');
   document.getElementById('ptVerdict').innerHTML =
-    '<div style="background:' + vBg + ';border:1px solid ' + vBd + ';border-radius:16px;padding:1.15rem 1.25rem;backdrop-filter:blur(12px);">' +
+    '<div style="background:' + vBg + ';border:1px solid ' + vBd + ';border-radius:16px;padding:1.15rem 1.25rem;">' +
       '<div class="d-flex align-items-center gap-2 mb-2">' +
         '<i class="bi bi-robot" style="color:' + clsColor + ';font-size:1.1rem;"></i>' +
         '<span style="color:#fff;font-weight:800;font-size:.95rem;">AI Verdict</span>' +
