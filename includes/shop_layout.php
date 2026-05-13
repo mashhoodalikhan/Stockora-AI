@@ -174,6 +174,16 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
       <i class="bi bi-calculator nav-icon"></i>Profit &amp; Prices
     </a>
 
+    <div class="nav-section-label">AI Features</div>
+    <a href="/shop/ai_lab.php" class="nav-item-link <?= $activePage==='ai_lab'?'active':'' ?>" style="<?= $activePage==='ai_lab'?'':'background:rgba(108,99,255,.06);' ?>">
+      <i class="bi bi-robot nav-icon" style="color:#6C63FF;"></i>AI Smart Lab
+      <span class="nav-badge" style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);font-size:.55rem;padding:.1rem .35rem;">NEW</span>
+    </a>
+    <a href="/shop/ai_intelligence.php" class="nav-item-link <?= $activePage==='ai_intelligence'?'active':'' ?>" style="<?= $activePage==='ai_intelligence'?'':'background:rgba(62,207,207,.04);' ?>">
+      <i class="bi bi-stars nav-icon" style="color:#3ECFCF;"></i>AI Intelligence
+      <span class="nav-badge" style="background:linear-gradient(135deg,#3ECFCF,#6C63FF);font-size:.55rem;padding:.1rem .35rem;">LIVE</span>
+    </a>
+
     <div class="nav-section-label">Alerts &amp; Data</div>
     <a href="/shop/reorder_alerts.php" class="nav-item-link <?= $activePage==='reorder_alerts'?'active':'' ?>">
       <i class="bi bi-bell-fill nav-icon"></i>Reorder Alerts
