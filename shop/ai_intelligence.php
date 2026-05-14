@@ -592,6 +592,8 @@ function sendMessage() {
 }
 
 // ── Core AI request + streaming renderer ─────────────────
+// Step 1: fetch business data + prompt from PHP
+// Step 2: call OpenAI directly from browser (SSE stream)
 function sendToAI(question, mode) {
   if (isStreaming) return;
 
@@ -624,7 +626,7 @@ function sendToAI(question, mode) {
           '<div class="typing-dot"></div>',
           '<div class="typing-dot"></div>',
           '<div class="typing-dot"></div>',
-          '<span style="font-size:.72rem;color:rgba(255,255,255,.3);margin-left:4px;">Analyzing your business data...</span>',
+          '<span style="font-size:.72rem;color:rgba(255,255,255,.3);margin-left:4px;">Collecting live business data...</span>',
         '</div>',
       '</div>',
     '</div>'
@@ -632,16 +634,58 @@ function sendToAI(question, mode) {
   msgs.appendChild(aiRow);
   scrollToBottom();
 
-  // ── Stream fetch ─────────────────────────────────────
   fullText = '';
   var textEl = null;
 
+  // ── STEP 1: Get business data + system prompt from PHP ──
   fetch('/shop/ai_chat.php', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ question: question, mode: mode })
-  }).then(function(resp) {
-    var reader = resp.body.getReader();
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (!data.ok) {
+      showError(data.error || 'Could not load business data.');
+      return;
+    }
+
+    // Update typing indicator text
+    var card = document.getElementById('aiInsightCard');
+    if (card) {
+      card.querySelector('span') && (card.querySelector('span').textContent = 'Analyzing with AI...');
+    }
+
+    // ── STEP 2: Call OpenAI directly from browser ────────
+    return fetch(data.baseUrl + '/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + data.apiKey
+      },
+      body: JSON.stringify({
+        model:       data.model,
+        messages:    [
+          { role: 'system', content: data.systemPrompt },
+          { role: 'user',   content: data.question }
+        ],
+        stream:      true,
+        max_tokens:  1200,
+        temperature: 0.7
+      })
+    });
+  })
+  .then(function(resp) {
+    if (!resp) return; // error already shown
+    if (!resp.ok) {
+      resp.text().then(function(t) {
+        showError('AI service error (' + resp.status + '). Please try again.');
+        console.error('OpenAI error:', t);
+      });
+      return;
+    }
+
+    var reader  = resp.body.getReader();
     var decoder = new TextDecoder();
     var buffer  = '';
 
@@ -659,19 +703,17 @@ function sendToAI(question, mode) {
         lines.forEach(function(line) {
           line = line.trim();
           if (!line.startsWith('data: ')) return;
-          var data = line.slice(6);
-          if (data === '[DONE]') { finishStreaming(); return; }
+          var payload = line.slice(6);
+          if (payload === '[DONE]') { finishStreaming(); return; }
 
           try {
-            var obj = JSON.parse(data);
-            if (obj.error) {
-              showError(obj.error);
-              return;
-            }
-            if (obj.content) {
-              fullText += obj.content;
+            var obj     = JSON.parse(payload);
+            var content = obj.choices && obj.choices[0] && obj.choices[0].delta
+                          ? (obj.choices[0].delta.content || null) : null;
+            if (content !== null) {
+              fullText += content;
 
-              // Replace typing indicator with text on first chunk
+              // Replace typing indicator with streamed text on first chunk
               var card = document.getElementById('aiInsightCard');
               if (card) {
                 if (!textEl) {
@@ -682,6 +724,8 @@ function sendToAI(question, mode) {
                 scrollToBottom();
               }
             }
+            // Surface API-level errors
+            if (obj.error) { showError(obj.error.message || 'AI error'); }
           } catch(e) {}
         });
 
@@ -690,8 +734,10 @@ function sendToAI(question, mode) {
     }
 
     return readChunk();
-  }).catch(function(err) {
-    showError('Connection error. Please try again.');
+  })
+  .catch(function(err) {
+    showError('Connection error. Please check your internet and try again.');
+    console.error('sendToAI error:', err);
   });
 }
 
