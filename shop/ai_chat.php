@@ -257,14 +257,93 @@ if ($mode === 'summary') {
 }
 
 // ══════════════════════════════════════════════════════════════
-// STEP 3 — Return data + config for browser-side streaming
+// STEP 3 — Stream from local Node.js AI server (port 3001) as SSE
 // ══════════════════════════════════════════════════════════════
 
-echo json_encode([
-    'ok'           => true,
-    'question'     => $question,
-    'systemPrompt' => $systemPrompt,
-    'apiKey'       => getenv('OPENAI_API_KEY'),
-    'baseUrl'      => getenv('OPENAI_BASE_URL') ?: 'https://www.genspark.ai/api/llm_proxy/v1',
-    'model'        => 'gpt-5-mini',
+// Switch to SSE output
+header('Content-Type: text/event-stream');
+header('Cache-Control: no-cache, no-store');
+header('X-Accel-Buffering: no');
+header('Connection: keep-alive');
+
+// Clear any output buffers
+while (ob_get_level()) ob_end_clean();
+
+set_time_limit(120);
+
+$payload = json_encode([
+    'model'       => 'gpt-5-mini',
+    'messages'    => [
+        ['role' => 'system', 'content' => $systemPrompt],
+        ['role' => 'user',   'content' => $question],
+    ],
+    'max_tokens'  => 1200,
+    'temperature' => 0.7,
 ]);
+
+$sock = @stream_socket_client('tcp://127.0.0.1:3001', $errno, $errstr, 5);
+if (!$sock) {
+    echo "data: " . json_encode(['error' => 'AI server unavailable. Please try again shortly.']) . "\n\n";
+    echo "data: [DONE]\n\n";
+    flush();
+    exit;
+}
+
+$httpReq = "POST /stream HTTP/1.1\r\n"
+         . "Host: 127.0.0.1:3001\r\n"
+         . "Content-Type: application/json\r\n"
+         . "Content-Length: " . strlen($payload) . "\r\n"
+         . "Connection: close\r\n\r\n"
+         . $payload;
+
+fwrite($sock, $httpReq);
+stream_set_timeout($sock, 90);
+
+// Skip HTTP response headers — read until blank line
+$headerDone = false;
+$buf        = '';
+while (!feof($sock)) {
+    $byte = fread($sock, 1);
+    if ($byte === false) break;
+    $buf .= $byte;
+    if (!$headerDone && strpos($buf, "\r\n\r\n") !== false) {
+        $headerDone = true;
+        // Check for chunked transfer or plain body start
+        $buf = substr($buf, strpos($buf, "\r\n\r\n") + 4);
+        break;
+    }
+}
+
+// Stream SSE lines from the Node.js response body to the browser
+$lineBuf = $buf;
+while (!feof($sock)) {
+    $chunk = fread($sock, 4096);
+    if ($chunk === false || $chunk === '') break;
+
+    // Handle chunked transfer encoding (strip chunk-size lines)
+    // Simple passthrough: just forward data: lines as-is
+    $lineBuf .= $chunk;
+
+    // Extract and forward complete SSE lines
+    while (($pos = strpos($lineBuf, "\n")) !== false) {
+        $line    = substr($lineBuf, 0, $pos + 1);
+        $lineBuf = substr($lineBuf, $pos + 1);
+
+        // Skip chunked transfer encoding size lines (hex\r\n)
+        $trimmed = trim($line);
+        if (preg_match('/^[0-9a-fA-F]+$/', $trimmed)) continue;
+        if ($trimmed === '') {
+            echo "\n";
+            flush();
+            continue;
+        }
+
+        // Forward SSE data lines directly to browser
+        if (strpos($trimmed, 'data:') === 0) {
+            echo $trimmed . "\n";
+            flush();
+        }
+    }
+}
+
+fclose($sock);
