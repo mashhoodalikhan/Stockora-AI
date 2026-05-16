@@ -14,17 +14,6 @@ module.exports = {
       exec_mode: 'fork',
       autorestart: true,
       restart_delay: 1000
-    },
-    {
-      name: 'ai-server',
-      script: '/home/user/stockora/ai_server.mjs',
-      cwd: '/home/user/stockora',
-      interpreter: 'node',
-      watch: false,
-      instances: 1,
-      exec_mode: 'fork',
-      autorestart: true,
-      restart_delay: 2000
     }
   ]
 }

@@ -31,71 +31,39 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
 <title><?= htmlspecialchars($pageTitle) ?> — <?= htmlspecialchars($shopName) ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link href="/assets/css/style.css" rel="stylesheet">
 <style>
-/* ── Shop Panel Accent Colours (Teal) ── */
+/* ── Sidebar brand accent (Teal) ── */
 .sidebar {
-  background: linear-gradient(180deg,#070f1e 0%,#0a1628 50%,#0d1b2a 100%);
-  border-right: 1px solid rgba(62,207,207,.09);
+  background: linear-gradient(180deg, #080f1c 0%, #0c1422 60%, #0f1928 100%);
 }
 .sidebar-logo-icon {
-  background: linear-gradient(135deg,#3ECFCF,#6C63FF);
-  box-shadow: 0 6px 20px rgba(62,207,207,.4);
+  background: linear-gradient(135deg, #3ECFCF 0%, #6C63FF 100%);
+  box-shadow: 0 4px 16px rgba(62,207,207,.35);
 }
 .nav-item-link.active {
-  background: linear-gradient(135deg,rgba(62,207,207,.9),rgba(42,184,184,.8)) !important;
-  box-shadow: 0 4px 16px rgba(62,207,207,.38);
+  background: rgba(62,207,207,.12) !important;
   color: #fff !important;
 }
+.nav-item-link.active::before {
+  background: linear-gradient(180deg, #3ECFCF, #6C63FF) !important;
+}
 .nav-item-link:not(.active):hover {
-  background: rgba(62,207,207,.1) !important;
+  background: rgba(255,255,255,.055) !important;
   color: rgba(255,255,255,.9) !important;
 }
+
+/* ── Topbar accent line ── */
 .topbar::after {
-  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
-  background: linear-gradient(90deg,#3ECFCF,#6C63FF 50%,#3ECFCF);
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(62,207,207,.4) 30%, rgba(108,99,255,.4) 70%, transparent);
   pointer-events: none;
 }
 .topbar-title::before {
-  content:''; display:inline-block; width:3px; height:16px;
-  background: linear-gradient(135deg,#3ECFCF,#6C63FF);
-  border-radius:4px; margin-right:9px; vertical-align:middle;
-}
-
-/* ── Mobile bottom nav (shop) ── */
-.mobile-bottom-nav {
-  display: none;
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1050;
-  background: #070f1e;
-  border-top: 1px solid rgba(62,207,207,.18);
-  padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
-  box-shadow: 0 -4px 20px rgba(0,0,0,.35);
-}
-.mobile-bottom-nav a {
-  flex: 1; display: flex; flex-direction: column; align-items: center;
-  gap: .18rem; text-decoration: none; color: rgba(255,255,255,.4);
-  font-size: .58rem; font-weight: 600; padding: .3rem .15rem;
-  transition: color .2s; position: relative; min-width: 0;
-}
-.mobile-bottom-nav a i   { font-size: 1.15rem; }
-.mobile-bottom-nav a.active,
-.mobile-bottom-nav a:hover { color: #3ECFCF; }
-.mobile-bottom-nav a .mnav-badge {
-  position: absolute; top: .1rem; right: calc(50% - 18px);
-  min-width: 15px; height: 15px; border-radius: 8px;
-  background: #ea5455; color: #fff;
-  font-size: .52rem; font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
-  padding: 0 3px; line-height: 1;
-}
-
-@media (max-width: 991.98px) {
-  .mobile-bottom-nav { display: flex; }
-  .page-content { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
-}
-@media (max-width: 575.98px) {
-  .mobile-bottom-nav a span { display: none; }
-  .mobile-bottom-nav a i    { font-size: 1.25rem; }
+  content: ''; display: inline-block; width: 3px; height: 14px;
+  background: linear-gradient(135deg, #3ECFCF, #6C63FF);
+  border-radius: 3px; margin-right: 9px; vertical-align: middle;
 }
 </style>
 </head>
@@ -175,15 +143,10 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
     </a>
 
     <div class="nav-section-label">AI Features</div>
-    <a href="/shop/ai_lab.php" class="nav-item-link <?= $activePage==='ai_lab'?'active':'' ?>" style="<?= $activePage==='ai_lab'?'':'background:rgba(108,99,255,.06);' ?>">
-      <i class="bi bi-robot nav-icon" style="color:#6C63FF;"></i>AI Smart Lab
-      <span class="nav-badge" style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);font-size:.55rem;padding:.1rem .35rem;">NEW</span>
+    <a href="/shop/ai_lab.php" class="nav-item-link <?= $activePage==='ai_lab'?'active':'' ?>">
+      <i class="bi bi-robot nav-icon" style="color:#a78bfa;"></i>AI Smart Lab
+      <span class="nav-badge" style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);font-size:.55rem;padding:.1rem .38rem;border-radius:20px;">AI</span>
     </a>
-    <a href="/shop/ai_intelligence.php" class="nav-item-link <?= $activePage==='ai_intelligence'?'active':'' ?>" style="<?= $activePage==='ai_intelligence'?'':'background:rgba(62,207,207,.04);' ?>">
-      <i class="bi bi-stars nav-icon" style="color:#3ECFCF;"></i>AI Intelligence
-      <span class="nav-badge" style="background:linear-gradient(135deg,#3ECFCF,#6C63FF);font-size:.55rem;padding:.1rem .35rem;">LIVE</span>
-    </a>
-
     <div class="nav-section-label">Alerts &amp; Data</div>
     <a href="/shop/reorder_alerts.php" class="nav-item-link <?= $activePage==='reorder_alerts'?'active':'' ?>">
       <i class="bi bi-bell-fill nav-icon"></i>Reorder Alerts
