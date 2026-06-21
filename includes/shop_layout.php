@@ -34,37 +34,137 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link href="/assets/css/style.css" rel="stylesheet">
 <style>
-/* ── Sidebar brand accent (Teal) ── */
+/* ══════════════════════════════════════════
+   SHOP OWNER PANEL — DEEP DARK THEME v2.0
+   Ultra-dark navy · Teal/cyan accent glow
+   ══════════════════════════════════════════ */
+
+/* ── Base font ── */
+body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+/* ── SIDEBAR — Ultra deep dark ── */
 .sidebar {
-  background: linear-gradient(180deg, #080f1c 0%, #0c1422 60%, #0f1928 100%);
-}
-.sidebar-logo-icon {
-  background: linear-gradient(135deg, #3ECFCF 0%, #6C63FF 100%);
-  box-shadow: 0 4px 16px rgba(62,207,207,.35);
-}
-.nav-item-link.active {
-  background: rgba(62,207,207,.12) !important;
-  color: #fff !important;
-}
-.nav-item-link.active::before {
-  background: linear-gradient(180deg, #3ECFCF, #6C63FF) !important;
-}
-.nav-item-link:not(.active):hover {
-  background: rgba(255,255,255,.055) !important;
-  color: rgba(255,255,255,.9) !important;
+  background: linear-gradient(180deg,
+    #040c18 0%,
+    #060e1c 30%,
+    #071020 65%,
+    #08121f 100%
+  ) !important;
+  border-right: 1px solid rgba(20,220,200,.08) !important;
+  box-shadow: 4px 0 28px rgba(0,0,0,.45) !important;
 }
 
-/* ── Topbar accent line ── */
-.topbar::after {
-  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(62,207,207,.4) 30%, rgba(108,99,255,.4) 70%, transparent);
+/* Inner glow on sidebar */
+.sidebar::after {
+  content: '';
+  position: absolute; top: 0; right: 0; width: 1px; height: 100%;
+  background: linear-gradient(180deg,
+    transparent 5%,
+    rgba(20,220,200,.15) 35%,
+    rgba(108,99,255,.12) 65%,
+    transparent 95%
+  );
   pointer-events: none;
 }
+
+/* Logo icon */
+.sidebar-logo-icon {
+  background: linear-gradient(135deg, #0ECECE 0%, #6C63FF 100%) !important;
+  box-shadow: 0 4px 20px rgba(14,206,206,.35), 0 0 0 1px rgba(14,206,206,.15) !important;
+}
+
+/* Brand text */
+.sidebar-logo-text { color: rgba(255,255,255,.92) !important; font-weight: 700 !important; }
+.sidebar-logo-text small {
+  color: #0ECECE !important;
+  font-weight: 800 !important;
+  letter-spacing: .5px;
+  background: linear-gradient(135deg, #0ECECE, #6C63FF);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* Section labels */
+.nav-section-label {
+  color: rgba(14,206,206,.4) !important;
+  text-transform: uppercase;
+  font-size: .59rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Nav links default */
+.nav-item-link { color: rgba(255,255,255,.45) !important; }
+.nav-item-link:not(.active):hover {
+  background: rgba(14,206,206,.07) !important;
+  color: rgba(255,255,255,.85) !important;
+}
+.nav-item-link:not(.active):hover .nav-icon { color: #0ECECE !important; }
+.nav-icon { color: rgba(255,255,255,.3) !important; }
+
+/* Active nav */
+.nav-item-link.active {
+  background: rgba(14,206,206,.1) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+.nav-item-link.active::before {
+  background: linear-gradient(180deg, #0ECECE, #6C63FF) !important;
+}
+.nav-item-link.active .nav-icon { color: #0ECECE !important; }
+
+/* ── TOPBAR — dark matching sidebar ── */
+.topbar {
+  background: #060e1c !important;
+  border-bottom: 1px solid rgba(14,206,206,.1) !important;
+  box-shadow: 0 2px 20px rgba(0,0,0,.35) !important;
+}
+.topbar::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(14,206,206,.5) 25%,
+    rgba(108,99,255,.45) 75%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.topbar-title { color: rgba(255,255,255,.95) !important; font-weight: 700 !important; }
 .topbar-title::before {
-  content: ''; display: inline-block; width: 3px; height: 14px;
-  background: linear-gradient(135deg, #3ECFCF, #6C63FF);
+  content: '';
+  display: inline-block; width: 3px; height: 14px;
+  background: linear-gradient(135deg, #0ECECE, #6C63FF);
   border-radius: 3px; margin-right: 9px; vertical-align: middle;
 }
+.topbar-toggle { color: rgba(255,255,255,.5) !important; }
+.topbar-toggle:hover { color: #0ECECE !important; background: rgba(14,206,206,.1) !important; }
+.topbar-btn { color: rgba(255,255,255,.5) !important; }
+.topbar-btn:hover { color: #0ECECE !important; background: rgba(14,206,206,.1) !important; }
+
+/* ── Shop chip ── */
+.shop-chip { background: rgba(14,206,206,.08) !important; border: 1px solid rgba(14,206,206,.15) !important; }
+.shop-chip-av { background: linear-gradient(135deg, #0ECECE, #6C63FF) !important; color: #fff !important; }
+.shop-chip-name { color: rgba(255,255,255,.85) !important; }
+.shop-chip-role { color: #0ECECE !important; font-size: .65rem !important; }
+
+/* ── Subscription pill ── */
+.days-pill.ok { background: rgba(14,206,206,.1) !important; color: #0ECECE !important; border-color: rgba(14,206,206,.25) !important; }
+
+/* ── Sidebar footer ── */
+.sidebar-footer { border-top: 1px solid rgba(255,255,255,.06) !important; background: rgba(0,0,0,.2) !important; }
+.sidebar-user-avatar { background: linear-gradient(135deg, #0ECECE, #6C63FF) !important; color: #fff !important; font-weight: 800 !important; }
+.sidebar-user-name { color: rgba(255,255,255,.88) !important; font-weight: 700 !important; }
+.sidebar-user-role { color: #0ECECE !important; font-size: .68rem !important; }
+
+/* ── Mobile bottom nav (Shop DARK) ── */
+.mobile-bottom-nav {
+  background: #060e1c !important;
+  border-top: 1px solid rgba(14,206,206,.12) !important;
+  box-shadow: 0 -4px 20px rgba(0,0,0,.4) !important;
+}
+.mobile-bottom-nav a { color: rgba(255,255,255,.38) !important; }
+.mobile-bottom-nav a.active,
+.mobile-bottom-nav a:hover { color: #0ECECE !important; }
 </style>
 </head>
 <body>
@@ -81,7 +181,7 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
       <i class="bi bi-shop-window"></i>
       <?php endif; ?>
     </div>
-    <div class="sidebar-logo-text"><?= htmlspecialchars(mb_strimwidth($shopName,0,18,'…')) ?><small>POS Pro</small></div>
+    <div class="sidebar-logo-text"><?= htmlspecialchars(mb_strimwidth($shopName,0,18,'…')) ?><small>AI</small></div>
   </a>
 
   <div class="sidebar-nav">

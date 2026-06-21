@@ -12,7 +12,7 @@ define('DB_PASS',    'stockora2024');
 define('DB_CHARSET', 'utf8mb4');
 
 // ── Application constants ────────────────────────────────────
-define('APP_NAME',           'Stockora POS Pro');
+define('APP_NAME',           'Stockora AI');
 define('APP_VERSION',        '2.0.0');
 define('CURRENCY',           'PKR');
 define('PKR_SYMBOL',         'Rs.');
