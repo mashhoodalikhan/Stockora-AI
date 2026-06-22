@@ -8,6 +8,6 @@ if (isAdminLoggedIn()) {
 } elseif (isShopLoggedIn()) {
     header('Location: /shop/index.php');
 } else {
-    header('Location: /login.php');
+    header('Location: /landing.php');
 }
 exit;

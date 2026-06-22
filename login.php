@@ -68,6 +68,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   --text-dim:rgba(255,255,255,.5);
   --border-glass:rgba(255,255,255,.08);
   --glass:rgba(255,255,255,.04);
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#05050F}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--pr),var(--pr3));border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--pr2),var(--sc))}
+* { scrollbar-width:thin; scrollbar-color:var(--pr) #05050F; }
   --card-bg:rgba(10,10,35,.75);
 }
 html,body{height:100%;font-family:'Inter',system-ui,-apple-system,sans-serif;overflow-x:hidden}
@@ -379,6 +386,31 @@ body{background:var(--dk);display:flex;align-items:stretch;min-height:100vh}
 }
 .form-divider span{font-size:.67rem;color:var(--text-dim);font-weight:600;letter-spacing:.5px;white-space:nowrap}
 
+/* Card shine sweep */
+.login-card{transition:box-shadow .3s}
+.login-card:hover{box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(124,58,237,.25),0 0 100px rgba(124,58,237,.1)!important}
+
+/* Back to home */
+.back-home{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-size:.75rem;color:rgba(255,255,255,.35);text-decoration:none;
+  position:fixed;top:1.2rem;left:1.5rem;z-index:100;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:30px;padding:.35rem .85rem;
+  transition:all .25s;
+}
+.back-home:hover{color:#A78BFA;background:rgba(124,58,237,.12);border-color:rgba(167,139,250,.2)}
+
+/* Typing effect text */
+.typing-text{color:var(--sc2);font-weight:600}
+
+/* Input focus glow enhanced */
+.field-input:focus{
+  border-color:var(--pr2)!important;
+  background:rgba(124,58,237,.1)!important;
+  box-shadow:0 0 0 3px rgba(124,58,237,.2),0 2px 12px rgba(124,58,237,.15)!important;
+}
+
 /* ══════════ RESPONSIVE ══════════ */
 @media(max-width:860px){.left-panel{display:none}.right-panel{padding:2rem 1.2rem}}
 @media(max-width:480px){.login-card{padding:2rem 1.4rem;border-radius:22px}}
@@ -387,6 +419,7 @@ body{background:var(--dk);display:flex;align-items:stretch;min-height:100vh}
 <body>
 
 <!-- Background -->
+<a href="/landing.php" class="back-home"><i class="bi bi-arrow-left"></i> Back to Home</a>
 <div class="bg-canvas">
   <div class="orb orb-a"></div>
   <div class="orb orb-b"></div>
@@ -409,7 +442,7 @@ body{background:var(--dk);display:flex;align-items:stretch;min-height:100vh}
           <div class="brand-name">Stockora&nbsp;<span class="ai-badge">AI</span></div>
         </div>
       </div>
-      <div class="brand-tagline">Intelligent POS &amp; Inventory Platform</div>
+      <div class="brand-tagline"><span id="typingText">Intelligent POS &amp; Inventory Platform</span></div>
     </div>
 
     <!-- Mini stats -->
@@ -632,6 +665,34 @@ function handleSubmit(form) {
     ].join(';');
     c.appendChild(p);
   }
+})();
+
+/* ── Typing Effect for tagline ── */
+(function(){
+  var el = document.getElementById('typingText');
+  if (!el) return;
+  var phrases = [
+    'Intelligent POS & Inventory Platform',
+    'AI-Powered Sales Analytics',
+    'Smart Stock Management',
+    'Customer Credit Tracking',
+    'Daily Target Monitoring',
+  ];
+  var idx = 0, charIdx = 0, deleting = false;
+  function type() {
+    var phrase = phrases[idx];
+    if (!deleting) {
+      el.textContent = phrase.substring(0, charIdx + 1);
+      charIdx++;
+      if (charIdx === phrase.length) { deleting = true; setTimeout(type, 2200); return; }
+    } else {
+      el.textContent = phrase.substring(0, charIdx - 1);
+      charIdx--;
+      if (charIdx === 0) { deleting = false; idx = (idx + 1) % phrases.length; }
+    }
+    setTimeout(type, deleting ? 38 : 58);
+  }
+  setTimeout(type, 1200);
 })();
 </script>
 </body>

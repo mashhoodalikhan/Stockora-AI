@@ -1,6 +1,6 @@
 /* =====================================================
-   Stockora POS Pro — Design System v4.0
-   Modern · Clean · Professional
+   Stockora AI — Design System v5.0
+   Modern · Premium · Two-Panel Architecture
    ===================================================== */
 
 /* ── Google Font Import ── */
@@ -78,6 +78,18 @@ body {
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ── GLOBAL CUSTOM SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,.15); border-radius: 10px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #7C3AED, #A78BFA);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #8B5CF6, #06B6D4);
+}
+* { scrollbar-width: thin; scrollbar-color: #7C3AED rgba(0,0,0,.15); }
 
 /* ─────────────────────────────────────────────────────
    APP LAYOUT
@@ -978,3 +990,185 @@ hr { border-color: var(--border2); opacity: 1; }
   .page-content { padding: 1.75rem 2rem; }
   .stat-card-value { font-size: 1.75rem; }
 }
+
+/* ═════════════════════════════════════════════════════
+   STOCKORA AI — PREMIUM ENHANCEMENTS v5.0
+   Extra animations, effects & polish
+   ═════════════════════════════════════════════════════ */
+
+/* ── Enhanced fade-in animation ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes pulseGlow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,.35); }
+  50%      { box-shadow: 0 0 0 8px rgba(124,58,237,.0); }
+}
+@keyframes slideInLeft {
+  from { opacity:0; transform:translateX(-24px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.fade-in      { animation: fadeInUp   .5s ease both; }
+.fade-in-scale{ animation: fadeInScale .45s ease both; }
+.slide-in-l   { animation: slideInLeft .45s ease both; }
+
+/* ── Stat card hover enhancement ── */
+.stat-card {
+  transition: transform .3s cubic-bezier(.25,.8,.25,1), box-shadow .3s;
+}
+.stat-card:hover {
+  transform: translateY(-4px) scale(1.01) !important;
+}
+
+/* ── Table row hover glow ── */
+.table-hover tbody tr {
+  transition: background .18s, box-shadow .18s;
+}
+.table-hover tbody tr:hover {
+  box-shadow: inset 3px 0 0 var(--pr);
+}
+
+/* ── Button press effect ── */
+.btn:active { transform: scale(.97); }
+
+/* ── Card entrance stagger via nth-child ── */
+.row .col-md-3:nth-child(1) .stat-card,
+.row .col-6:nth-child(1) .stat-card   { animation-delay: .05s; }
+.row .col-md-3:nth-child(2) .stat-card,
+.row .col-6:nth-child(2) .stat-card   { animation-delay: .12s; }
+.row .col-md-3:nth-child(3) .stat-card,
+.row .col-6:nth-child(3) .stat-card   { animation-delay: .19s; }
+.row .col-md-3:nth-child(4) .stat-card,
+.row .col-6:nth-child(4) .stat-card   { animation-delay: .26s; }
+
+/* ── Sidebar nav link ripple-like active indicator ── */
+.nav-item-link.active {
+  position: relative;
+}
+.nav-item-link.active::after {
+  content: '';
+  position: absolute; right: .75rem; top: 50%; transform: translateY(-50%);
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; opacity: .7;
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* ── Topbar search enhancement ── */
+.topbar-search input:focus {
+  box-shadow: 0 0 0 3px rgba(124,58,237,.18);
+}
+
+/* ── Glowing badge ── */
+.badge-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* ── Skeleton loader ── */
+.skeleton {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.04) 25%,
+    rgba(255,255,255,.08) 50%,
+    rgba(255,255,255,.04) 75%
+  );
+  background-size: 400px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+.skeleton-text { height: 14px; margin-bottom: .5rem; border-radius: 4px; }
+.skeleton-title{ height: 22px; width: 60%; margin-bottom: .75rem; border-radius: 4px; }
+.skeleton-card { height: 100px; border-radius: 12px; }
+
+/* ── Subscription days pill colors ── */
+.days-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .72rem; font-weight: 700; padding: .3rem .75rem;
+  border-radius: 20px; border: 1px solid; text-decoration: none;
+  transition: all .2s;
+}
+.days-pill.ok   { background: rgba(16,185,129,.1); color: #34D399; border-color: rgba(16,185,129,.25); }
+.days-pill.warn { background: rgba(245,158,11,.1);  color: #FCD34D; border-color: rgba(245,158,11,.25); }
+.days-pill.urgent { background: rgba(239,68,68,.12); color: #FCA5A5; border-color: rgba(239,68,68,.3); animation: pulseGlow 1.5s ease-in-out infinite; }
+
+/* ── Enhanced modal backdrop ── */
+.modal-backdrop { backdrop-filter: blur(4px); background: rgba(0,0,0,.55) !important; }
+
+/* ── Smooth page transitions ── */
+.page-content { animation: fadeInUp .35s ease both; }
+
+/* ── Sidebar version tag ── */
+.sidebar-version {
+  font-size: .62rem;
+  font-weight: 700;
+  text-align: center;
+  padding: .45rem .5rem;
+  letter-spacing: .4px;
+  flex-shrink: 0;
+}
+
+/* ── Floating label effect on inputs ── */
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+  color: var(--pr);
+}
+.form-floating > .form-control:focus {
+  border-color: var(--pr);
+  box-shadow: 0 0 0 3px rgba(124,58,237,.15);
+}
+
+/* ── Alert enhancements ── */
+.alert {
+  border-radius: 12px;
+  border: none;
+  border-left: 4px solid;
+}
+.alert-success { border-left-color: #10B981; background: rgba(16,185,129,.1); color: #34D399; }
+.alert-danger   { border-left-color: #EF4444; background: rgba(239,68,68,.1);  color: #FCA5A5; }
+.alert-warning  { border-left-color: #F59E0B; background: rgba(245,158,11,.1); color: #FCD34D; }
+.alert-info     { border-left-color: #06B6D4; background: rgba(6,182,212,.1);  color: #22D3EE; }
+
+/* ── Table enhancements ── */
+.table > :not(caption) > * > * {
+  border-bottom-color: rgba(255,255,255,.05);
+}
+.table thead th {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Input group icon color ── */
+.input-group-text { color: rgba(255,255,255,.4); }
+
+/* ── Enhanced pagination ── */
+.pagination .page-link {
+  border-radius: 8px !important;
+  margin: 0 2px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.04);
+  color: rgba(255,255,255,.65);
+  transition: all .2s;
+}
+.pagination .page-link:hover { background: rgba(124,58,237,.15); color: #A78BFA; border-color: rgba(124,58,237,.3); }
+.pagination .active .page-link { background: var(--pr); border-color: var(--pr); color: #fff; }
+
+/* ── Loading spinner for topbar ── */
+.topbar-spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,.15);
+  border-top-color: var(--pr3);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
