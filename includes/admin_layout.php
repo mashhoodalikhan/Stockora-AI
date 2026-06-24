@@ -25,7 +25,18 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
    Rich deep purple/violet · Premium dark luxury
    ══════════════════════════════════════════ */
 
-body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #0b0619 !important;
+  --bg: #0b0619;
+  --bg2: #0e0821;
+  --card-bg: #130c2a;
+  --border: rgba(139,92,246,.12);
+  --border2: rgba(139,92,246,.08);
+  --text: rgba(255,255,255,.92);
+  --text2: rgba(255,255,255,.55);
+  --text3: rgba(255,255,255,.3);
+}
 
 /* ── SIDEBAR — Deep purple darkness ── */
 .sidebar {
@@ -296,7 +307,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 <div class="main-content">
 
   <!-- TOPBAR -->
-  <header class="topbar" style="position:relative;">
+  <header class="topbar">
     <button class="topbar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle menu">
       <i class="bi bi-list"></i>
     </button>

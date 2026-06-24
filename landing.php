@@ -497,26 +497,304 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
 .reveal-r{opacity:0;transform:translateX(28px);transition:opacity .65s ease, transform .65s ease}
 .reveal-r.visible{opacity:1;transform:translateX(0)}
 
-/* ══════════ RESPONSIVE ══════════ */
+/* ══════════════════════════════════════════════════
+   MOBILE-FIRST RESPONSIVE SYSTEM v2.0
+   Breakpoints: 320 · 480 · 576 · 768 · 992 · 1200
+   ══════════════════════════════════════════════════ */
+
+/* ── Mobile Hamburger Menu ── */
+.nav-hamburger{
+  display:none;
+  flex-direction:column;gap:5px;
+  background:none;border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:.45rem .55rem;cursor:pointer;
+}
+.nav-hamburger span{
+  display:block;width:20px;height:2px;
+  background:rgba(255,255,255,.75);border-radius:2px;
+  transition:all .3s;
+}
+.nav-hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+.mobile-menu{
+  display:none;
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:999;
+  background:rgba(5,5,21,.97);backdrop-filter:blur(24px);
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:1.5rem;padding:2rem;
+}
+.mobile-menu.open{display:flex}
+.mobile-menu-close{
+  position:absolute;top:1.2rem;right:1.5rem;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:.45rem .7rem;cursor:pointer;
+  color:rgba(255,255,255,.7);font-size:1.2rem;
+}
+.mobile-menu a{
+  font-size:1.4rem;font-weight:700;color:rgba(255,255,255,.85);
+  text-decoration:none;transition:color .2s;
+  display:flex;align-items:center;gap:.75rem;
+}
+.mobile-menu a:hover{color:var(--pr3)}
+.mobile-menu-cta{
+  margin-top:1rem;
+  background:linear-gradient(135deg,var(--pr),var(--pr2))!important;
+  color:#fff!important;padding:.9rem 2.5rem!important;
+  border-radius:14px!important;font-size:1rem!important;
+  box-shadow:0 6px 24px rgba(124,58,237,.5)!important;
+}
+
+/* ── ≤1200px ── */
+@media(max-width:1200px){
+  .hero-title{font-size:clamp(2.4rem,5vw,4.5rem)}
+  .orb1{width:500px;height:500px}
+  .orb2{width:450px;height:450px}
+}
+
+/* ── ≤992px (Tablet) ── */
 @media(max-width:992px){
-  .hero{padding:7rem 0 4rem;min-height:auto}
-  .hero-visual{margin-top:3rem}
+  /* Navbar */
+  .nav-links{display:none!important}
+  .nav-hamburger{display:flex}
+
+  /* Hero */
+  .hero{padding:6.5rem 0 4rem;min-height:auto;align-items:flex-start}
+  .hero-visual{margin-top:2.5rem}
   .float-card{display:none}
+  .hero-title{font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:-1.5px}
+  .hero-sub{font-size:1rem;max-width:100%}
+  .hero-stats{gap:1.5rem;margin-top:2.5rem}
+  .hstat-num{font-size:1.7rem}
+
+  /* Sections */
+  .section{padding:4.5rem 0}
+  .section-title{font-size:clamp(1.7rem,4vw,2.5rem)}
+
+  /* Video */
+  .video-section-wrap{padding:1.5rem}
+  .video-full-bar .url-bar{font-size:.62rem}
+
+  /* Stats */
+  .stats-section{padding:2.5rem 1.75rem}
+  .ss-divider{display:none}
+
+  /* Pricing */
   .price-card.featured{transform:none}
   .price-card.featured:hover{transform:translateY(-6px)}
-  .stats-section{padding:2.5rem}
-  .video-section-wrap{padding:1.75rem}
+  .price-amount{font-size:2.2rem}
+
+  /* Features grid */
+  .features-grid{grid-template-columns:repeat(2,1fr);gap:1rem}
+
+  /* FAQ */
+  .faq-q{font-size:.85rem}
+
+  /* Footer */
+  .footer-tagline{max-width:100%}
 }
+
+/* ── ≤768px (Large Mobile / Small Tablet) ── */
+@media(max-width:768px){
+  /* Navbar */
+  .nav-brand-name{font-size:1.1rem}
+  .nav-cta{font-size:.78rem;padding:.45rem 1rem!important}
+
+  /* Hero */
+  .hero{padding:5.5rem 0 3.5rem}
+  .hero-title{font-size:clamp(2rem,7vw,3.2rem);letter-spacing:-1px}
+  .hero-sub{font-size:.95rem}
+  .hero-badge{font-size:.68rem}
+  .hero-btns{flex-direction:column;align-items:stretch}
+  .btn-hero-primary,.btn-hero-sec{justify-content:center;width:100%;font-size:.9rem;padding:.8rem 1.5rem}
+  .hero-stats{gap:1rem;flex-wrap:wrap}
+  .hstat{min-width:calc(50% - .5rem)}
+  .hstat-num{font-size:1.5rem}
+  .hstat-lbl{font-size:.7rem}
+
+  /* Browser mock */
+  .browser-url{font-size:.62rem}
+  .browser-dots span{width:8px;height:8px}
+
+  /* Video section */
+  .video-section-wrap{padding:1.25rem}
+  .video-full-bar{padding:.6rem .9rem}
+  .video-full-bar .url-bar{display:none}
+  .video-caption{flex-direction:column;gap:.5rem;padding:.75rem 1rem}
+  .vc-right{flex-wrap:wrap}
+
+  /* Features grid */
+  .features-grid{grid-template-columns:1fr;gap:.9rem}
+  .feat-card{padding:1.4rem 1.25rem}
+
+  /* Stats */
+  .stats-section{padding:2rem 1.25rem;border-radius:18px}
+  .ss-num{font-size:2rem}
+  .ss-lbl{font-size:.78rem}
+
+  /* Section headers */
+  .section-title{font-size:clamp(1.6rem,5vw,2.2rem);letter-spacing:-.8px}
+  .section-sub{font-size:.9rem}
+
+  /* Pricing */
+  .price-card{padding:1.75rem 1.5rem}
+  .price-amount{font-size:2rem}
+
+  /* Testimonials */
+  .testi-card{padding:1.4rem}
+  .testi-text{font-size:.84rem}
+
+  /* FAQ */
+  .faq-q{padding:.9rem 1.1rem;font-size:.84rem}
+  .faq-a{padding:0 1.1rem}
+  .faq-item.open .faq-a{padding-bottom:.9rem}
+
+  /* CTA Banner */
+  .cta-banner-inner{padding:2.5rem 1.5rem!important;border-radius:20px!important}
+
+  /* Footer */
+  .site-footer{padding:3rem 0 1.5rem}
+  .footer-bottom{flex-direction:column;text-align:center;gap:.5rem}
+  .footer-socials{justify-content:center}
+}
+
+/* ── ≤576px (Mobile) ── */
 @media(max-width:576px){
-  .hero-btns{flex-direction:column}
-  .btn-hero-primary,.btn-hero-sec{justify-content:center}
-  .hero-stats{gap:1.5rem}
-  .section{padding:4rem 0}
-  .nav-links{display:none}
+  /* Container padding fix */
+  .container{padding-left:1rem;padding-right:1rem}
+
+  /* Navbar */
+  .nav-brand-icon{width:34px;height:34px;font-size:1rem}
+  .nav-brand-name{font-size:1rem}
+  .nav-cta{font-size:.74rem;padding:.4rem .85rem!important}
+
+  /* Hero */
+  .hero{padding:5rem 0 3rem}
+  .hero-title{font-size:clamp(1.85rem,8vw,2.8rem);letter-spacing:-.8px;line-height:1.1}
+  .hero-sub{font-size:.88rem;margin:1.1rem 0 1.8rem;line-height:1.65}
+  .hero-badge{font-size:.65rem;padding:.28rem .8rem}
+  .hero-stats{gap:.85rem;margin-top:2rem}
+  .hstat{min-width:calc(50% - .45rem)}
+  .hstat-num{font-size:1.4rem}
+
+  /* Sections */
+  .section{padding:3.5rem 0}
+  .video-section{padding:3.5rem 0}
+  .section-badge{font-size:.65rem;padding:.25rem .75rem}
+  .section-title{font-size:clamp(1.5rem,6.5vw,2rem);letter-spacing:-.6px}
+  .section-sub{font-size:.85rem;max-width:100%}
+
+  /* Video section */
+  .video-section-wrap{padding:1rem;border-radius:16px}
+  .video-full-bar{padding:.5rem .75rem}
+  .video-full-bar .dots span{width:9px;height:9px}
+  .video-caption{padding:.65rem .75rem}
+  .vc-left{font-size:.73rem}
+  .vc-tag{font-size:.6rem}
+  .video-play-overlay .play-btn{width:58px;height:58px;font-size:1.3rem}
+  .play-label{font-size:.78rem}
+
+  /* Features */
+  .features-grid{grid-template-columns:1fr;gap:.85rem}
+  .feat-card{padding:1.25rem 1.1rem;border-radius:14px}
+  .feat-icon-wrap{width:44px;height:44px;font-size:1.1rem;margin-bottom:.9rem}
+  .feat-title{font-size:.92rem}
+  .feat-desc{font-size:.8rem}
+
+  /* Stats */
+  .stats-section{padding:1.75rem 1rem;border-radius:14px}
+  .ss-num{font-size:1.8rem}
+  .ss-lbl{font-size:.75rem}
+
+  /* Pricing */
+  .price-card{padding:1.4rem 1.25rem;border-radius:16px}
+  .price-name{font-size:.78rem}
+  .price-amount{font-size:1.8rem;letter-spacing:-.5px}
+  .price-desc{font-size:.78rem}
+  .price-feature{font-size:.78rem;margin-bottom:.5rem}
+  .price-btn{padding:.75rem;font-size:.82rem;border-radius:11px}
+  .price-badge{font-size:.6rem;top:1rem;right:1rem}
+
+  /* Testimonials */
+  .testi-card{padding:1.25rem}
+  .testi-stars{font-size:.8rem}
+  .testi-text{font-size:.82rem}
+  .testi-name{font-size:.82rem}
+  .testi-role{font-size:.68rem}
+  .testi-av{width:36px;height:36px;font-size:.78rem}
+
+  /* FAQ */
+  .faq-q{font-size:.82rem;padding:.85rem 1rem}
+  .faq-q i{font-size:1rem}
+  .faq-a{font-size:.8rem;padding:0 1rem}
+  .faq-item.open .faq-a{padding-bottom:.85rem}
+  .faq-item{border-radius:11px}
+
+  /* CTA Banner */
+  .cta-banner-inner{padding:2rem 1.25rem!important;border-radius:16px!important}
+  .cta-banner-inner h2{font-size:clamp(1.5rem,6vw,2.2rem)!important;letter-spacing:-.8px!important}
+  .cta-banner-inner p{font-size:.88rem!important}
+  .cta-banner-btns{flex-direction:column;align-items:stretch!important}
+  .cta-banner-btns a{justify-content:center;width:100%}
+
+  /* Footer */
+  .site-footer{padding:2.5rem 0 1.25rem}
+  .footer-logo-icon{width:30px;height:30px;font-size:.9rem}
+  .footer-logo-name{font-size:1rem}
+  .footer-col-title{font-size:.72rem}
+  .footer-link{font-size:.8rem;margin-bottom:.45rem}
+  .footer-bottom{padding-top:1.25rem;margin-top:2rem;font-size:.72rem}
+  .social-btn{width:30px;height:30px;font-size:.82rem}
+
+  /* Orbs — smaller on mobile to avoid overflow */
+  .orb1{width:280px;height:280px;top:-100px;left:-100px}
+  .orb2{width:260px;height:260px;bottom:-100px;right:-80px}
+  .orb3{width:200px;height:200px}
+
+  /* Video highlight cards */
+  .col-6 [style*="text-align:center"]{padding:.75rem!important}
+}
+
+/* ── ≤480px (Small Mobile) ── */
+@media(max-width:480px){
+  .hero-title{font-size:clamp(1.7rem,8.5vw,2.4rem)}
+  .hero-sub{font-size:.85rem}
+  .btn-hero-primary,.btn-hero-sec{font-size:.85rem;padding:.75rem 1.2rem}
+  .hstat{min-width:calc(50% - .4rem)}
+  .hstat-num{font-size:1.3rem;letter-spacing:-.5px}
+
+  /* Stat cards in video section */
+  .col-6 .stat-mini{padding:.6rem!important}
+
+  /* Pricing fix on tiny screens */
+  .price-amount{font-size:1.6rem}
+  .price-amount sup{font-size:.85rem}
+}
+
+/* ── ≤360px (Very Small) ── */
+@media(max-width:360px){
+  .container{padding-left:.75rem;padding-right:.75rem}
+  .hero-title{font-size:1.65rem}
+  .hero-badge{flex-wrap:wrap}
+  .nav-brand-name{font-size:.9rem}
+  .btn-hero-primary,.btn-hero-sec{font-size:.82rem}
 }
 </style>
 </head>
 <body>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose"><i class="bi bi-x-lg"></i></button>
+  <a href="#features"        onclick="closeMobileMenu()"><i class="bi bi-grid-3x3-gap-fill"></i> Features</a>
+  <a href="#commerce-cloud" onclick="closeMobileMenu()" style="color:#A78BFA!important"><i class="bi bi-cloud-fill"></i> Commerce Cloud</a>
+  <a href="#demo"            onclick="closeMobileMenu()"><i class="bi bi-play-circle-fill"></i> Demo</a>
+  <a href="#pricing"         onclick="closeMobileMenu()"><i class="bi bi-tag-fill"></i> Pricing</a>
+  <a href="#testimonials"    onclick="closeMobileMenu()"><i class="bi bi-star-fill"></i> Reviews</a>
+  <a href="#faq"             onclick="closeMobileMenu()"><i class="bi bi-question-circle-fill"></i> FAQ</a>
+  <a href="/login.php"    class="mobile-menu-cta"><i class="bi bi-rocket-takeoff-fill"></i> Start Free Trial</a>
+</div>
 
 <!-- Background -->
 <div class="site-bg">
@@ -536,15 +814,21 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
         <span class="nav-brand-name">Stockora&nbsp;<span class="ai">AI</span></span>
       </a>
       <div class="nav-links d-none d-md-flex">
-        <a href="#features"     class="nav-link-item">Features</a>
-        <a href="#demo"         class="nav-link-item">Demo</a>
-        <a href="#pricing"      class="nav-link-item">Pricing</a>
-        <a href="#testimonials" class="nav-link-item">Reviews</a>
-        <a href="#faq"          class="nav-link-item">FAQ</a>
+        <a href="#features"        class="nav-link-item">Features</a>
+        <a href="#commerce-cloud"  class="nav-link-item" style="color:rgba(167,139,250,.8)!important"><i class="bi bi-cloud-fill me-1" style="font-size:.75rem"></i>Commerce</a>
+        <a href="#demo"            class="nav-link-item">Demo</a>
+        <a href="#pricing"         class="nav-link-item">Pricing</a>
+        <a href="#testimonials"    class="nav-link-item">Reviews</a>
+        <a href="#faq"             class="nav-link-item">FAQ</a>
       </div>
-      <a href="/login.php" class="nav-cta">
-        <i class="bi bi-arrow-right-circle-fill me-1"></i> Get Started Free
-      </a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="/login.php" class="nav-cta d-none d-sm-inline-flex">
+          <i class="bi bi-arrow-right-circle-fill me-1"></i> Get Started Free
+        </a>
+        <button class="nav-hamburger d-md-none" id="hamburgerBtn" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </div>
 </nav>
@@ -818,6 +1102,118 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
   </div>
 </section>
 
+<!-- ══════════════════════ COMMERCE CLOUD FEATURE HIGHLIGHT ══════════════════════ -->
+<section class="section" id="commerce-cloud" style="padding:5rem 0">
+  <div class="container">
+    <!-- Section Header -->
+    <div class="text-center reveal">
+      <span class="section-badge" style="background:rgba(124,58,237,.15);border-color:rgba(167,139,250,.3);color:#A78BFA">
+        <i class="bi bi-cloud-fill"></i> Commerce Cloud — New
+      </span>
+      <h2 class="section-title">
+        Launch Your <span style="background:linear-gradient(135deg,#A78BFA,#22D3EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Ecommerce Store</span>
+      </h2>
+      <p class="section-sub mx-auto">Transform Stockora from an inventory system into a complete Commerce Operating System. Sell online without hiring developers or buying separate hosting.</p>
+    </div>
+
+    <!-- ── Main Commerce Cloud Card ── -->
+    <div class="reveal" style="margin-top:3rem;background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(6,182,212,.08));border:1px solid rgba(167,139,250,.25);border-radius:26px;padding:3rem;position:relative;overflow:hidden">
+      <!-- Background orbs -->
+      <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(124,58,237,.2),transparent 60%);pointer-events:none"></div>
+      <div style="position:absolute;bottom:-60px;left:10%;width:200px;height:200px;background:radial-gradient(circle,rgba(6,182,212,.15),transparent 60%);pointer-events:none"></div>
+
+      <div class="row g-5 align-items-center" style="position:relative;z-index:1">
+        <!-- Left: Text -->
+        <div class="col-lg-5">
+          <div style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(124,58,237,.15);border:1px solid rgba(167,139,250,.25);border-radius:30px;padding:.28rem .8rem;font-size:.68rem;font-weight:700;color:#A78BFA;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.85rem">
+            <i class="bi bi-cloud-fill"></i> Stockora Commerce Cloud
+          </div>
+          <h3 style="font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:900;color:#fff;letter-spacing:-.8px;line-height:1.15;margin-bottom:.9rem">
+            Your Inventory.<br>Your Online Store.<br>
+            <span style="background:linear-gradient(135deg,#A78BFA,#22D3EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">One Platform.</span>
+          </h3>
+          <p style="font-size:.9rem;color:rgba(226,232,240,.6);line-height:1.7;margin-bottom:1.5rem">
+            Products in Stockora automatically appear in your online store. Stock updates reflect instantly. Online orders land directly in your dashboard.
+          </p>
+          <!-- Benefits list -->
+          <?php
+          $ccBenefits = [
+            ['bi-check-circle-fill','#34D399','Launch store in 4 simple steps'],
+            ['bi-check-circle-fill','#34D399','20 enterprise premium themes'],
+            ['bi-check-circle-fill','#34D399','Custom domain or free subdomain'],
+            ['bi-check-circle-fill','#34D399','Real-time inventory sync'],
+            ['bi-check-circle-fill','#34D399','AI theme & product recommendations'],
+            ['bi-check-circle-fill','#34D399','Online orders in your dashboard'],
+          ];
+          foreach($ccBenefits as [$icon,$color,$text]):
+          ?>
+          <div style="display:flex;align-items:center;gap:.6rem;font-size:.84rem;color:rgba(255,255,255,.75);margin-bottom:.5rem">
+            <i class="bi <?= $icon ?>" style="color:<?= $color ?>;flex-shrink:0"></i> <?= $text ?>
+          </div>
+          <?php endforeach; ?>
+          <div style="margin-top:1.75rem;display:flex;gap:.85rem;flex-wrap:wrap">
+            <a href="/login.php" style="display:inline-flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.9rem;font-weight:800;padding:.8rem 1.75rem;border-radius:13px;text-decoration:none;box-shadow:0 6px 24px rgba(124,58,237,.45);transition:all .3s">
+              <i class="bi bi-rocket-takeoff-fill"></i> Launch Your Store
+            </a>
+            <a href="#demo" style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);font-size:.9rem;font-weight:600;padding:.8rem 1.5rem;border-radius:13px;text-decoration:none;border:1px solid rgba(255,255,255,.15)">
+              <i class="bi bi-play-fill"></i> See How It Works
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Feature Grid -->
+        <div class="col-lg-7">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem">
+            <?php
+            $ccFeats = [
+              ['bi-rocket-takeoff-fill','rgba(124,58,237,.18)','#A78BFA','4-Step Launch Wizard','Business info → Theme → Domain → Live. Go online in minutes with zero coding.'],
+              ['bi-palette-fill',       'rgba(236,72,153,.15)', '#F472B6','20 Premium Themes',  'Enterprise themes for Fashion, Electronics, Beauty, Grocery, Furniture & more.'],
+              ['bi-arrow-repeat',       'rgba(16,185,129,.15)', '#34D399','Real-time Sync',     'Every stock change in Stockora reflects instantly on your online storefront.'],
+              ['bi-globe2',             'rgba(6,182,212,.15)',  '#22D3EE','Custom Domain',      'Connect your own domain or use store.stockora.com — with free SSL included.'],
+              ['bi-bag-check-fill',     'rgba(14,165,233,.15)', '#38BDF8','Order Management',  'Online orders appear directly in your Stockora dashboard with full tracking.'],
+              ['bi-robot',              'rgba(244,114,182,.15)','#F472B6','AI Commerce Intelligence','AI analyzes your business and recommends what to publish, price & promote.'],
+            ];
+            foreach($ccFeats as [$icon,$bg,$color,$title,$desc]):
+            ?>
+            <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1.1rem;transition:all .3s" onmouseover="this.style.borderColor='rgba(139,92,246,.3)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='rgba(255,255,255,.08)';this.style.transform='translateY(0)'">
+              <div style="width:38px;height:38px;border-radius:10px;background:<?= $bg ?>;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:<?= $color ?>;margin-bottom:.7rem">
+                <i class="bi <?= $icon ?>"></i>
+              </div>
+              <div style="font-size:.85rem;font-weight:800;color:#fff;margin-bottom:.3rem"><?= $title ?></div>
+              <div style="font-size:.75rem;color:rgba(226,232,240,.5);line-height:1.5"><?= $desc ?></div>
+            </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4-Step Process Row ── -->
+    <div class="reveal" style="margin-top:2rem">
+      <div style="display:flex;gap:.75rem;overflow-x:auto;padding-bottom:.5rem">
+        <?php
+        $steps = [
+          ['1','bi-building','#7C3AED','Business Info','Store name, logo, contact details, and business category'],
+          ['2','bi-palette-fill','#EC4899','Choose Theme','Pick from 20 enterprise premium themes across 8 categories'],
+          ['3','bi-globe2','#06B6D4','Connect Domain','Free subdomain or your custom domain with SSL'],
+          ['4','bi-rocket-takeoff-fill','#10B981','Go Live!','Store launches instantly — start receiving online orders'],
+        ];
+        foreach($steps as [$num,$icon,$color,$title,$desc]):
+        ?>
+        <div style="flex:1;min-width:180px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:1.1rem;text-align:center">
+          <div style="width:40px;height:40px;border-radius:50%;background:<?= $color ?>22;border:2px solid <?= $color ?>44;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:<?= $color ?>;margin:0 auto .7rem">
+            <i class="bi <?= $icon ?>"></i>
+          </div>
+          <div style="font-size:.65rem;font-weight:800;color:rgba(255,255,255,.35);letter-spacing:.5px;margin-bottom:.3rem">STEP <?= $num ?></div>
+          <div style="font-size:.85rem;font-weight:800;color:#fff;margin-bottom:.3rem"><?= $title ?></div>
+          <div style="font-size:.73rem;color:rgba(226,232,240,.45);line-height:1.5"><?= $desc ?></div>
+        </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════════════════ STATS ══════════════════════ -->
 <section class="section" style="padding:3rem 0">
   <div class="container">
@@ -891,6 +1287,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Advanced Analytics</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Expense & Finance Tracking</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Daily Target Monitoring</div>
+          <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i><span style="color:#A78BFA;font-weight:700">Commerce Cloud</span> Store</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Priority Support</div>
           <a href="/login.php" class="price-btn price-btn-primary">Get Started Now</a>
         </div>
@@ -1008,7 +1405,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
 <!-- ══════════════════════ CTA BANNER ══════════════════════ -->
 <section class="section" style="padding:4rem 0">
   <div class="container">
-    <div class="reveal" style="background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.12));border:1px solid rgba(139,92,246,.25);border-radius:28px;padding:4rem 3rem;text-align:center;position:relative;overflow:hidden;">
+    <div class="reveal cta-banner-inner" style="background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.12));border:1px solid rgba(139,92,246,.25);border-radius:28px;padding:4rem 3rem;text-align:center;position:relative;overflow:hidden;">
       <div style="position:absolute;top:-80px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(124,58,237,.2),transparent 65%);pointer-events:none"></div>
       <div style="position:absolute;bottom:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(6,182,212,.15),transparent 65%);pointer-events:none"></div>
       <div style="position:relative;z-index:1">
@@ -1017,7 +1414,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
         </div>
         <h2 style="font-size:clamp(2rem,4vw,3.2rem);font-weight:900;color:#fff;letter-spacing:-1.5px;margin-bottom:1rem">Ready to Transform Your Business?</h2>
         <p style="font-size:1rem;color:rgba(226,232,240,.6);max-width:500px;margin:0 auto 2rem;line-height:1.7">Join 500+ shop owners who already use Stockora AI to run smarter, sell more, and grow faster.</p>
-        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <div class="cta-banner-btns" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
           <a href="/login.php" class="btn-hero-primary" style="font-size:1rem;padding:1rem 2.2rem">
             <i class="bi bi-rocket-takeoff-fill"></i> Start Free Trial — 7 Days
           </a>
@@ -1078,6 +1475,23 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+/* Mobile hamburger menu */
+var hamburgerBtn = document.getElementById('hamburgerBtn');
+var mobileMenu   = document.getElementById('mobileMenu');
+var mobileClose  = document.getElementById('mobileMenuClose');
+function openMobileMenu(){
+  mobileMenu.classList.add('open');
+  hamburgerBtn.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMobileMenu(){
+  mobileMenu.classList.remove('open');
+  hamburgerBtn.classList.remove('open');
+  document.body.style.overflow='';
+}
+if(hamburgerBtn) hamburgerBtn.addEventListener('click', openMobileMenu);
+if(mobileClose)  mobileClose.addEventListener('click', closeMobileMenu);
+
 /* Navbar scroll effect */
 var navbar = document.getElementById('navbar');
 window.addEventListener('scroll', function() {

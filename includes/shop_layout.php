@@ -247,6 +247,22 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
       <i class="bi bi-robot nav-icon" style="color:#a78bfa;"></i>AI Smart Lab
       <span class="nav-badge" style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);font-size:.55rem;padding:.1rem .38rem;border-radius:20px;">AI</span>
     </a>
+
+    <div class="nav-section-label" style="color:rgba(167,139,250,.5)!important">Commerce Cloud</div>
+    <a href="/shop/commerce_cloud.php" class="nav-item-link <?= $activePage==='commerce_cloud'?'active':'' ?>" style="<?= $activePage==='commerce_cloud'?'':'background:rgba(124,58,237,.04)!important;' ?>">
+      <i class="bi bi-cloud-fill nav-icon" style="color:#A78BFA;"></i>Commerce Cloud
+      <span class="nav-badge" style="background:linear-gradient(135deg,#7C3AED,#06B6D4);font-size:.5rem;padding:.1rem .38rem;border-radius:20px;letter-spacing:.3px">NEW</span>
+    </a>
+    <a href="/shop/store_wizard.php" class="nav-item-link <?= $activePage==='store_wizard'?'active':'' ?>">
+      <i class="bi bi-rocket-takeoff-fill nav-icon" style="color:#8B5CF6;"></i>Store Wizard
+    </a>
+    <a href="/shop/theme_marketplace.php" class="nav-item-link <?= $activePage==='theme_marketplace'?'active':'' ?>">
+      <i class="bi bi-palette-fill nav-icon" style="color:#EC4899;"></i>Theme Marketplace
+    </a>
+    <a href="/shop/online_orders.php" class="nav-item-link <?= $activePage==='online_orders'?'active':'' ?>">
+      <i class="bi bi-bag-check-fill nav-icon" style="color:#22D3EE;"></i>Online Orders
+    </a>
+
     <div class="nav-section-label">Alerts &amp; Data</div>
     <a href="/shop/reorder_alerts.php" class="nav-item-link <?= $activePage==='reorder_alerts'?'active':'' ?>">
       <i class="bi bi-bell-fill nav-icon"></i>Reorder Alerts
