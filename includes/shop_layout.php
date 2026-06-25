@@ -311,7 +311,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 <div class="main-content">
 
   <!-- TOPBAR -->
-  <header class="topbar" style="position:relative;">
+  <header class="topbar">
     <button class="topbar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle menu">
       <i class="bi bi-list"></i>
     </button>

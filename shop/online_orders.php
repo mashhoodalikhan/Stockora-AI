@@ -232,7 +232,6 @@ shopHeader($pageTitle, 'online_orders');
 }
 </style>
 
-<div class="page-content">
 <div class="container-fluid px-3 px-md-4">
 
   <!-- ══ PAGE HEADER ══ -->
@@ -423,6 +422,5 @@ shopHeader($pageTitle, 'online_orders');
   </div>
 
 </div><!-- /container -->
-</div><!-- /page-content -->
 
 <?php shopFooter(); ?>

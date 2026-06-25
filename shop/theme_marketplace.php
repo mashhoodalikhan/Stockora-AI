@@ -467,7 +467,6 @@ shopHeader($pageTitle, 'theme_marketplace');
   </div>
 </div>
 
-<div class="page-content">
 <div class="container-fluid px-3 px-md-4">
 
   <!-- ══ PAGE HEADER ══ -->
@@ -642,7 +641,6 @@ shopHeader($pageTitle, 'theme_marketplace');
   </div><!-- /themes-grid -->
 
 </div><!-- /container -->
-</div><!-- /page-content -->
 
 <script>
 /* ── All themes data for modal ── */

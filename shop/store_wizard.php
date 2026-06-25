@@ -293,7 +293,6 @@ shopHeader($pageTitle, 'store_wizard');
   </div>
 </div>
 
-<div class="page-content">
 <div class="container-fluid px-3 px-md-4">
 <div class="wizard-outer">
 
@@ -636,7 +635,6 @@ shopHeader($pageTitle, 'store_wizard');
   </div><!-- /wizard-card -->
 </div><!-- /wizard-outer -->
 </div><!-- /container -->
-</div><!-- /page-content -->
 
 <script>
 var currentStep = 1;

@@ -48,7 +48,6 @@ body {
   ) !important;
   border-right: 1px solid rgba(139,92,246,.15) !important;
   box-shadow: 4px 0 32px rgba(0,0,0,.5) !important;
-  position: relative;
 }
 .sidebar::after {
   content: '';

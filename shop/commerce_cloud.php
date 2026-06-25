@@ -270,7 +270,6 @@ shopHeader($pageTitle);
 }
 </style>
 
-<div class="page-content">
 <div class="container-fluid px-3 px-md-4">
 
   <!-- ══ PAGE HEADER ══ -->
@@ -565,6 +564,5 @@ shopHeader($pageTitle);
   <?php endif; ?>
 
 </div><!-- /container -->
-</div><!-- /page-content -->
 
 <?php shopFooter(); ?>
