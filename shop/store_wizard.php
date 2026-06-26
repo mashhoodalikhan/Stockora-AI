@@ -1,7 +1,8 @@
 <?php
 require_once '../includes/functions.php';
-requireShopLogin();
-$shopId   = $_SESSION['shop_id']   ?? 1;
+requireShop();
+require_once '../includes/shop_layout.php';
+$shopId   = (int)$_SESSION['shop_id'];
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
 $pageTitle = 'Store Launch Wizard';
 
