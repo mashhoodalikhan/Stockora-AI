@@ -30,13 +30,13 @@ shopHeader($pageTitle, 'commerce_cloud');
   --cc-gold:   #F59E0B;
   --cc-green:  #10B981;
   --cc-pink:   #EC4899;
-  --cc-glass:  rgba(255,255,255,.04);
+  --cc-glass:  #0d1526;
   --cc-border: rgba(14,206,206,.12);
 }
 
 /* ── Page Header ── */
 .cc-header {
-  background: linear-gradient(135deg, rgba(124,58,237,.12), rgba(6,182,212,.08));
+  background: linear-gradient(135deg, rgba(124,58,237,.25), rgba(6,182,212,.15));
   border: 1px solid rgba(14,206,206,.15);
   border-radius: 20px;
   padding: 2rem 2.25rem;
@@ -91,7 +91,7 @@ shopHeader($pageTitle, 'commerce_cloud');
   border: 1px solid rgba(239,68,68,.25);
 }
 .ssb-online {
-  background: linear-gradient(135deg, rgba(16,185,129,.1), rgba(6,182,212,.07));
+  background: linear-gradient(135deg, rgba(16,185,129,.1), rgba(6,182,212,.13));
   border: 1px solid rgba(16,185,129,.25);
 }
 .ssb-dot {
@@ -131,7 +131,7 @@ shopHeader($pageTitle, 'commerce_cloud');
   padding: .15rem .5rem; border-radius: 20px;
 }
 .cc-metric-change.up   { color: #34D399; background: rgba(16,185,129,.12); }
-.cc-metric-change.zero { color: var(--text2); background: rgba(255,255,255,.06); }
+.cc-metric-change.zero { color: var(--text2); background: #111f35; }
 
 /* ── Feature Cards Grid ── */
 .cc-features-grid {
@@ -203,7 +203,7 @@ shopHeader($pageTitle, 'commerce_cloud');
   display: flex; align-items: flex-start; gap: .9rem;
   transition: all .25s;
 }
-.ai-rec-card:hover { border-color: rgba(236,72,153,.35); background: rgba(236,72,153,.04); }
+.ai-rec-card:hover { border-color: rgba(236,72,153,.35); background: rgba(236,72,153,.1); }
 .ai-rec-icon {
   width: 38px; height: 38px; border-radius: 10px;
   background: rgba(236,72,153,.15);
@@ -238,7 +238,7 @@ shopHeader($pageTitle, 'commerce_cloud');
   width: 28px; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-size: .75rem; font-weight: 800; margin: 0 auto .5rem;
-  background: rgba(255,255,255,.08); color: var(--text2);
+  background: #111e34; color: var(--text2);
 }
 .step-pill.done .step-num    { background: rgba(16,185,129,.2); color: #34D399; }
 .step-pill.current .step-num { background: rgba(124,58,237,.25); color: #A78BFA; }
@@ -455,7 +455,7 @@ shopHeader($pageTitle, 'commerce_cloud');
       <!-- AI Commerce Intelligence Panel -->
       <div class="mb-4">
         <div class="cc-section-title"><i class="bi bi-robot"></i> AI Commerce Intelligence</div>
-        <div style="background:rgba(236,72,153,.05);border:1px solid rgba(236,72,153,.15);border-radius:14px;padding:1rem 1.15rem;margin-bottom:1rem">
+        <div style="background:rgba(236,72,153,.18);border:1px solid rgba(236,72,153,.15);border-radius:14px;padding:1rem 1.15rem;margin-bottom:1rem">
           <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem">
             <div style="width:8px;height:8px;border-radius:50%;background:#F472B6;animation:pulseDot 2s ease-in-out infinite"></div>
             <span style="font-size:.72rem;font-weight:700;color:#F472B6;letter-spacing:.5px;text-transform:uppercase">AI Analysis Active</span>
@@ -510,7 +510,7 @@ shopHeader($pageTitle, 'commerce_cloud');
           <a href="/shop/online_orders.php" class="btn" style="background:rgba(6,182,212,.1);color:#22D3EE;border:1px solid rgba(6,182,212,.2);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
             <i class="bi bi-bag-check-fill"></i> View Online Orders
           </a>
-          <a href="/shop/inventory.php" class="btn" style="background:rgba(255,255,255,.05);color:var(--text2);border:1px solid rgba(255,255,255,.1);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
+          <a href="/shop/inventory.php" class="btn" style="background:#0f1a2e;color:var(--text2);border:1px solid rgba(14,206,206,.14);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
             <i class="bi bi-box-seam"></i> Manage Products
           </a>
         </div>
@@ -532,7 +532,7 @@ shopHeader($pageTitle, 'commerce_cloud');
           ];
           foreach($advantages as [$icon,$color,$label]):
           ?>
-          <div style="display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:rgba(255,255,255,.7);padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.05)">
+          <div style="display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:rgba(255,255,255,.7);padding:.35rem 0;border-bottom:1px solid rgba(14,206,206,.1)">
             <i class="bi <?= $icon ?>" style="color:<?= $color ?>;flex-shrink:0"></i>
             <?= $label ?>
           </div>

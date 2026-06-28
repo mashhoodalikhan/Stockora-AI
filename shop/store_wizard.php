@@ -30,7 +30,7 @@ shopHeader($pageTitle, 'store_wizard');
   --wz-violet: #8B5CF6;
   --wz-teal:   #06B6D4;
   --wz-green:  #10B981;
-  --wz-glass:  rgba(255,255,255,.04);
+  --wz-glass:  #0d1526;
   --wz-border: rgba(14,206,206,.12);
 }
 
@@ -51,7 +51,7 @@ shopHeader($pageTitle, 'store_wizard');
 .wiz-step-item:not(:last-child)::after {
   content: '';
   position: absolute; top: 22px; left: 50%; width: 100%; height: 2px;
-  background: rgba(255,255,255,.08);
+  background: #111e34;
   z-index: 0;
 }
 .wiz-step-item.done:not(:last-child)::after   { background: linear-gradient(90deg, var(--wz-green), var(--wz-teal)); }
@@ -61,7 +61,7 @@ shopHeader($pageTitle, 'store_wizard');
   display: flex; align-items: center; justify-content: center;
   font-size: .9rem; font-weight: 800; position: relative; z-index: 1;
   border: 2px solid rgba(255,255,255,.1);
-  background: rgba(255,255,255,.06); color: var(--text2);
+  background: #111f35; color: var(--text2);
   transition: all .35s;
 }
 .wiz-step-item.done   .wiz-circle { background: linear-gradient(135deg,#10B981,#34D399); border-color: #34D399; color: #fff; }
@@ -75,10 +75,10 @@ shopHeader($pageTitle, 'store_wizard');
 
 /* ── Wizard Card ── */
 .wizard-card {
-  background: rgba(10,8,35,.7);
+  background: #080c1e;
   border: 1px solid var(--wz-border);
   border-radius: 22px; padding: 2.25rem;
-  backdrop-filter: blur(16px);
+  
 }
 .wizard-step-panel { display: none; }
 .wizard-step-panel.active { display: block; animation: wStepIn .35s ease; }
@@ -86,7 +86,7 @@ shopHeader($pageTitle, 'store_wizard');
 
 .wiz-step-badge {
   display: inline-flex; align-items: center; gap: .4rem;
-  background: rgba(124,58,237,.12); border: 1px solid rgba(167,139,250,.2);
+  background: rgba(124,58,237,.25); border: 1px solid rgba(167,139,250,.2);
   border-radius: 30px; padding: .25rem .8rem;
   font-size: .67rem; font-weight: 700; color: #A78BFA;
   letter-spacing: .5px; text-transform: uppercase; margin-bottom: .6rem;
@@ -100,8 +100,8 @@ shopHeader($pageTitle, 'store_wizard');
   color: rgba(255,255,255,.75); margin-bottom: .45rem;
 }
 .wiz-input, .wiz-textarea, .wiz-select {
-  width: 100%; background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.1);
+  width: 100%; background: #111f35;
+  border: 1px solid rgba(14,206,206,.18);
   border-radius: 11px; padding: .7rem 1rem;
   color: rgba(255,255,255,.88); font-size: .88rem;
   font-family: 'Inter', sans-serif;
@@ -109,7 +109,7 @@ shopHeader($pageTitle, 'store_wizard');
 }
 .wiz-input:focus, .wiz-textarea:focus, .wiz-select:focus {
   border-color: rgba(124,58,237,.5);
-  box-shadow: 0 0 0 3px rgba(124,58,237,.12);
+  box-shadow: 0 0 0 3px rgba(124,58,237,.25);
   background: rgba(124,58,237,.07);
 }
 .wiz-textarea { resize: vertical; min-height: 90px; }
@@ -196,7 +196,7 @@ shopHeader($pageTitle, 'store_wizard');
 /* ── Launch Panel ── */
 .launch-checklist-item {
   display: flex; align-items: center; gap: .75rem;
-  padding: .7rem 0; border-bottom: 1px solid rgba(255,255,255,.05);
+  padding: .7rem 0; border-bottom: 1px solid rgba(14,206,206,.10);
   font-size: .84rem; color: rgba(255,255,255,.75);
 }
 .launch-checklist-item:last-child { border-bottom: none; }
@@ -228,8 +228,8 @@ shopHeader($pageTitle, 'store_wizard');
   gap: 1rem;
 }
 .wiz-btn-back {
-  background: rgba(255,255,255,.07); color: rgba(255,255,255,.7);
-  border: 1px solid rgba(255,255,255,.12); border-radius: 11px;
+  background: #0f1d32; color: rgba(255,255,255,.7);
+  border: 1px solid rgba(14,206,206,.20); border-radius: 11px;
   padding: .7rem 1.5rem; font-size: .88rem; font-weight: 700;
   cursor: pointer; display: flex; align-items: center; gap: .5rem;
   transition: all .25s;
@@ -563,7 +563,7 @@ shopHeader($pageTitle, 'store_wizard');
       <p class="wiz-step-sub">Everything looks great! Review your store setup and launch when ready.</p>
 
       <!-- Summary Card -->
-      <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1.4rem;margin-bottom:1.5rem">
+      <div style="background:#0a1020;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:1.4rem;margin-bottom:1.5rem">
         <div style="font-size:.78rem;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:1rem">Store Summary</div>
         <div class="row g-3">
           <div class="col-6">
@@ -613,13 +613,13 @@ shopHeader($pageTitle, 'store_wizard');
       </div>
 
       <!-- Terms notice -->
-      <div style="font-size:.77rem;color:var(--text2);margin-bottom:1.5rem;line-height:1.6;padding:.8rem 1rem;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid rgba(255,255,255,.06)">
+      <div style="font-size:.77rem;color:var(--text2);margin-bottom:1.5rem;line-height:1.6;padding:.8rem 1rem;background:#0a1020;border-radius:10px;border:1px solid rgba(255,255,255,.06)">
         <i class="bi bi-info-circle me-1" style="color:#A78BFA"></i>
         By launching your store, you agree to Stockora's Commerce Cloud Terms of Service. Your store will be live within seconds. You can customize it further from Commerce Cloud settings.
       </div>
 
       <!-- LAUNCH BUTTON -->
-      <button class="launch-final-btn" onclick="launchStore()">
+      <button class="launch-final-btn" id="launchBtn" onclick="launchStore()">
         <i class="bi bi-rocket-takeoff-fill"></i> Launch My Store Now
       </button>
 
@@ -750,12 +750,17 @@ function previewLogo(input) {
 
 // ── Store Launch ──
 function launchStore() {
-  var btn = document.querySelector('.launch-final-btn');
-  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span> Launching...';
+  var btn = document.getElementById('launchBtn');
+  if (!btn) return;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span> Launching Your Store...';
   btn.disabled = true;
+  btn.style.opacity = '0.85';
 
   setTimeout(function() {
-    document.getElementById('launchSuccessOverlay').classList.add('show');
+    var overlay = document.getElementById('launchSuccessOverlay');
+    if (overlay) {
+      overlay.classList.add('show');
+    }
   }, 1800);
 }
 

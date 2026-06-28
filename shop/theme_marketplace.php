@@ -230,13 +230,13 @@ shopHeader($pageTitle, 'theme_marketplace');
   --tm-violet: #8B5CF6;
   --tm-teal:   #06B6D4;
   --tm-pink:   #EC4899;
-  --tm-glass:  rgba(255,255,255,.04);
+  --tm-glass:  #0d1526;
   --tm-border: rgba(14,206,206,.12);
 }
 
 /* ── Page header ── */
 .tm-header {
-  background: linear-gradient(135deg, rgba(124,58,237,.1), rgba(6,182,212,.07));
+  background: linear-gradient(135deg, rgba(124,58,237,.1), rgba(6,182,212,.13));
   border: 1px solid rgba(14,206,206,.15);
   border-radius: 20px; padding: 2rem 2.25rem;
   margin-bottom: 1.75rem; position: relative; overflow: hidden;
@@ -253,7 +253,7 @@ shopHeader($pageTitle, 'theme_marketplace');
   flex-wrap: wrap; margin-bottom: 1.75rem;
 }
 .tm-filter-btn {
-  background: var(--tm-glass); border: 1px solid rgba(255,255,255,.1);
+  background: var(--tm-glass); border: 1px solid rgba(14,206,206,.18);
   border-radius: 30px; padding: .35rem .95rem;
   font-size: .78rem; font-weight: 700; color: var(--text2);
   cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: .35rem;
@@ -322,7 +322,7 @@ shopHeader($pageTitle, 'theme_marketplace');
 }
 .theme-product-card {
   border-radius: 5px; aspect-ratio: 1;
-  background: rgba(255,255,255,.08);
+  background: #111e34;
 }
 
 /* Badges on preview */
@@ -378,8 +378,8 @@ shopHeader($pageTitle, 'theme_marketplace');
 .theme-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .85rem; }
 .theme-tag {
   font-size: .65rem; font-weight: 700; padding: .15rem .5rem;
-  border-radius: 20px; background: rgba(255,255,255,.06);
-  color: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px; background: #111f35;
+  color: rgba(255,255,255,.55); border: 1px solid rgba(14,206,206,.16);
 }
 
 /* Rating */
@@ -419,7 +419,7 @@ shopHeader($pageTitle, 'theme_marketplace');
 /* Theme Modal Preview */
 .theme-modal-overlay {
   display: none; position: fixed; inset: 0; z-index: 9999;
-  background: rgba(5,5,21,.92); backdrop-filter: blur(16px);
+  background: rgba(5,5,21,.92); 
   overflow-y: auto; padding: 2rem 1rem;
 }
 .theme-modal-overlay.show { display: flex; align-items: flex-start; justify-content: center; }
@@ -477,7 +477,7 @@ shopHeader($pageTitle, 'theme_marketplace');
         <a href="/shop/commerce_cloud.php" style="color:var(--text2);text-decoration:none;font-size:.78rem;display:inline-flex;align-items:center;gap:.35rem;margin-bottom:.6rem">
           <i class="bi bi-arrow-left"></i> Commerce Cloud
         </a>
-        <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.2);border-radius:30px;padding:.25rem .8rem;font-size:.67rem;font-weight:700;color:#A78BFA;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.5rem">
+        <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(124,58,237,.25);border:1px solid rgba(167,139,250,.2);border-radius:30px;padding:.25rem .8rem;font-size:.67rem;font-weight:700;color:#A78BFA;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.5rem">
           <i class="bi bi-palette-fill"></i> Theme Marketplace
         </div>
         <h1 style="font-size:1.65rem;font-weight:900;color:#fff;letter-spacing:-.7px;margin:0">

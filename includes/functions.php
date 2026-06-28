@@ -485,10 +485,14 @@ function getProductEngineData(int $shopId): array {
             ? (($p['retail_price'] - $p['company_price']) / $p['retail_price'] * 100)
             : 0;
         // Composite score: 40% revenue share + 30% frequency + 20% margin + 10% recent velocity
-        $revScore      = ($p['rev_30d'] / $maxRev) * 40;
-        $freqScore     = ($p['qty_30d'] / $maxQty) * 30;
-        $marginScore   = min($margin / 40, 1) * 20;  // 40% margin = full 20pts
-        $velocityScore = $p['qty_30d'] > 0 ? (min($p['qty_7d'] / ($p['qty_30d'] / 4), 1.5)) * 10 : 0; // recent vs avg
+        $safeMaxRev    = $maxRev  > 0 ? $maxRev  : 1;
+        $safeMaxQty    = $maxQty  > 0 ? $maxQty  : 1;
+        $revScore      = ((float)$p['rev_30d'] / $safeMaxRev) * 40;
+        $freqScore     = ((float)$p['qty_30d'] / $safeMaxQty) * 30;
+        $marginScore   = $margin != 0 ? min($margin / 40, 1) * 20 : 0;
+        $qty30f        = (float)$p['qty_30d'];
+        $qty30div4     = $qty30f > 0 ? $qty30f / 4 : 0;
+        $velocityScore = $qty30div4 > 0 ? (min((float)$p['qty_7d'] / $qty30div4, 1.5)) * 10 : 0;
         $score         = $revScore + $freqScore + $marginScore + $velocityScore;
 
         // Tags

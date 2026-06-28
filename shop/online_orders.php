@@ -24,7 +24,7 @@ shopHeader($pageTitle, 'online_orders');
   --oo-green:  #10B981;
   --oo-gold:   #F59E0B;
   --oo-red:    #EF4444;
-  --oo-glass:  rgba(255,255,255,.04);
+  --oo-glass:  #0d1526;
   --oo-border: rgba(14,206,206,.12);
 }
 
@@ -59,7 +59,7 @@ shopHeader($pageTitle, 'online_orders');
 }
 .ost-tab {
   background: var(--oo-glass);
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid rgba(14,206,206,.16);
   border-radius: 30px; padding: .38rem 1rem;
   font-size: .78rem; font-weight: 700; color: var(--text2);
   cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: .4rem;
@@ -82,8 +82,8 @@ shopHeader($pageTitle, 'online_orders');
 }
 .oo-search {
   flex: 1; min-width: 200px;
-  background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.1);
+  background: #111f35;
+  border: 1px solid rgba(14,206,206,.18);
   border-radius: 11px; padding: .6rem 1rem;
   color: rgba(255,255,255,.85); font-size: .85rem;
   display: flex; align-items: center; gap: .6rem;
@@ -116,7 +116,7 @@ shopHeader($pageTitle, 'online_orders');
 }
 .orders-table td {
   padding: .9rem 1rem;
-  border-bottom: 1px solid rgba(255,255,255,.04);
+  border-bottom: 1px solid rgba(14,206,206,.10);
   color: rgba(255,255,255,.78);
   vertical-align: middle;
 }
@@ -150,8 +150,8 @@ shopHeader($pageTitle, 'online_orders');
 
 /* Action buttons */
 .tbl-action {
-  background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.1);
+  background: #111f35;
+  border: 1px solid rgba(14,206,206,.18);
   color: rgba(255,255,255,.6);
   border-radius: 7px; padding: .28rem .65rem;
   font-size: .72rem; font-weight: 700;
@@ -195,7 +195,7 @@ shopHeader($pageTitle, 'online_orders');
   font-size: .72rem; font-weight: 800; color: rgba(255,255,255,.4);
   text-transform: uppercase; letter-spacing: .6px;
   margin: 1.25rem 0 .75rem;
-  padding-bottom: .5rem; border-bottom: 1px solid rgba(255,255,255,.06);
+  padding-bottom: .5rem; border-bottom: 1px solid rgba(14,206,206,.10);
 }
 
 /* Timeline */
@@ -344,7 +344,7 @@ shopHeader($pageTitle, 'online_orders');
       <!-- What happens after launch preview -->
       <div style="margin-top:3rem;max-width:700px;margin-left:auto;margin-right:auto">
         <div style="font-size:.78rem;font-weight:800;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.6px;margin-bottom:1rem">What you'll see after launch</div>
-        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden">
+        <div style="background:#0a1020;border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden">
           <table class="orders-table" style="opacity:.4">
             <thead>
               <tr>
