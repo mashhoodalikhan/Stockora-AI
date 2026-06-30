@@ -6,15 +6,83 @@ $shopId   = (int)$_SESSION['shop_id'];
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
 $pageTitle = 'Store Launch Wizard';
 
+// Load saved store settings from DB
+$db = getDB();
+$savedSettings = [];
+$ssRows = $db->prepare("SELECT setting_key, setting_value FROM settings WHERE shop_id=? AND setting_key LIKE 'store_%'");
+$ssRows->execute([$shopId]);
+foreach ($ssRows->fetchAll(PDO::FETCH_ASSOC) as $r) {
+    $savedSettings[$r['setting_key']] = $r['setting_value'];
+}
+$savedTheme    = $savedSettings['store_theme']    ?? '';
+$savedThemeId  = $savedSettings['store_theme_id'] ?? '';
+$alreadyLaunched = !empty($savedSettings['store_launched']) && $savedSettings['store_launched'] === '1';
+
 // Handle AJAX form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['wizard_action'])) {
     header('Content-Type: application/json');
     $action = $_POST['wizard_action'];
-    if ($action === 'save_step') {
-        echo json_encode(['success' => true, 'message' => 'Step saved successfully']);
-    } elseif ($action === 'launch_store') {
-        echo json_encode(['success' => true, 'message' => 'Store launched! Redirecting...', 'redirect' => '/shop/commerce_cloud.php']);
+
+    if ($action === 'launch_store') {
+        $db = getDB();
+
+        // Collect wizard data
+        $storeName    = sanitize($_POST['store_name']    ?? ($shopName));
+        $category     = sanitize($_POST['category']      ?? 'general');
+        $description  = sanitize($_POST['description']   ?? '');
+        $phone        = sanitize($_POST['phone']         ?? '');
+        $whatsapp     = sanitize($_POST['whatsapp']      ?? '');
+        $city         = sanitize($_POST['city']          ?? '');
+        $theme        = sanitize($_POST['theme']         ?? 'Tech Pro');
+        $domainType   = sanitize($_POST['domain_type']   ?? 'stockora');
+        $customDomain = sanitize($_POST['custom_domain'] ?? '');
+        $facebook     = sanitize($_POST['facebook']      ?? '');
+        $instagram    = sanitize($_POST['instagram']     ?? '');
+
+        // Build store URL
+        if ($domainType === 'custom' && $customDomain) {
+            $storeUrl = 'https://' . ltrim($customDomain, 'https://');
+        } else {
+            $slug = strtolower(preg_replace('/[^a-z0-9-]/', '', str_replace(' ', '-', strtolower($storeName))));
+            $slug = $slug ?: 'shop-' . $shopId;
+            $storeUrl = 'https://store.stockora.com/' . $slug;
+        }
+
+        // Helper: upsert a setting
+        $upsert = function($key, $value) use ($db, $shopId) {
+            $existing = $db->prepare("SELECT id FROM settings WHERE shop_id=? AND setting_key=?")->execute([$shopId, $key]);
+            $row = $db->prepare("SELECT id FROM settings WHERE shop_id=? AND setting_key=?")->execute([$shopId, $key]) ? null : null;
+            // Use INSERT ... ON DUPLICATE KEY or just delete+insert for reliability
+            $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key=?")->execute([$shopId, $key]);
+            $db->prepare("INSERT INTO settings (shop_id, setting_key, setting_value, created_at, updated_at) VALUES (?,?,?,NOW(),NOW())")->execute([$shopId, $key, $value]);
+        };
+
+        $upsert('store_launched',     '1');
+        $upsert('store_url',          $storeUrl);
+        $upsert('store_name',         $storeName);
+        $upsert('store_theme',        $theme);
+        $upsert('store_category',     $category);
+        $upsert('store_description',  $description);
+        $upsert('store_phone',        $phone);
+        $upsert('store_whatsapp',     $whatsapp);
+        $upsert('store_city',         $city);
+        $upsert('store_facebook',     $facebook);
+        $upsert('store_instagram',    $instagram);
+        $upsert('store_domain_type',  $domainType);
+        $upsert('store_launched_at',  date('Y-m-d H:i:s'));
+
+        echo json_encode([
+            'success'   => true,
+            'message'   => 'Store launched successfully!',
+            'store_url' => $storeUrl,
+            'store_name'=> $storeName,
+            'theme'     => $theme,
+        ]);
+        exit;
     }
+
+    // Generic step save
+    echo json_encode(['success' => true, 'message' => 'Saved']);
     exit;
 }
 
@@ -280,10 +348,18 @@ shopHeader($pageTitle, 'store_wizard');
 <!-- Launch Success Overlay -->
 <div class="launch-success" id="launchSuccessOverlay">
   <div class="success-emoji">🚀</div>
-  <h2 style="font-size:2rem;font-weight:900;color:#fff;letter-spacing:-.8px;margin-bottom:.75rem">Your Store is Live!</h2>
-  <p style="font-size:1rem;color:var(--text2);max-width:420px;line-height:1.65;margin-bottom:2rem">
-    Congratulations! Your ecommerce store has been launched. Start publishing products to go live instantly.
+  <h2 style="font-size:2rem;font-weight:900;color:#fff;letter-spacing:-.8px;margin-bottom:.35rem">
+    <span id="liveStoreName">Your Store</span> is Live!
+  </h2>
+  <p style="font-size:.95rem;color:var(--text2);max-width:420px;line-height:1.65;margin-bottom:.75rem">
+    Congratulations! Your ecommerce store has been launched successfully.
   </p>
+  <div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:.85rem 1.25rem;margin-bottom:1.75rem;max-width:400px;width:100%">
+    <div style="font-size:.7rem;color:#34D399;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem"><i class="bi bi-globe2 me-1"></i>Your Store URL</div>
+    <a id="liveStoreUrl" href="#" target="_blank" style="font-size:.9rem;font-weight:700;color:#fff;word-break:break-all;text-decoration:none">
+      store.stockora.com/your-store
+    </a>
+  </div>
   <div style="display:flex;flex-direction:column;gap:.75rem;width:100%;max-width:320px">
     <a href="/shop/commerce_cloud.php" class="launch-final-btn" style="text-decoration:none">
       <i class="bi bi-cloud-fill"></i> Go to Commerce Cloud
@@ -639,7 +715,7 @@ shopHeader($pageTitle, 'store_wizard');
 
 <script>
 var currentStep = 1;
-var selectedTheme = 'Tech Pro';
+var selectedTheme = '<?= htmlspecialchars(addslashes($savedTheme ?: 'Tech Pro')) ?>';
 var selectedDomain = 'stockora';
 
 // ── Wizard Navigation ──
@@ -748,25 +824,103 @@ function previewLogo(input) {
   }
 }
 
-// ── Store Launch ──
+// ── Store Launch (Real AJAX) ──
 function launchStore() {
   var btn = document.getElementById('launchBtn');
   if (!btn) return;
+
+  // Collect data from wizard fields
+  var storeName   = (document.getElementById('storeName')   || {value:''}).value.trim();
+  var category    = (document.getElementById('bizCategory') || {value:''}).value;
+  var description = (document.getElementById('storeDesc')   || {value:''}).value.trim();
+  var phone       = (document.getElementById('contactPhone')|| {value:''}).value.trim();
+  var whatsapp    = (document.getElementById('whatsappNum') || {value:''}).value.trim();
+  var city        = (document.getElementById('storeCity')   || {value:''}).value.trim();
+  var customDom   = (document.getElementById('customDomainVal') || {value:''}).value.trim();
+
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span> Launching Your Store...';
-  btn.disabled = true;
+  btn.disabled  = true;
   btn.style.opacity = '0.85';
 
-  setTimeout(function() {
-    var overlay = document.getElementById('launchSuccessOverlay');
-    if (overlay) {
-      overlay.classList.add('show');
+  var formData = new URLSearchParams();
+  formData.append('wizard_action',  'launch_store');
+  formData.append('store_name',     storeName || '<?= htmlspecialchars(addslashes($shopName)) ?>');
+  formData.append('category',       category);
+  formData.append('description',    description);
+  formData.append('phone',          phone);
+  formData.append('whatsapp',       whatsapp);
+  formData.append('city',           city);
+  formData.append('theme',          selectedTheme || 'Tech Pro');
+  formData.append('domain_type',    selectedDomain || 'stockora');
+  formData.append('custom_domain',  customDom);
+  formData.append('facebook',       '');
+  formData.append('instagram',      '');
+
+  fetch(window.location.pathname, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formData.toString()
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      // Show real store URL in overlay
+      var urlEl = document.getElementById('liveStoreUrl');
+      if (urlEl && data.store_url) {
+        urlEl.textContent = data.store_url;
+        urlEl.href = data.store_url;
+      }
+      var nameEl = document.getElementById('liveStoreName');
+      if (nameEl && data.store_name) nameEl.textContent = data.store_name;
+
+      var overlay = document.getElementById('launchSuccessOverlay');
+      if (overlay) overlay.classList.add('show');
+    } else {
+      btn.innerHTML = '<i class="bi bi-rocket-takeoff-fill"></i> Launch My Store Now';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      alert('Launch failed: ' + (data.message || 'Unknown error'));
     }
-  }, 1800);
+  })
+  .catch(function(err) {
+    btn.innerHTML = '<i class="bi bi-rocket-takeoff-fill"></i> Launch My Store Now';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    console.error('Launch error:', err);
+    alert('Network error. Please try again.');
+  });
 }
 
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
   updateWizard();
+
+  // Pre-select saved theme if available
+  var savedThemeName = '<?= htmlspecialchars(addslashes($savedTheme)) ?>';
+  if (savedThemeName) {
+    document.querySelectorAll('.theme-mini-card').forEach(function(c) {
+      if (c.getAttribute('data-theme') === savedThemeName) {
+        document.querySelectorAll('.theme-mini-card').forEach(function(x){ x.classList.remove('selected'); });
+        c.classList.add('selected');
+      }
+    });
+    var disp = document.getElementById('themeNameDisplay');
+    if (disp) disp.textContent = savedThemeName;
+  }
+
+  // Also load from sessionStorage as fallback
+  var sst = sessionStorage.getItem('selectedTheme');
+  if (sst && !savedThemeName) {
+    selectedTheme = sst;
+    document.querySelectorAll('.theme-mini-card').forEach(function(c) {
+      if (c.getAttribute('data-theme') === sst) {
+        document.querySelectorAll('.theme-mini-card').forEach(function(x){ x.classList.remove('selected'); });
+        c.classList.add('selected');
+      }
+    });
+    var disp2 = document.getElementById('themeNameDisplay');
+    if (disp2) disp2.textContent = sst;
+  }
 });
 </script>
 

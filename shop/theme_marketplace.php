@@ -6,7 +6,36 @@ $shopId   = (int)$_SESSION['shop_id'];
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
 $pageTitle = 'Theme Marketplace';
 
+// Handle AJAX theme save
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save_theme') {
+    header('Content-Type: application/json');
+    $db       = getDB();
+    $themeName = sanitize($_POST['theme_name'] ?? '');
+    $themeId   = sanitize($_POST['theme_id']   ?? '');
+    if ($themeName) {
+        $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='store_theme'")->execute([$shopId]);
+        $db->prepare("INSERT INTO settings (shop_id, setting_key, setting_value, created_at, updated_at) VALUES (?,?,?,NOW(),NOW())")->execute([$shopId, 'store_theme', $themeName]);
+        if ($themeId) {
+            $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='store_theme_id'")->execute([$shopId]);
+            $db->prepare("INSERT INTO settings (shop_id, setting_key, setting_value, created_at, updated_at) VALUES (?,?,?,NOW(),NOW())")->execute([$shopId, 'store_theme_id', $themeId]);
+        }
+        echo json_encode(['success' => true, 'theme' => $themeName]);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'No theme name']);
+    }
+    exit;
+}
+
 $bizCategory = $_GET['category'] ?? 'all';
+
+// Load currently saved theme from DB
+$db = getDB();
+$savedThemeRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='store_theme'");
+$savedThemeRow->execute([$shopId]);
+$savedTheme = $savedThemeRow->fetchColumn() ?: '';
+$savedThemeIdRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='store_theme_id'");
+$savedThemeIdRow->execute([$shopId]);
+$savedThemeId = $savedThemeIdRow->fetchColumn() ?: '';
 
 /* ══ 20 Enterprise Premium Themes ══ */
 $themes = [
@@ -633,8 +662,12 @@ shopHeader($pageTitle, 'theme_marketplace');
         </div>
 
         <!-- Select Button -->
-        <button class="theme-select-btn choose" id="btn-<?= $t['id'] ?>" onclick="selectThemeFinal('<?= addslashes($t['name']) ?>','<?= $t['id'] ?>')">
+        <button class="theme-select-btn <?= ($savedThemeId === $t['id'] || $savedTheme === $t['name']) ? 'selected' : 'choose' ?>" id="btn-<?= $t['id'] ?>" onclick="selectThemeFinal('<?= addslashes($t['name']) ?>','<?= $t['id'] ?>')">
+          <?php if ($savedThemeId === $t['id'] || $savedTheme === $t['name']): ?>
+          <i class="bi bi-check-circle-fill"></i> ✓ Active Theme
+          <?php else: ?>
           <i class="bi bi-check-circle"></i> Select This Theme
+          <?php endif; ?>
         </button>
       </div>
     </div>
@@ -665,10 +698,10 @@ function filterThemes(cat, btn) {
   document.getElementById('resultsCount').innerHTML = 'Showing <strong style="color:#fff">'+count+'</strong> theme'+(count!==1?'s':'');
 }
 
-/* ── Select Theme ── */
-var selectedThemeId = null;
+/* ── Select Theme (saves to DB via AJAX) ── */
+var selectedThemeId = '<?= htmlspecialchars($savedThemeId) ?>';
 function selectThemeFinal(name, id) {
-  // Reset all buttons
+  // Reset all buttons visually
   document.querySelectorAll('.theme-select-btn').forEach(function(b) {
     b.className = 'theme-select-btn choose';
     b.innerHTML = '<i class="bi bi-check-circle"></i> Select This Theme';
@@ -678,16 +711,33 @@ function selectThemeFinal(name, id) {
     var btn = document.getElementById('btn-'+id);
     if (btn) {
       btn.className = 'theme-select-btn selected';
-      btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> ✓ Selected';
+      btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> ✓ Active Theme';
     }
     selectedThemeId = id;
   }
 
-  // Store in sessionStorage
+  // Also keep sessionStorage for store_wizard
   sessionStorage.setItem('selectedTheme', name);
+  sessionStorage.setItem('selectedThemeId', id || '');
 
-  // Show toast
-  showToast('✓ Theme "' + name + '" selected! Continue to wizard.', '#34D399');
+  // Save to DB via AJAX
+  var fd = new URLSearchParams();
+  fd.append('action', 'save_theme');
+  fd.append('theme_name', name);
+  fd.append('theme_id', id || '');
+
+  fetch(window.location.pathname, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: fd.toString()
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data) {
+    tmShowToast('✓ Theme "' + name + '" saved! Continue to wizard.', '#34D399');
+  })
+  .catch(function() {
+    tmShowToast('✓ Theme "' + name + '" selected!', '#34D399');
+  });
 
   // Close modal if open
   closeModal();
@@ -752,8 +802,8 @@ function scrollToTheme(id) {
   if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); }
 }
 
-/* ── Toast ── */
-function showToast(msg, color) {
+/* ── Toast (local, no conflict with app.js showToast) ── */
+function tmShowToast(msg, color) {
   var t = document.createElement('div');
   t.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:99999;background:rgba(10,8,30,.95);border:1px solid '+color+';border-radius:12px;padding:.85rem 1.25rem;font-size:.83rem;font-weight:700;color:'+color+';display:flex;align-items:center;gap:.5rem;backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:300px;animation:fadeToast .3s ease';
   t.innerHTML = msg + ' <a href="/shop/store_wizard.php" style="color:#A78BFA;text-decoration:none;margin-left:.4rem;font-size:.75rem">Go to Wizard →</a>';

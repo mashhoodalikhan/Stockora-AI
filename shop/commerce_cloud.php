@@ -6,10 +6,24 @@ $shopId   = (int)$_SESSION['shop_id'];
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
 $pageTitle = 'Commerce Cloud';
 
-// Simulated store status for demo
-$storeActive  = false;   // false = not launched yet
-$storeTheme   = 'Tech Pro';
-$storeDomain  = 'store.stockora.com/' . strtolower(str_replace(' ', '-', $shopName));
+// ── Load real store settings from DB ──────────────────────────────────────
+$db = getDB();
+$settingsRows = $db->prepare("SELECT setting_key, setting_value FROM settings WHERE shop_id=? AND setting_key LIKE 'store_%'");
+$settingsRows->execute([$shopId]);
+$storeSettings = [];
+foreach ($settingsRows->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $storeSettings[$row['setting_key']] = $row['setting_value'];
+}
+
+$storeActive  = !empty($storeSettings['store_launched']) && $storeSettings['store_launched'] === '1';
+$storeTheme   = $storeSettings['store_theme']    ?? 'Tech Pro';
+$storeUrl     = $storeSettings['store_url']      ?? '';
+$storeName    = $storeSettings['store_name']     ?? $shopName;
+$storeLaunchedAt = $storeSettings['store_launched_at'] ?? '';
+$storeDomain  = $storeUrl
+    ? preg_replace('#^https?://#', '', $storeUrl)
+    : 'store.stockora.com/' . strtolower(str_replace(' ', '-', $shopName));
+
 $totalOrders  = 0;
 $totalRevenue = 0;
 $publishedProducts = 0;
@@ -281,9 +295,15 @@ shopHeader($pageTitle, 'commerce_cloud');
       <p class="cc-page-sub">Launch your ecommerce store, sync inventory in real-time, and manage online orders — all from one platform.</p>
     </div>
     <div style="position:relative;z-index:1;flex-shrink:0">
+      <?php if ($storeActive): ?>
+      <a href="<?= htmlspecialchars($storeUrl) ?>" target="_blank" class="launch-btn" style="background:linear-gradient(135deg,#10B981,#34D399)">
+        <i class="bi bi-box-arrow-up-right"></i> View Live Store
+      </a>
+      <?php else: ?>
       <a href="/shop/store_wizard.php" class="launch-btn">
         <i class="bi bi-rocket-takeoff-fill"></i> Launch Your Store
       </a>
+      <?php endif; ?>
     </div>
   </div>
 
@@ -302,21 +322,23 @@ shopHeader($pageTitle, 'commerce_cloud');
   </div>
   <?php else: ?>
   <div class="store-status-banner ssb-online">
-    <div>
+    <div style="min-width:0;flex:1">
       <div style="font-size:.8rem;font-weight:700;color:#34D399;margin-bottom:.3rem">
         <span class="ssb-dot online"></span> Store is Live
+        <?php if ($storeLaunchedAt): ?><span style="font-size:.7rem;color:var(--text2);font-weight:500;margin-left:.5rem">· since <?= date('d M Y', strtotime($storeLaunchedAt)) ?></span><?php endif; ?>
       </div>
-      <div style="font-size:.83rem;color:var(--text2)">
-        <i class="bi bi-link-45deg text-info me-1"></i>
-        <a href="https://<?= htmlspecialchars($storeDomain) ?>" target="_blank" style="color:var(--cc-teal);text-decoration:none"><?= htmlspecialchars($storeDomain) ?></a>
+      <div style="font-size:.83rem;color:var(--text2);display:flex;align-items:center;gap:.35rem;flex-wrap:wrap">
+        <i class="bi bi-link-45deg" style="color:#22D3EE"></i>
+        <a href="<?= htmlspecialchars($storeUrl) ?>" target="_blank" style="color:var(--cc-teal);text-decoration:none;word-break:break-all"><?= htmlspecialchars($storeDomain) ?></a>
+        <button onclick="navigator.clipboard.writeText('<?= htmlspecialchars($storeUrl) ?>').then(function(){showToast('Store URL copied!','success')})" style="background:none;border:none;color:#A78BFA;cursor:pointer;font-size:.75rem;padding:0" title="Copy URL"><i class="bi bi-clipboard"></i></button>
       </div>
     </div>
-    <div class="d-flex gap-2">
-      <a href="#" class="btn btn-sm" style="background:rgba(16,185,129,.15);color:#34D399;border:1px solid rgba(16,185,129,.3);font-size:.78rem">
+    <div class="d-flex gap-2 flex-shrink-0">
+      <a href="<?= htmlspecialchars($storeUrl) ?>" target="_blank" class="btn btn-sm" style="background:rgba(16,185,129,.15);color:#34D399;border:1px solid rgba(16,185,129,.3);font-size:.78rem">
         <i class="bi bi-box-arrow-up-right me-1"></i> View Store
       </a>
       <a href="/shop/store_wizard.php" class="btn btn-sm" style="background:rgba(255,255,255,.07);color:var(--text2);border:1px solid rgba(255,255,255,.1);font-size:.78rem">
-        <i class="bi bi-gear me-1"></i> Settings
+        <i class="bi bi-gear me-1"></i> Edit Settings
       </a>
     </div>
   </div>
@@ -330,20 +352,20 @@ shopHeader($pageTitle, 'commerce_cloud');
         <div class="step-num"><i class="bi bi-check-lg"></i></div>
         <div class="step-lbl">Account Created</div>
       </div>
-      <div class="step-pill current">
-        <div class="step-num">2</div>
+      <div class="step-pill <?= $storeActive ? 'done' : 'current' ?>">
+        <div class="step-num"><?= $storeActive ? '<i class="bi bi-check-lg"></i>' : '2' ?></div>
         <div class="step-lbl">Business Info</div>
       </div>
-      <div class="step-pill">
-        <div class="step-num">3</div>
+      <div class="step-pill <?= $storeActive ? 'done' : '' ?>">
+        <div class="step-num"><?= $storeActive ? '<i class="bi bi-check-lg"></i>' : '3' ?></div>
         <div class="step-lbl">Choose Theme</div>
       </div>
-      <div class="step-pill">
-        <div class="step-num">4</div>
+      <div class="step-pill <?= $storeActive ? 'done' : '' ?>">
+        <div class="step-num"><?= $storeActive ? '<i class="bi bi-check-lg"></i>' : '4' ?></div>
         <div class="step-lbl">Connect Domain</div>
       </div>
-      <div class="step-pill">
-        <div class="step-num">5</div>
+      <div class="step-pill <?= $storeActive ? 'done' : '' ?>">
+        <div class="step-num"><?= $storeActive ? '<i class="bi bi-check-lg"></i>' : '5' ?></div>
         <div class="step-lbl">Launch Store</div>
       </div>
     </div>
@@ -356,7 +378,7 @@ shopHeader($pageTitle, 'commerce_cloud');
         <div class="cc-metric-icon" style="background:rgba(124,58,237,.18)"><i class="bi bi-bag-check-fill" style="color:#A78BFA"></i></div>
         <div class="cc-metric-num"><?= number_format($totalOrders) ?></div>
         <div class="cc-metric-lbl">Online Orders</div>
-        <div class="cc-metric-change zero"><i class="bi bi-dash"></i> Not launched yet</div>
+        <div class="cc-metric-change zero"><i class="bi bi-dash"></i> <?= $storeActive ? 'No orders yet' : 'Not launched yet' ?></div>
       </div>
     </div>
     <div class="col-6 col-md-3">
@@ -364,7 +386,7 @@ shopHeader($pageTitle, 'commerce_cloud');
         <div class="cc-metric-icon" style="background:rgba(16,185,129,.15)"><i class="bi bi-currency-exchange" style="color:#34D399"></i></div>
         <div class="cc-metric-num">Rs.<?= number_format($totalRevenue) ?></div>
         <div class="cc-metric-lbl">Online Revenue</div>
-        <div class="cc-metric-change zero"><i class="bi bi-dash"></i> No data yet</div>
+        <div class="cc-metric-change zero"><i class="bi bi-dash"></i> <?= $storeActive ? 'No sales yet' : 'No data yet' ?></div>
       </div>
     </div>
     <div class="col-6 col-md-3">
@@ -380,7 +402,7 @@ shopHeader($pageTitle, 'commerce_cloud');
         <div class="cc-metric-icon" style="background:rgba(245,158,11,.15)"><i class="bi bi-eye-fill" style="color:#FCD34D"></i></div>
         <div class="cc-metric-num">0</div>
         <div class="cc-metric-lbl">Store Visitors</div>
-        <div class="cc-metric-change zero"><i class="bi bi-dash"></i> Store offline</div>
+        <div class="cc-metric-change zero"><i class="bi bi-dash"></i> <?= $storeActive ? 'Analytics soon' : 'Store offline' ?></div>
       </div>
     </div>
   </div>
