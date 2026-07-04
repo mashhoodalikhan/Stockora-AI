@@ -39,14 +39,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['wizard_action'])) {
         $facebook     = sanitize($_POST['facebook']      ?? '');
         $instagram    = sanitize($_POST['instagram']     ?? '');
 
-        // Build store URL
+        // Build store URL — points to real in-app store page /store.php?s={slug}
         if ($domainType === 'custom' && $customDomain) {
             $storeUrl = 'https://' . ltrim($customDomain, 'https://');
         } else {
             $slug = strtolower(preg_replace('/[^a-z0-9-]/', '', str_replace(' ', '-', strtolower($storeName))));
             $slug = $slug ?: 'shop-' . $shopId;
-            $storeUrl = 'https://store.stockora.com/' . $slug;
+            // Save slug separately for the /store.php route
+            $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $storeUrl = $protocol . '://' . $host . '/store.php?s=' . urlencode($slug);
         }
+        $upsertSlug = strtolower(preg_replace('/[^a-z0-9-]/', '', str_replace(' ', '-', strtolower($storeName))));
+        $upsertSlug = $upsertSlug ?: 'shop-' . $shopId;
 
         // Helper: upsert a setting
         $upsert = function($key, $value) use ($db, $shopId) {
@@ -59,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['wizard_action'])) {
 
         $upsert('store_launched',     '1');
         $upsert('store_url',          $storeUrl);
+        $upsert('store_slug',         $upsertSlug);
         $upsert('store_name',         $storeName);
         $upsert('store_theme',        $theme);
         $upsert('store_category',     $category);

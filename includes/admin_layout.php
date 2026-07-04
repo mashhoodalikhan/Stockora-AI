@@ -174,7 +174,7 @@ body {
 /* ── Mobile bottom nav (Admin DEEP PURPLE) ── */
 .mobile-bottom-nav {
   display: none;
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1050;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1035; /* below Bootstrap modal(1055) AND backdrop(1050) */
   background: #0e0520;
   border-top: 1px solid rgba(139,92,246,.2);
   padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
@@ -347,7 +347,7 @@ body {
     </div>
   </header>
 
-  <div class="page-content fade-in">
+  <div class="page-content">
 <?php } ?>
 
 <?php function adminFooter(): void { ?>

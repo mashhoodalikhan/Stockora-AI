@@ -383,7 +383,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   </div>
   <?php endif; ?>
 
-  <div class="page-content fade-in">
+  <div class="page-content">
 <?php } ?>
 
 <?php function shopFooter(): void { ?>

@@ -17,12 +17,21 @@ foreach ($settingsRows->fetchAll(PDO::FETCH_ASSOC) as $row) {
 
 $storeActive  = !empty($storeSettings['store_launched']) && $storeSettings['store_launched'] === '1';
 $storeTheme   = $storeSettings['store_theme']    ?? 'Tech Pro';
-$storeUrl     = $storeSettings['store_url']      ?? '';
 $storeName    = $storeSettings['store_name']     ?? $shopName;
 $storeLaunchedAt = $storeSettings['store_launched_at'] ?? '';
-$storeDomain  = $storeUrl
-    ? preg_replace('#^https?://#', '', $storeUrl)
-    : 'store.stockora.com/' . strtolower(str_replace(' ', '-', $shopName));
+
+// Build real in-app store URL using saved slug (or fall back to name-based slug)
+$storeSlug = $storeSettings['store_slug'] ?? strtolower(preg_replace('/[^a-z0-9-]/', '', str_replace(' ', '-', strtolower($storeName))));
+$storeSlug = $storeSlug ?: 'shop-' . $shopId;
+$protocol  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host      = $_SERVER['HTTP_HOST'] ?? 'localhost';
+// If DB has a stored URL use it, otherwise generate from slug
+$storeUrl  = $storeSettings['store_url'] ?? ($protocol . '://' . $host . '/store.php?s=' . urlencode($storeSlug));
+// Rebuild with current host so it always points to running server
+if ($storeActive && $storeSlug) {
+    $storeUrl = $protocol . '://' . $host . '/store.php?s=' . urlencode($storeSlug);
+}
+$storeDomain = $host . '/store.php?s=' . urlencode($storeSlug);
 
 $totalOrders  = 0;
 $totalRevenue = 0;
