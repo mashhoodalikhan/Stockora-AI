@@ -6,8 +6,45 @@ $shopId   = (int)$_SESSION['shop_id'];
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
 $pageTitle = 'Online Orders';
 
-// Status filter
+$db = getDB();
+
+// ── AJAX: Update order status ──────────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    header('Content-Type: application/json');
+    if ($_POST['action'] === 'update_status') {
+        $ordId  = (int)($_POST['order_id'] ?? 0);
+        $status = $_POST['status'] ?? '';
+        $allowed = ['pending','confirmed','processing','delivered','cancelled'];
+        if ($ordId && in_array($status, $allowed)) {
+            $db->prepare("UPDATE online_orders SET status=?, updated_at=NOW() WHERE id=? AND shop_id=?")
+               ->execute([$status, $ordId, $shopId]);
+            echo json_encode(['success'=>true]);
+        } else {
+            echo json_encode(['success'=>false,'message'=>'Invalid']);
+        }
+    }
+    exit;
+}
+
+// ── Load orders ──────────────────────────────────────
 $statusFilter = $_GET['status'] ?? 'all';
+$sql = "SELECT * FROM online_orders WHERE shop_id=?";
+$params = [$shopId];
+if ($statusFilter !== 'all') { $sql .= " AND status=?"; $params[] = $statusFilter; }
+$sql .= " ORDER BY created_at DESC LIMIT 200";
+$orderRows = $db->prepare($sql);
+$orderRows->execute($params);
+$orders = $orderRows->fetchAll(PDO::FETCH_ASSOC);
+
+// Metrics
+$metrics = $db->prepare("SELECT
+  COUNT(*) AS total,
+  SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending_count,
+  SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END) AS delivered_count,
+  SUM(CASE WHEN status='delivered' THEN total ELSE 0 END) AS revenue
+  FROM online_orders WHERE shop_id=?");
+$metrics->execute([$shopId]);
+$m = $metrics->fetch(PDO::FETCH_ASSOC);
 
 shopHeader($pageTitle, 'online_orders');
 ?>
@@ -264,163 +301,206 @@ shopHeader($pageTitle, 'online_orders');
     <div class="col-6 col-md-3">
       <div class="oo-metric">
         <div class="oo-metric-icon" style="background:rgba(6,182,212,.15)"><i class="bi bi-bag-check-fill" style="color:#22D3EE"></i></div>
-        <div class="oo-metric-num">0</div>
+        <div class="oo-metric-num"><?= (int)($m['total'] ?? 0) ?></div>
         <div class="oo-metric-lbl">Total Orders</div>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="oo-metric">
         <div class="oo-metric-icon" style="background:rgba(245,158,11,.15)"><i class="bi bi-hourglass-split" style="color:#FCD34D"></i></div>
-        <div class="oo-metric-num">0</div>
+        <div class="oo-metric-num"><?= (int)($m['pending_count'] ?? 0) ?></div>
         <div class="oo-metric-lbl">Pending Orders</div>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="oo-metric">
         <div class="oo-metric-icon" style="background:rgba(16,185,129,.15)"><i class="bi bi-currency-exchange" style="color:#34D399"></i></div>
-        <div class="oo-metric-num">Rs.0</div>
+        <div class="oo-metric-num">Rs <?= number_format((float)($m['revenue'] ?? 0), 0) ?></div>
         <div class="oo-metric-lbl">Online Revenue</div>
       </div>
     </div>
     <div class="col-6 col-md-3">
       <div class="oo-metric">
         <div class="oo-metric-icon" style="background:rgba(124,58,237,.15)"><i class="bi bi-truck" style="color:#A78BFA"></i></div>
-        <div class="oo-metric-num">0</div>
-        <div class="oo-metric-lbl">In Delivery</div>
+        <div class="oo-metric-num"><?= (int)($m['delivered_count'] ?? 0) ?></div>
+        <div class="oo-metric-lbl">Delivered</div>
       </div>
     </div>
   </div>
 
   <!-- ══ STATUS TABS ══ -->
   <div class="order-status-tabs">
-    <a href="?status=all"        class="ost-tab <?= $statusFilter==='all'       ?'active':'' ?>">All Orders <span class="ost-count">0</span></a>
-    <a href="?status=pending"    class="ost-tab <?= $statusFilter==='pending'   ?'active':'' ?>"><span class="order-dot dot-pending"></span> Pending <span class="ost-count">0</span></a>
-    <a href="?status=confirmed"  class="ost-tab <?= $statusFilter==='confirmed' ?'active':'' ?>"><span class="order-dot dot-confirmed"></span> Confirmed <span class="ost-count">0</span></a>
-    <a href="?status=processing" class="ost-tab <?= $statusFilter==='processing'?'active':'' ?>"><span class="order-dot dot-processing"></span> Processing <span class="ost-count">0</span></a>
-    <a href="?status=shipped"    class="ost-tab <?= $statusFilter==='shipped'   ?'active':'' ?>"><span class="order-dot dot-shipped"></span> Shipped <span class="ost-count">0</span></a>
-    <a href="?status=delivered"  class="ost-tab <?= $statusFilter==='delivered' ?'active':'' ?>"><span class="order-dot dot-delivered"></span> Delivered <span class="ost-count">0</span></a>
-    <a href="?status=cancelled"  class="ost-tab <?= $statusFilter==='cancelled' ?'active':'' ?>"><span class="order-dot dot-cancelled"></span> Cancelled <span class="ost-count">0</span></a>
+    <a href="?status=all"        class="ost-tab <?= $statusFilter==='all'       ?'active':'' ?>">All Orders <span class="ost-count"><?= (int)($m['total']??0) ?></span></a>
+    <a href="?status=pending"    class="ost-tab <?= $statusFilter==='pending'   ?'active':'' ?>"><span class="order-dot dot-pending"></span> Pending <span class="ost-count"><?= (int)($m['pending_count']??0) ?></span></a>
+    <a href="?status=confirmed"  class="ost-tab <?= $statusFilter==='confirmed' ?'active':'' ?>"><span class="order-dot dot-confirmed"></span> Confirmed</a>
+    <a href="?status=processing" class="ost-tab <?= $statusFilter==='processing'?'active':'' ?>"><span class="order-dot dot-processing"></span> Processing</a>
+    <a href="?status=delivered"  class="ost-tab <?= $statusFilter==='delivered' ?'active':'' ?>"><span class="order-dot dot-delivered"></span> Delivered <span class="ost-count"><?= (int)($m['delivered_count']??0) ?></span></a>
+    <a href="?status=cancelled"  class="ost-tab <?= $statusFilter==='cancelled' ?'active':'' ?>"><span class="order-dot dot-cancelled"></span> Cancelled</a>
   </div>
 
   <!-- ══ ACTION BAR ══ -->
   <div class="oo-action-bar">
     <div class="oo-search">
       <i class="bi bi-search" style="color:rgba(255,255,255,.3)"></i>
-      <input type="text" placeholder="Search by order ID, customer name or product...">
+      <input type="text" id="orderSearch" placeholder="Search order ID, customer..." oninput="searchOrders(this.value)">
     </div>
-    <select style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:.58rem .9rem;color:rgba(255,255,255,.75);font-size:.83rem;font-family:'Inter',sans-serif;outline:none;cursor:pointer">
-      <option value="">All Dates</option>
-      <option>Today</option>
-      <option>Last 7 Days</option>
-      <option>This Month</option>
-    </select>
-    <select style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:.58rem .9rem;color:rgba(255,255,255,.75);font-size:.83rem;font-family:'Inter',sans-serif;outline:none;cursor:pointer">
-      <option value="">Sort: Newest</option>
-      <option>Oldest First</option>
-      <option>Highest Amount</option>
-      <option>Lowest Amount</option>
-    </select>
+    <button onclick="location.reload()" class="btn btn-sm" style="background:rgba(6,182,212,.12);color:#22D3EE;border:1px solid rgba(6,182,212,.25);font-size:.78rem;font-weight:700;display:flex;align-items:center;gap:.4rem;white-space:nowrap">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
   </div>
 
-  <!-- ══ ORDERS TABLE / EMPTY STATE ══ -->
+  <!-- ══ ORDERS TABLE ══ -->
   <div class="orders-table-wrap">
-
-    <!-- Empty state (shown when no orders / store not launched) -->
+    <?php if (empty($orders)): ?>
     <div class="orders-empty">
       <div class="orders-empty-icon"><i class="bi bi-bag-x"></i></div>
-      <h3 style="font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.5rem">No Online Orders Yet</h3>
+      <h3 style="font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:.5rem">No Orders Yet</h3>
       <p style="font-size:.85rem;color:var(--text2);max-width:420px;margin:0 auto 1.5rem;line-height:1.65">
-        Your ecommerce store hasn't received any orders yet. Launch your store and publish products to start receiving online orders.
+        Your ecommerce store hasn't received any orders yet. Share your store link with customers!
       </p>
       <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
-        <a href="/shop/store_wizard.php" class="btn" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.85rem;font-weight:700;padding:.7rem 1.5rem;border-radius:12px;border:none;display:inline-flex;align-items:center;gap:.5rem">
-          <i class="bi bi-rocket-takeoff-fill"></i> Launch Your Store
-        </a>
-        <a href="/shop/commerce_cloud.php" class="btn" style="background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12);font-size:.85rem;font-weight:700;padding:.7rem 1.5rem;border-radius:12px;display:inline-flex;align-items:center;gap:.5rem">
-          <i class="bi bi-cloud-fill"></i> Commerce Cloud
+        <a href="/shop/commerce_cloud.php" class="btn" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.85rem;font-weight:700;padding:.7rem 1.5rem;border-radius:12px;border:none;display:inline-flex;align-items:center;gap:.5rem">
+          <i class="bi bi-cloud-fill"></i> Go to Commerce Cloud
         </a>
       </div>
-
-      <!-- What happens after launch preview -->
-      <div style="margin-top:3rem;max-width:700px;margin-left:auto;margin-right:auto">
-        <div style="font-size:.78rem;font-weight:800;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.6px;margin-bottom:1rem">What you'll see after launch</div>
-        <div style="background:#0a1020;border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden">
-          <table class="orders-table" style="opacity:.4">
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th class="d-none d-md-table-cell">Products</th>
-                <th>Amount</th>
-                <th class="d-none d-lg-table-cell">Date</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <?php
-              $sampleOrders = [
-                ['#ORD-0001','Ahmed Khan','2 items','Rs. 4,500','Today 9:14 AM','pending'],
-                ['#ORD-0002','Sara Raza','1 item','Rs. 12,000','Today 8:45 AM','confirmed'],
-                ['#ORD-0003','Muhammad Ali','3 items','Rs. 7,850','Yesterday','shipped'],
-                ['#ORD-0004','Fatima Bibi','1 item','Rs. 2,200','2 days ago','delivered'],
-              ];
-              $initials = ['AK','SR','MA','FB'];
-              $colors   = ['#7C3AED','#06B6D4','#10B981','#F59E0B'];
-              foreach($sampleOrders as $k=>[$id,$name,$items,$amount,$date,$status]): ?>
-              <tr>
-                <td><span style="font-family:monospace;color:#A78BFA;font-weight:700"><?= $id ?></span></td>
-                <td>
-                  <div style="display:flex;align-items:center;gap:.6rem">
-                    <div style="width:30px;height:30px;border-radius:50%;background:<?= $colors[$k] ?>;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:#fff;flex-shrink:0"><?= $initials[$k] ?></div>
-                    <span><?= $name ?></span>
-                  </div>
-                </td>
-                <td class="d-none d-md-table-cell" style="color:var(--text2)"><?= $items ?></td>
-                <td style="font-weight:700;color:#fff"><?= $amount ?></td>
-                <td class="d-none d-lg-table-cell" style="color:var(--text2);font-size:.78rem"><?= $date ?></td>
-                <td><span class="order-status os-<?= $status ?>"><span class="order-dot dot-<?= $status ?>"></span><?= ucfirst($status) ?></span></td>
-                <td>
-                  <div style="display:flex;gap:.35rem">
-                    <button class="tbl-action primary"><i class="bi bi-eye"></i></button>
-                    <button class="tbl-action"><i class="bi bi-printer"></i></button>
-                  </div>
-                </td>
-              </tr>
+    </div>
+    <?php else: ?>
+    <table class="orders-table" id="ordersTable">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th class="d-none d-md-table-cell">Items</th>
+          <th>Amount</th>
+          <th class="d-none d-lg-table-cell">Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="ordersTbody">
+        <?php foreach ($orders as $ord):
+          $items = json_decode($ord['items'] ?? '[]', true);
+          $itemCount = count($items);
+          $itemPreview = !empty($items) ? htmlspecialchars($items[0]['name'] ?? '') . ($itemCount > 1 ? ' +'.($itemCount-1).' more' : '') : '—';
+          $statusClass = ['pending'=>'os-pending','confirmed'=>'os-confirmed','processing'=>'os-processing','delivered'=>'os-delivered','cancelled'=>'os-cancelled'][$ord['status']] ?? 'os-pending';
+          $initials2 = strtoupper(substr($ord['customer_name'] ?: 'C', 0, 2));
+          $custColors = ['#7C3AED','#06B6D4','#10B981','#F59E0B','#EC4899','#6366f1'];
+          $col = $custColors[$ord['id'] % count($custColors)];
+        ?>
+        <tr class="order-row"
+            data-id="<?= $ord['id'] ?>"
+            data-name="<?= htmlspecialchars(strtolower($ord['customer_name'])) ?>"
+            data-order="<?= htmlspecialchars(strtolower($ord['order_number'])) ?>">
+          <td><span style="font-family:monospace;color:#A78BFA;font-weight:700;font-size:.78rem"><?= htmlspecialchars($ord['order_number']) ?></span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.55rem">
+              <div style="width:30px;height:30px;border-radius:50%;background:<?= $col ?>;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;color:#fff;flex-shrink:0"><?= $initials2 ?></div>
+              <div>
+                <div style="font-weight:600;font-size:.82rem;color:rgba(255,255,255,.88)"><?= htmlspecialchars($ord['customer_name'] ?: 'Unknown') ?></div>
+                <?php if ($ord['customer_phone']): ?>
+                <div style="font-size:.7rem;color:rgba(255,255,255,.35)"><?= htmlspecialchars($ord['customer_phone']) ?></div>
+                <?php endif; ?>
+              </div>
+            </div>
+          </td>
+          <td class="d-none d-md-table-cell" style="color:rgba(255,255,255,.55);font-size:.8rem"><?= htmlspecialchars($itemPreview) ?></td>
+          <td style="font-weight:800;color:#fff">Rs <?= number_format((float)$ord['total'], 0) ?></td>
+          <td class="d-none d-lg-table-cell" style="color:rgba(255,255,255,.4);font-size:.76rem"><?= date('d M, h:i A', strtotime($ord['created_at'])) ?></td>
+          <td>
+            <select class="status-sel" onchange="updateStatus(<?= $ord['id'] ?>, this.value, this)" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;font-size:.72rem;padding:.28rem .5rem;outline:none;cursor:pointer;font-family:'Inter',sans-serif;">
+              <?php foreach (['pending','confirmed','processing','delivered','cancelled'] as $st): ?>
+              <option value="<?= $st ?>" <?= $ord['status']===$st?'selected':'' ?>><?= ucfirst($st) ?></option>
               <?php endforeach; ?>
-            </tbody>
-          </table>
+            </select>
+          </td>
+          <td>
+            <div style="display:flex;gap:.3rem">
+              <button class="tbl-action primary" onclick="viewOrder(<?= $ord['id'] ?>)" title="View"><i class="bi bi-eye"></i></button>
+              <?php if ($ord['customer_phone']): ?>
+              <a href="tel:<?= preg_replace('/[^0-9+]/','',$ord['customer_phone']) ?>" class="tbl-action" title="Call" style="text-decoration:none"><i class="bi bi-telephone"></i></a>
+              <?php endif; ?>
+            </div>
+          </td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+    <?php endif; ?>
+  </div>
+
+  <!-- ══ ORDER DETAIL MODAL ══ -->
+  <div class="modal fade" id="orderDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background:#0d1526;border:1px solid rgba(14,206,206,.15);border-radius:18px;">
+        <div class="modal-header" style="border-bottom:1px solid rgba(255,255,255,.08);">
+          <h5 class="modal-title" style="color:#fff;font-weight:800;font-size:.95rem;">Order Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div style="font-size:.72rem;color:rgba(255,255,255,.25);margin-top:.6rem;text-align:center"><i class="bi bi-eye-slash me-1"></i>Preview only — launch your store to see real orders</div>
-      </div>
-    </div>
-
-  </div><!-- /orders-table-wrap -->
-
-  <!-- ══ ORDER FLOW INFO ══ -->
-  <div class="row g-3 mt-3">
-    <div class="col-md-4">
-      <div style="background:var(--oo-glass);border:1px solid var(--oo-border);border-radius:14px;padding:1.2rem;text-align:center">
-        <div style="font-size:1.8rem;margin-bottom:.6rem">🛒</div>
-        <div style="font-size:.88rem;font-weight:800;color:#fff;margin-bottom:.35rem">Customer Places Order</div>
-        <div style="font-size:.77rem;color:var(--text2);line-height:1.55">Customer browses your store, adds to cart, and completes checkout with payment</div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div style="background:var(--oo-glass);border:1px solid var(--oo-border);border-radius:14px;padding:1.2rem;text-align:center">
-        <div style="font-size:1.8rem;margin-bottom:.6rem">📲</div>
-        <div style="font-size:.88rem;font-weight:800;color:#fff;margin-bottom:.35rem">You Get Instant Alert</div>
-        <div style="font-size:.77rem;color:var(--text2);line-height:1.55">Order appears here instantly with customer details, items, and payment status</div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div style="background:var(--oo-glass);border:1px solid var(--oo-border);border-radius:14px;padding:1.2rem;text-align:center">
-        <div style="font-size:1.8rem;margin-bottom:.6rem">📦</div>
-        <div style="font-size:.88rem;font-weight:800;color:#fff;margin-bottom:.35rem">Process & Fulfill</div>
-        <div style="font-size:.77rem;color:var(--text2);line-height:1.55">Update order status, generate invoice, arrange delivery — all from your dashboard</div>
+        <div class="modal-body" id="orderDetailBody" style="padding:1.25rem;">
+          <p style="color:rgba(255,255,255,.4);text-align:center;">Loading...</p>
+        </div>
       </div>
     </div>
   </div>
+
+<script>
+// ── Search ──────────────────────────────────────────
+function searchOrders(q) {
+  q = q.toLowerCase().trim();
+  document.querySelectorAll('.order-row').forEach(function(r) {
+    var name  = r.dataset.name || '';
+    var order = r.dataset.order || '';
+    r.style.display = (!q || name.includes(q) || order.includes(q)) ? '' : 'none';
+  });
+}
+
+// ── Update Status via AJAX ──────────────────────────
+function updateStatus(id, status, sel) {
+  var fd = new URLSearchParams();
+  fd.append('action','update_status');
+  fd.append('order_id', id);
+  fd.append('status', status);
+  fetch(window.location.pathname, {method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d.success) showToast('Status updated','success');
+    else showToast('Update failed','danger');
+  });
+}
+
+// ── View Order Detail ───────────────────────────────
+var _ordersData = <?= json_encode(array_values($orders), JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE) ?>;
+function viewOrder(id) {
+  var ord = _ordersData.find(function(o){return o.id == id;});
+  if (!ord) return;
+  var items = JSON.parse(ord.items || '[]');
+  var html = '<div style="font-size:.78rem;">';
+  html += '<div style="display:flex;justify-content:space-between;margin-bottom:.75rem;">';
+  html += '<span style="color:rgba(255,255,255,.4);">Order #</span><strong style="color:#A78BFA;font-family:monospace">'+esc(ord.order_number)+'</strong></div>';
+  html += '<div style="display:flex;justify-content:space-between;margin-bottom:.4rem;"><span style="color:rgba(255,255,255,.4);">Customer</span><span style="color:#fff">'+esc(ord.customer_name||'—')+'</span></div>';
+  if(ord.customer_phone) html += '<div style="display:flex;justify-content:space-between;margin-bottom:.4rem;"><span style="color:rgba(255,255,255,.4);">Phone</span><a href="tel:'+esc(ord.customer_phone)+'" style="color:#22D3EE">'+esc(ord.customer_phone)+'</a></div>';
+  if(ord.customer_address) html += '<div style="display:flex;justify-content:space-between;margin-bottom:.4rem;"><span style="color:rgba(255,255,255,.4);">Address</span><span style="color:#fff;text-align:right;max-width:60%">'+esc(ord.customer_address)+'</span></div>';
+  if(ord.customer_note) html += '<div style="display:flex;justify-content:space-between;margin-bottom:.4rem;"><span style="color:rgba(255,255,255,.4);">Note</span><span style="color:#fff;text-align:right;max-width:60%">'+esc(ord.customer_note)+'</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;margin-bottom:.4rem;"><span style="color:rgba(255,255,255,.4);">Payment</span><span style="color:#FCD34D">'+esc(ord.payment_method||'cod').toUpperCase()+'</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;margin-bottom:.85rem;"><span style="color:rgba(255,255,255,.4);">Date</span><span style="color:rgba(255,255,255,.55)">'+esc(ord.created_at)+'</span></div>';
+  html += '<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;margin-bottom:.85rem;">';
+  html += '<div style="padding:.5rem .75rem;background:rgba(255,255,255,.04);font-size:.7rem;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;">Items</div>';
+  items.forEach(function(it){
+    html += '<div style="display:flex;justify-content:space-between;padding:.45rem .75rem;border-top:1px solid rgba(255,255,255,.05);">';
+    html += '<span style="color:rgba(255,255,255,.8)">'+esc(it.name)+' × '+it.qty+'</span>';
+    html += '<span style="color:#34D399;font-weight:700">Rs '+(it.line_total||it.price*it.qty).toLocaleString()+'</span>';
+    html += '</div>';
+  });
+  html += '<div style="display:flex;justify-content:space-between;padding:.55rem .75rem;border-top:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);">';
+  html += '<span style="font-weight:800;color:#fff">Total</span>';
+  html += '<span style="font-size:1rem;font-weight:900;color:#22D3EE">Rs '+parseFloat(ord.total).toLocaleString()+'</span>';
+  html += '</div></div>';
+  html += '</div>';
+  document.getElementById('orderDetailBody').innerHTML = html;
+  new bootstrap.Modal(document.getElementById('orderDetailModal')).show();
+}
+function esc(s){ var d=document.createElement('div');d.appendChild(document.createTextNode(String(s||'')));return d.innerHTML; }
+</script>
 
 </div><!-- /container -->
 
