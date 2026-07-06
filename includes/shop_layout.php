@@ -259,6 +259,9 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     <a href="/shop/theme_marketplace.php" class="nav-item-link <?= $activePage==='theme_marketplace'?'active':'' ?>">
       <i class="bi bi-palette-fill nav-icon" style="color:#EC4899;"></i>Theme Marketplace
     </a>
+    <a href="/shop/store_customize.php" class="nav-item-link <?= $activePage==='store_customize'?'active':'' ?>">
+      <i class="bi bi-sliders nav-icon" style="color:#6366f1;"></i>Store Customizer
+    </a>
     <a href="/shop/online_orders.php" class="nav-item-link <?= $activePage==='online_orders'?'active':'' ?>">
       <i class="bi bi-bag-check-fill nav-icon" style="color:#22D3EE;"></i>Online Orders
     </a>

@@ -346,6 +346,9 @@ shopHeader($pageTitle, 'commerce_cloud');
       <a href="<?= htmlspecialchars($storeUrl) ?>" target="_blank" class="btn btn-sm" style="background:rgba(16,185,129,.15);color:#34D399;border:1px solid rgba(16,185,129,.3);font-size:.78rem">
         <i class="bi bi-box-arrow-up-right me-1"></i> View Store
       </a>
+      <a href="/shop/store_customize.php" class="btn btn-sm" style="background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.2));color:#a5b4fc;border:1px solid rgba(99,102,241,.35);font-size:.78rem;font-weight:700">
+        <i class="bi bi-palette-fill me-1"></i> Customize
+      </a>
       <a href="/shop/store_wizard.php" class="btn btn-sm" style="background:rgba(255,255,255,.07);color:var(--text2);border:1px solid rgba(255,255,255,.1);font-size:.78rem">
         <i class="bi bi-gear me-1"></i> Edit Settings
       </a>
