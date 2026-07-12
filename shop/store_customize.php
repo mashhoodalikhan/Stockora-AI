@@ -128,24 +128,73 @@ shopHeader($pageTitle,'commerce_cloud');
 .color-custom { display:flex; align-items:center; gap:.4rem; margin-top:.4rem; }
 .color-custom input[type=color] { width:36px; height:28px; border:none; background:none; cursor:pointer; border-radius:6px; overflow:hidden; }
 
-/* ── THEME CARDS ── */
-.theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; }
+/* ── THEME CARDS — Shopify-style full mockup ── */
+.theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
 .theme-card {
-  border-radius:10px; overflow:hidden; cursor:pointer;
-  border:2px solid rgba(255,255,255,.07); transition:all .2s;
-  position:relative;
+  border-radius:12px; overflow:hidden; cursor:pointer;
+  border:2px solid rgba(255,255,255,.07); transition:all .25s;
+  position:relative; background:#0a0e1a;
+  box-shadow:0 4px 16px rgba(0,0,0,.35);
 }
-.theme-card.active { border-color:#6366f1; }
-.theme-card:hover { border-color:rgba(99,102,241,.5); transform:translateY(-2px); }
-.theme-preview { height:55px; position:relative; }
+.theme-card.active {
+  border-color:#6366f1;
+  box-shadow:0 0 0 3px rgba(99,102,241,.25), 0 4px 20px rgba(99,102,241,.2);
+}
+.theme-card:hover:not(.active) { border-color:rgba(99,102,241,.4); transform:translateY(-3px); box-shadow:0 8px 28px rgba(0,0,0,.5); }
+.theme-preview {
+  height:130px; position:relative; overflow:hidden;
+}
+/* Mock navbar bar in every preview */
+.tp-nav {
+  height:16px; display:flex; align-items:center; gap:4px; padding:0 6px;
+  position:absolute; top:0; left:0; right:0; z-index:2;
+}
+.tp-nav-dot { width:28px; height:7px; border-radius:4px; opacity:.9; }
+.tp-nav-links { display:flex; gap:3px; margin-left:auto; }
+.tp-nav-link  { width:18px; height:5px; border-radius:3px; opacity:.4; }
+/* Mock hero */
+.tp-hero {
+  position:absolute; top:16px; left:0; right:0;
+  padding:8px 8px 6px;
+  display:flex; flex-direction:column; gap:3px;
+}
+.tp-hero-title { height:9px; border-radius:4px; width:65%; }
+.tp-hero-sub   { height:5px; border-radius:3px; width:45%; opacity:.5; }
+.tp-hero-btn   { height:8px; border-radius:4px; width:32%; margin-top:2px; }
+/* Mock product cards row */
+.tp-grid {
+  position:absolute; bottom:6px; left:6px; right:6px;
+  display:flex; gap:4px;
+}
+.tp-card {
+  flex:1; border-radius:5px; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+.tp-card-img { height:28px; }
+.tp-card-info { padding:3px 3px; display:flex; flex-direction:column; gap:2px; }
+.tp-card-name { height:4px; border-radius:2px; width:80%; }
+.tp-card-price { height:5px; border-radius:2px; width:50%; }
+/* Glow effects */
+.tp-glow {
+  position:absolute; border-radius:50%; pointer-events:none; z-index:1;
+}
+/* Active badge */
 .theme-check {
-  position:absolute; top:.35rem; right:.35rem;
-  width:18px; height:18px; border-radius:50%;
-  background:#6366f1; display:none; align-items:center; justify-content:center;
-  font-size:.6rem; color:#fff;
+  position:absolute; top:.4rem; right:.4rem; z-index:10;
+  width:20px; height:20px; border-radius:50%;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  display:none; align-items:center; justify-content:center;
+  font-size:.65rem; color:#fff;
+  box-shadow:0 2px 8px rgba(99,102,241,.5);
 }
 .theme-card.active .theme-check { display:flex; }
-.theme-name { font-size:.68rem; font-weight:700; color:rgba(255,255,255,.7); padding:.35rem .5rem; background:#0c1220; text-align:center; }
+/* Theme footer info */
+.theme-foot {
+  padding:.5rem .65rem .55rem;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.theme-name { font-size:.72rem; font-weight:800; color:rgba(255,255,255,.85); }
+.theme-tag  { font-size:.6rem; font-weight:600; border-radius:20px; padding:.1rem .45rem; }
 
 /* ── TOGGLE ── */
 .cz-toggle-row { display:flex; align-items:center; justify-content:space-between; padding:.45rem 0; }
@@ -227,13 +276,16 @@ shopHeader($pageTitle,'commerce_cloud');
 /* ── Font options ── */
 .font-grid { display:grid; grid-template-columns:1fr 1fr; gap:.45rem; }
 .font-opt {
-  padding:.5rem .65rem; border-radius:8px; cursor:pointer;
+  padding:.65rem .65rem .6rem; border-radius:10px; cursor:pointer;
   border:1.5px solid rgba(255,255,255,.08); background:rgba(255,255,255,.03);
-  font-size:.78rem; font-weight:600; color:rgba(255,255,255,.55); transition:all .18s;
-  text-align:center;
+  font-size:.88rem; font-weight:700; color:rgba(255,255,255,.65); transition:all .2s;
+  text-align:center; line-height:1.2;
 }
-.font-opt.active { border-color:#6366f1; background:rgba(99,102,241,.12); color:#a5b4fc; }
-.font-opt:hover:not(.active) { border-color:rgba(255,255,255,.2); color:rgba(255,255,255,.8); }
+.font-opt .font-sample { font-size:1rem; font-weight:700; color:rgba(255,255,255,.85); display:block; margin-bottom:.18rem; }
+.font-opt .font-meta   { font-size:.6rem; font-weight:600; text-transform:uppercase; letter-spacing:.5px; opacity:.4; }
+.font-opt.active { border-color:#6366f1; background:rgba(99,102,241,.14); color:#a5b4fc; }
+.font-opt.active .font-sample { color:#c4b5fd; }
+.font-opt:hover:not(.active) { border-color:rgba(255,255,255,.22); color:rgba(255,255,255,.9); background:rgba(255,255,255,.05); }
 
 @media(max-width:900px) {
   .cz-sidebar { width:280px; }
@@ -276,100 +328,225 @@ shopHeader($pageTitle,'commerce_cloud');
           <div class="cz-section-label">Theme Style</div>
           <div class="theme-grid" id="themeGrid">
 
-            <!-- Theme: Luxe Dark -->
-            <div class="theme-card <?= ($cfg['store_theme']??'')==='Luxe Dark'?'active':'' ?>" onclick="selectTheme('Luxe Dark',this)">
-              <div class="theme-preview" style="background:linear-gradient(135deg,#0a0f1e,#111827)">
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:6px;gap:3px">
-                  <div style="height:8px;background:rgba(99,102,241,.7);border-radius:3px;width:60%"></div>
-                  <div style="display:flex;gap:3px;flex:1">
-                    <div style="flex:1;background:rgba(255,255,255,.06);border-radius:3px"></div>
-                    <div style="flex:1;background:rgba(255,255,255,.06);border-radius:3px"></div>
-                    <div style="flex:1;background:rgba(255,255,255,.06);border-radius:3px"></div>
+            <!-- ══ Luxe Dark ══ -->
+            <div class="theme-card <?= ($cfg['store_theme']??'Luxe Dark')==='Luxe Dark'?'active':'' ?>" onclick="selectTheme('Luxe Dark',this)">
+              <div class="theme-preview" style="background:linear-gradient(160deg,#060d1a 0%,#0d1626 100%)">
+                <!-- glow -->
+                <div class="tp-glow" style="width:80px;height:80px;background:radial-gradient(circle,rgba(99,102,241,.3),transparent 70%);top:-20px;left:20px"></div>
+                <!-- navbar -->
+                <div class="tp-nav" style="background:rgba(6,13,26,.95)">
+                  <div class="tp-nav-dot" style="background:linear-gradient(90deg,#6366f1,#8b5cf6)"></div>
+                  <div class="tp-nav-links">
+                    <div class="tp-nav-link" style="background:#6366f1"></div>
+                    <div class="tp-nav-link" style="background:rgba(255,255,255,.2)"></div>
+                    <div class="tp-nav-link" style="background:rgba(255,255,255,.2)"></div>
                   </div>
                 </div>
-                <div class="theme-check"><i class="bi bi-check"></i></div>
+                <!-- hero -->
+                <div class="tp-hero" style="top:20px">
+                  <div class="tp-hero-title" style="background:linear-gradient(90deg,#fff,rgba(255,255,255,.7))"></div>
+                  <div class="tp-hero-sub" style="background:rgba(255,255,255,.3)"></div>
+                  <div class="tp-hero-btn" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"></div>
+                </div>
+                <!-- cards -->
+                <div class="tp-grid">
+                  <?php for($i=0;$i<4;$i++): ?>
+                  <div class="tp-card" style="background:#0d1626;border:1px solid rgba(99,102,241,.18)">
+                    <div class="tp-card-img" style="background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(139,92,246,.1))"></div>
+                    <div class="tp-card-info">
+                      <div class="tp-card-name" style="background:rgba(255,255,255,.2)"></div>
+                      <div class="tp-card-price" style="background:#8b5cf6"></div>
+                    </div>
+                  </div>
+                  <?php endfor; ?>
+                </div>
+                <div class="theme-check"><i class="bi bi-check-lg"></i></div>
               </div>
-              <div class="theme-name">Luxe Dark</div>
+              <div class="theme-foot" style="background:#07101f">
+                <span class="theme-name">Luxe Dark</span>
+                <span class="theme-tag" style="background:rgba(99,102,241,.2);color:#a5b4fc">Premium</span>
+              </div>
             </div>
 
-            <!-- Theme: Pure White -->
+            <!-- ══ Pure White ══ -->
             <div class="theme-card <?= ($cfg['store_theme']??'')==='Pure White'?'active':'' ?>" onclick="selectTheme('Pure White',this)">
-              <div class="theme-preview" style="background:linear-gradient(135deg,#f8fafc,#f1f5f9)">
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:6px;gap:3px">
-                  <div style="height:8px;background:#6366f1;border-radius:3px;width:55%"></div>
-                  <div style="display:flex;gap:3px;flex:1">
-                    <div style="flex:1;background:rgba(0,0,0,.08);border-radius:3px"></div>
-                    <div style="flex:1;background:rgba(0,0,0,.08);border-radius:3px"></div>
-                    <div style="flex:1;background:rgba(0,0,0,.08);border-radius:3px"></div>
+              <div class="theme-preview" style="background:linear-gradient(160deg,#f8fafc 0%,#eef2ff 100%)">
+                <div class="tp-glow" style="width:80px;height:80px;background:radial-gradient(circle,rgba(99,102,241,.12),transparent 70%);top:-15px;right:10px"></div>
+                <div class="tp-nav" style="background:rgba(255,255,255,.97);border-bottom:1px solid rgba(0,0,0,.06)">
+                  <div class="tp-nav-dot" style="background:#6366f1"></div>
+                  <div class="tp-nav-links">
+                    <div class="tp-nav-link" style="background:#6366f1"></div>
+                    <div class="tp-nav-link" style="background:rgba(0,0,0,.15)"></div>
+                    <div class="tp-nav-link" style="background:rgba(0,0,0,.15)"></div>
                   </div>
                 </div>
-                <div class="theme-check"><i class="bi bi-check"></i></div>
+                <div class="tp-hero" style="top:20px">
+                  <div class="tp-hero-title" style="background:#1e293b;width:60%"></div>
+                  <div class="tp-hero-sub" style="background:rgba(15,23,42,.3)"></div>
+                  <div class="tp-hero-btn" style="background:#6366f1"></div>
+                </div>
+                <div class="tp-grid">
+                  <?php for($i=0;$i<4;$i++): ?>
+                  <div class="tp-card" style="background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.06)">
+                    <div class="tp-card-img" style="background:linear-gradient(135deg,#eef2ff,#e0e7ff)"></div>
+                    <div class="tp-card-info">
+                      <div class="tp-card-name" style="background:rgba(0,0,0,.15)"></div>
+                      <div class="tp-card-price" style="background:#6366f1"></div>
+                    </div>
+                  </div>
+                  <?php endfor; ?>
+                </div>
+                <div class="theme-check"><i class="bi bi-check-lg"></i></div>
               </div>
-              <div class="theme-name">Pure White</div>
+              <div class="theme-foot" style="background:#f1f5f9;border-top:1px solid rgba(0,0,0,.06)">
+                <span class="theme-name" style="color:#1e293b">Pure White</span>
+                <span class="theme-tag" style="background:rgba(99,102,241,.12);color:#6366f1">Clean</span>
+              </div>
             </div>
 
-            <!-- Theme: Neon City -->
+            <!-- ══ Neon City ══ -->
             <div class="theme-card <?= ($cfg['store_theme']??'')==='Neon City'?'active':'' ?>" onclick="selectTheme('Neon City',this)">
-              <div class="theme-preview" style="background:linear-gradient(135deg,#0d0d1a,#1a0533)">
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:6px;gap:3px">
-                  <div style="height:8px;background:linear-gradient(90deg,#f0abfc,#818cf8);border-radius:3px;width:65%;box-shadow:0 0 8px #f0abfc66"></div>
-                  <div style="display:flex;gap:3px;flex:1">
-                    <div style="flex:1;background:rgba(240,171,252,.08);border-radius:3px;border:1px solid rgba(240,171,252,.15)"></div>
-                    <div style="flex:1;background:rgba(240,171,252,.08);border-radius:3px;border:1px solid rgba(240,171,252,.15)"></div>
-                    <div style="flex:1;background:rgba(240,171,252,.08);border-radius:3px;border:1px solid rgba(240,171,252,.15)"></div>
+              <div class="theme-preview" style="background:linear-gradient(160deg,#0d0d1a 0%,#1a0533 100%)">
+                <div class="tp-glow" style="width:100px;height:60px;background:radial-gradient(ellipse,rgba(240,171,252,.35),transparent 70%);top:-10px;left:15px"></div>
+                <div class="tp-glow" style="width:60px;height:60px;background:radial-gradient(circle,rgba(129,140,248,.25),transparent 70%);bottom:0;right:20px"></div>
+                <div class="tp-nav" style="background:rgba(10,10,24,.95)">
+                  <div class="tp-nav-dot" style="background:linear-gradient(90deg,#f0abfc,#818cf8);box-shadow:0 0 6px #f0abfc88"></div>
+                  <div class="tp-nav-links">
+                    <div class="tp-nav-link" style="background:#f0abfc;box-shadow:0 0 4px #f0abfc88"></div>
+                    <div class="tp-nav-link" style="background:rgba(240,171,252,.25)"></div>
+                    <div class="tp-nav-link" style="background:rgba(240,171,252,.25)"></div>
                   </div>
                 </div>
-                <div class="theme-check"><i class="bi bi-check"></i></div>
+                <div class="tp-hero" style="top:20px">
+                  <div class="tp-hero-title" style="background:linear-gradient(90deg,#f0abfc,#818cf8);box-shadow:0 0 8px rgba(240,171,252,.4)"></div>
+                  <div class="tp-hero-sub" style="background:rgba(240,171,252,.3)"></div>
+                  <div class="tp-hero-btn" style="background:linear-gradient(135deg,#f0abfc,#c084fc);box-shadow:0 0 8px rgba(240,171,252,.4)"></div>
+                </div>
+                <div class="tp-grid">
+                  <?php for($i=0;$i<4;$i++): ?>
+                  <div class="tp-card" style="background:#13132a;border:1px solid rgba(240,171,252,.2)">
+                    <div class="tp-card-img" style="background:linear-gradient(135deg,rgba(240,171,252,.15),rgba(129,140,248,.1))"></div>
+                    <div class="tp-card-info">
+                      <div class="tp-card-name" style="background:rgba(240,171,252,.2)"></div>
+                      <div class="tp-card-price" style="background:#f0abfc;box-shadow:0 0 4px rgba(240,171,252,.4)"></div>
+                    </div>
+                  </div>
+                  <?php endfor; ?>
+                </div>
+                <div class="theme-check"><i class="bi bi-check-lg"></i></div>
               </div>
-              <div class="theme-name">Neon City</div>
+              <div class="theme-foot" style="background:#0a0a18">
+                <span class="theme-name">Neon City</span>
+                <span class="theme-tag" style="background:rgba(240,171,252,.15);color:#f0abfc">Cyber</span>
+              </div>
             </div>
 
-            <!-- Theme: Forest -->
+            <!-- ══ Forest ══ -->
             <div class="theme-card <?= ($cfg['store_theme']??'')==='Forest'?'active':'' ?>" onclick="selectTheme('Forest',this)">
-              <div class="theme-preview" style="background:linear-gradient(135deg,#052e16,#064e3b)">
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:6px;gap:3px">
-                  <div style="height:8px;background:linear-gradient(90deg,#4ade80,#22d3ee);border-radius:3px;width:58%"></div>
-                  <div style="display:flex;gap:3px;flex:1">
-                    <div style="flex:1;background:rgba(74,222,128,.08);border-radius:3px;border:1px solid rgba(74,222,128,.15)"></div>
-                    <div style="flex:1;background:rgba(74,222,128,.08);border-radius:3px;border:1px solid rgba(74,222,128,.15)"></div>
-                    <div style="flex:1;background:rgba(74,222,128,.08);border-radius:3px;border:1px solid rgba(74,222,128,.15)"></div>
+              <div class="theme-preview" style="background:linear-gradient(160deg,#052e16 0%,#064e3b 100%)">
+                <div class="tp-glow" style="width:90px;height:70px;background:radial-gradient(ellipse,rgba(74,222,128,.2),transparent 70%);top:-10px;left:20px"></div>
+                <div class="tp-nav" style="background:rgba(4,15,8,.95)">
+                  <div class="tp-nav-dot" style="background:linear-gradient(90deg,#4ade80,#22d3ee)"></div>
+                  <div class="tp-nav-links">
+                    <div class="tp-nav-link" style="background:#4ade80"></div>
+                    <div class="tp-nav-link" style="background:rgba(74,222,128,.25)"></div>
+                    <div class="tp-nav-link" style="background:rgba(74,222,128,.25)"></div>
                   </div>
                 </div>
-                <div class="theme-check"><i class="bi bi-check"></i></div>
+                <div class="tp-hero" style="top:20px">
+                  <div class="tp-hero-title" style="background:linear-gradient(90deg,#fff,rgba(255,255,255,.7))"></div>
+                  <div class="tp-hero-sub" style="background:rgba(240,253,244,.3)"></div>
+                  <div class="tp-hero-btn" style="background:linear-gradient(135deg,#4ade80,#22d3ee)"></div>
+                </div>
+                <div class="tp-grid">
+                  <?php for($i=0;$i<4;$i++): ?>
+                  <div class="tp-card" style="background:#063a1d;border:1px solid rgba(74,222,128,.18)">
+                    <div class="tp-card-img" style="background:linear-gradient(135deg,rgba(74,222,128,.15),rgba(34,211,238,.08))"></div>
+                    <div class="tp-card-info">
+                      <div class="tp-card-name" style="background:rgba(240,253,244,.2)"></div>
+                      <div class="tp-card-price" style="background:#4ade80"></div>
+                    </div>
+                  </div>
+                  <?php endfor; ?>
+                </div>
+                <div class="theme-check"><i class="bi bi-check-lg"></i></div>
               </div>
-              <div class="theme-name">Forest</div>
+              <div class="theme-foot" style="background:#041f10">
+                <span class="theme-name">Forest</span>
+                <span class="theme-tag" style="background:rgba(74,222,128,.15);color:#4ade80">Nature</span>
+              </div>
             </div>
 
-            <!-- Theme: Sunset -->
+            <!-- ══ Sunset ══ -->
             <div class="theme-card <?= ($cfg['store_theme']??'')==='Sunset'?'active':'' ?>" onclick="selectTheme('Sunset',this)">
-              <div class="theme-preview" style="background:linear-gradient(135deg,#1c0a00,#2d1200)">
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:6px;gap:3px">
-                  <div style="height:8px;background:linear-gradient(90deg,#fb923c,#f43f5e);border-radius:3px;width:62%"></div>
-                  <div style="display:flex;gap:3px;flex:1">
-                    <div style="flex:1;background:rgba(251,146,60,.08);border-radius:3px;border:1px solid rgba(251,146,60,.15)"></div>
-                    <div style="flex:1;background:rgba(251,146,60,.08);border-radius:3px;border:1px solid rgba(251,146,60,.15)"></div>
-                    <div style="flex:1;background:rgba(251,146,60,.08);border-radius:3px;border:1px solid rgba(251,146,60,.15)"></div>
+              <div class="theme-preview" style="background:linear-gradient(160deg,#1c0a00 0%,#431407 100%)">
+                <div class="tp-glow" style="width:100px;height:70px;background:radial-gradient(ellipse,rgba(251,146,60,.28),transparent 70%);top:-15px;left:10px"></div>
+                <div class="tp-nav" style="background:rgba(14,7,0,.95)">
+                  <div class="tp-nav-dot" style="background:linear-gradient(90deg,#fb923c,#f43f5e)"></div>
+                  <div class="tp-nav-links">
+                    <div class="tp-nav-link" style="background:#fb923c"></div>
+                    <div class="tp-nav-link" style="background:rgba(251,146,60,.25)"></div>
+                    <div class="tp-nav-link" style="background:rgba(251,146,60,.25)"></div>
                   </div>
                 </div>
-                <div class="theme-check"><i class="bi bi-check"></i></div>
+                <div class="tp-hero" style="top:20px">
+                  <div class="tp-hero-title" style="background:linear-gradient(90deg,#fff7ed,rgba(255,247,237,.7))"></div>
+                  <div class="tp-hero-sub" style="background:rgba(255,247,237,.3)"></div>
+                  <div class="tp-hero-btn" style="background:linear-gradient(135deg,#fb923c,#f43f5e)"></div>
+                </div>
+                <div class="tp-grid">
+                  <?php for($i=0;$i<4;$i++): ?>
+                  <div class="tp-card" style="background:#261100;border:1px solid rgba(251,146,60,.18)">
+                    <div class="tp-card-img" style="background:linear-gradient(135deg,rgba(251,146,60,.18),rgba(244,63,94,.08))"></div>
+                    <div class="tp-card-info">
+                      <div class="tp-card-name" style="background:rgba(255,247,237,.2)"></div>
+                      <div class="tp-card-price" style="background:linear-gradient(90deg,#fb923c,#fbbf24)"></div>
+                    </div>
+                  </div>
+                  <?php endfor; ?>
+                </div>
+                <div class="theme-check"><i class="bi bi-check-lg"></i></div>
               </div>
-              <div class="theme-name">Sunset</div>
+              <div class="theme-foot" style="background:#140700">
+                <span class="theme-name">Sunset</span>
+                <span class="theme-tag" style="background:rgba(251,146,60,.18);color:#fb923c">Warm</span>
+              </div>
             </div>
 
-            <!-- Theme: Ocean Blue -->
+            <!-- ══ Ocean Blue ══ -->
             <div class="theme-card <?= ($cfg['store_theme']??'')==='Ocean Blue'?'active':'' ?>" onclick="selectTheme('Ocean Blue',this)">
-              <div class="theme-preview" style="background:linear-gradient(135deg,#030d1f,#0c2461)">
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:6px;gap:3px">
-                  <div style="height:8px;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:3px;width:60%"></div>
-                  <div style="display:flex;gap:3px;flex:1">
-                    <div style="flex:1;background:rgba(56,189,248,.08);border-radius:3px;border:1px solid rgba(56,189,248,.18)"></div>
-                    <div style="flex:1;background:rgba(56,189,248,.08);border-radius:3px;border:1px solid rgba(56,189,248,.18)"></div>
-                    <div style="flex:1;background:rgba(56,189,248,.08);border-radius:3px;border:1px solid rgba(56,189,248,.18)"></div>
+              <div class="theme-preview" style="background:linear-gradient(160deg,#030d1f 0%,#0c2461 100%)">
+                <div class="tp-glow" style="width:90px;height:70px;background:radial-gradient(ellipse,rgba(56,189,248,.25),transparent 70%);top:-10px;right:15px"></div>
+                <div class="tp-nav" style="background:rgba(2,8,20,.97)">
+                  <div class="tp-nav-dot" style="background:linear-gradient(90deg,#38bdf8,#818cf8)"></div>
+                  <div class="tp-nav-links">
+                    <div class="tp-nav-link" style="background:#38bdf8"></div>
+                    <div class="tp-nav-link" style="background:rgba(56,189,248,.25)"></div>
+                    <div class="tp-nav-link" style="background:rgba(56,189,248,.25)"></div>
                   </div>
                 </div>
-                <div class="theme-check"><i class="bi bi-check"></i></div>
+                <div class="tp-hero" style="top:20px">
+                  <div class="tp-hero-title" style="background:linear-gradient(90deg,#e0f2fe,rgba(224,242,254,.7))"></div>
+                  <div class="tp-hero-sub" style="background:rgba(224,242,254,.3)"></div>
+                  <div class="tp-hero-btn" style="background:linear-gradient(135deg,#38bdf8,#818cf8)"></div>
+                </div>
+                <div class="tp-grid">
+                  <?php for($i=0;$i<4;$i++): ?>
+                  <div class="tp-card" style="background:#061525;border:1px solid rgba(56,189,248,.18)">
+                    <div class="tp-card-img" style="background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(129,140,248,.08))"></div>
+                    <div class="tp-card-info">
+                      <div class="tp-card-name" style="background:rgba(224,242,254,.2)"></div>
+                      <div class="tp-card-price" style="background:#38bdf8"></div>
+                    </div>
+                  </div>
+                  <?php endfor; ?>
+                </div>
+                <div class="theme-check"><i class="bi bi-check-lg"></i></div>
               </div>
-              <div class="theme-name">Ocean Blue</div>
+              <div class="theme-foot" style="background:#020b18">
+                <span class="theme-name">Ocean Blue</span>
+                <span class="theme-tag" style="background:rgba(56,189,248,.15);color:#38bdf8">Deep</span>
+              </div>
             </div>
 
           </div>
@@ -405,7 +582,8 @@ shopHeader($pageTitle,'commerce_cloud');
             <div class="font-opt <?= $curFont===$f?'active':'' ?>"
                  style="font-family:'<?= $f ?>',sans-serif"
                  onclick="selectFont('<?= $f ?>',this)">
-              <?= $label ?><br><small style="font-weight:400;font-size:.65rem;opacity:.6"><?= $f ?></small>
+              <span class="font-sample"><?= $label ?></span>
+              <span class="font-meta"><?= $f ?></span>
             </div>
             <?php endforeach; ?>
           </div>
