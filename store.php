@@ -1415,7 +1415,15 @@ if ($storeAnnOn && $storeAnn): ?>
         $pCat  = htmlspecialchars($p['cat_name'] ?? '');
         $pId   = (int)$p['id'];
       ?>
-      <div class="feat-card" onclick="openPDP(<?=$pId?>, <?=json_encode($p['name'])?>, <?=(float)$p['retail_price']?>, <?=json_encode($pImg)?>, <?=json_encode($p['cat_name']??'')?>, <?=json_encode($p['description']??'')?>, <?=json_encode($p['unit']??'pcs')?>)">
+      <div class="feat-card"
+        data-id="<?=$pId?>"
+        data-name="<?= htmlspecialchars($p['name']) ?>"
+        data-price="<?=(float)$p['retail_price']?>"
+        data-img="<?= $pImg ? htmlspecialchars($pImg) : '' ?>"
+        data-cat="<?= htmlspecialchars($p['cat_name']??'') ?>"
+        data-desc="<?= htmlspecialchars($p['description']??'') ?>"
+        data-unit="<?= htmlspecialchars($p['unit']??'pcs') ?>"
+        onclick="openPDPFromEl(this)">
         <div class="feat-card-img">
           <?php if ($pImg): ?>
             <img src="<?=$pImg?>" alt="<?=$pName?>" loading="lazy">
@@ -1429,7 +1437,7 @@ if ($storeAnnOn && $storeAnn): ?>
           <div class="feat-card-name"><?=$pName?></div>
           <div class="feat-card-footer">
             <div class="feat-card-price"><?= htmlspecialchars($storeCurrency) ?> <?=$pPrice?></div>
-            <button class="feat-add-btn" onclick="event.stopPropagation();addToCart(<?=$pId?>,<?=json_encode($p['name'])?>,<?=(float)$p['retail_price']?>,<?=json_encode($pImg)?>)" aria-label="Add to cart">
+            <button class="feat-add-btn" onclick="event.stopPropagation();addToCartFromEl(this.closest('.feat-card'))" aria-label="Add to cart">
               <i class="bi bi-plus-lg"></i>
             </button>
           </div>
@@ -1491,11 +1499,15 @@ if ($storeAnnOn && $storeAnn): ?>
       <article class="p-card"
         id="pcard-<?=$pId?>"
         data-id="<?=$pId?>"
-        data-name="<?=$pName?>"
+        data-name="<?= htmlspecialchars($p['name']) ?>"
         data-price="<?=(float)$p['retail_price']?>"
+        data-img="<?= $pImg ? htmlspecialchars($pImg) : '' ?>"
         data-cat="<?=$pCatId?>"
         data-cat-name="<?=$pCat?>"
-        onclick="openPDP(<?=$pId?>, <?=json_encode($p['name'])?>, <?=(float)$p['retail_price']?>, <?=json_encode($pImg)?>, <?=json_encode($p['cat_name']??'')?>, <?=json_encode($p['description']??'')?>, <?=json_encode($p['unit']??'pcs')?>)"
+        data-cat-name2="<?= htmlspecialchars($p['cat_name']??'') ?>"
+        data-desc="<?= htmlspecialchars($p['description']??'') ?>"
+        data-unit="<?= htmlspecialchars($p['unit']??'pcs') ?>"
+        onclick="openPDPFromEl(this)"
       >
         <div class="p-card-img">
           <?php if ($pImg): ?>
@@ -1504,7 +1516,7 @@ if ($storeAnnOn && $storeAnn): ?>
             <span class="p-card-img-ph">🛒</span>
           <?php endif; ?>
           <?php if ($pCat): ?><div class="p-card-badge"><?=$pCat?></div><?php endif; ?>
-          <button class="p-card-quick" onclick="event.stopPropagation();openPDP(<?=$pId?>, <?=json_encode($p['name'])?>, <?=(float)$p['retail_price']?>, <?=json_encode($pImg)?>, <?=json_encode($p['cat_name']??'')?>, <?=json_encode($p['description']??'')?>, <?=json_encode($p['unit']??'pcs')?>)">
+          <button class="p-card-quick" onclick="event.stopPropagation();openPDPFromEl(this.closest('.p-card'))">
             <i class="bi bi-eye-fill"></i> Quick View
           </button>
         </div>
@@ -1516,7 +1528,7 @@ if ($storeAnnOn && $storeAnn): ?>
               <sub><?= htmlspecialchars($storeCurrency) ?></sub>
               <?=$pPrice?>
             </div>
-            <button class="p-add" onclick="event.stopPropagation();addToCart(<?=$pId?>,<?=json_encode($p['name'])?>,<?=(float)$p['retail_price']?>,<?=json_encode($pImg)?>)" aria-label="Add to cart">
+            <button class="p-add" onclick="event.stopPropagation();addToCartFromEl(this.closest('.p-card'))" aria-label="Add to cart">
               <i class="bi bi-plus-lg"></i>
             </button>
             <div class="p-qty-ctrl">
@@ -1795,6 +1807,24 @@ var _pdpQty   = 1;
 var _pdpPrice = 0;
 var _pdpName  = '';
 var _pdpImg   = null;
+
+/* ─── dataset helpers — safe alternative to onclick with json_encode ─── */
+function openPDPFromEl(el) {
+  var d = el.dataset;
+  openPDP(
+    parseInt(d.id),
+    d.name     || '',
+    parseFloat(d.price) || 0,
+    d.img      || null,
+    d.cat      || d.catName2 || '',
+    d.desc     || '',
+    d.unit     || 'pcs'
+  );
+}
+function addToCartFromEl(el) {
+  var d = el.dataset;
+  addToCart(parseInt(d.id), d.name||'', parseFloat(d.price)||0, d.img||null, 1);
+}
 
 /* ─── Navbar scroll shadow ─── */
 window.addEventListener('scroll', function(){
