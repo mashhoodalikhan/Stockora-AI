@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? '') === 'place_
     $orderNum = 'ORD-'.strtoupper($ajaxSlug[0] ?? 'S').date('ymd').'-'.strtoupper(substr(md5(uniqid()),0,5));
     $db->prepare("INSERT INTO online_orders
         (shop_id,order_number,customer_name,customer_phone,customer_address,customer_note,items,subtotal,total,payment_method,source,status)
-        VALUES (?,?,?,?,?,?,?,?,?,?,\'store\',\'pending\')")
+        VALUES (?,?,?,?,?,?,?,?,?,?,'store','pending')")
        ->execute([$shopId,$orderNum,$custName,$custPhone,$custAddr,$custNote,json_encode($itemsClean,JSON_UNESCAPED_UNICODE),$subtotal,$subtotal,$payMethod]);
 
     echo json_encode(['success'=>true,'order_number'=>$orderNum,'total'=>$subtotal]);
