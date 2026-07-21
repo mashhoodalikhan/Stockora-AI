@@ -40,18 +40,29 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
    ══════════════════════════════════════════ */
 
 /* ── Base font ── */
-body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #0d1829 !important;
+  --bg:      #0d1829;
+  --bg2:     #101e30;
+  --card-bg: #162236;
+  --border:  rgba(20,220,200,.18);
+  --border2: rgba(20,220,200,.10);
+  --text:    #e8f4f4;
+  --text2:   #8eb8c4;
+  --text3:   #4a7a88;
+}
 
-/* ── SIDEBAR — Ultra deep dark ── */
+/* ── SIDEBAR — Lighter deep navy ── */
 .sidebar {
   background: linear-gradient(180deg,
-    #040c18 0%,
-    #060e1c 30%,
-    #071020 65%,
-    #08121f 100%
+    #0a1526 0%,
+    #0d1a2e 30%,
+    #101e34 65%,
+    #0d1a2e 100%
   ) !important;
-  border-right: 1px solid rgba(20,220,200,.08) !important;
-  box-shadow: 4px 0 28px rgba(0,0,0,.45) !important;
+  border-right: 1px solid rgba(20,220,200,.1) !important;
+  box-shadow: 4px 0 28px rgba(0,0,0,.3) !important;
 }
 
 /* Inner glow on sidebar */
@@ -114,9 +125,9 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 
 /* ── TOPBAR — dark matching sidebar ── */
 .topbar {
-  background: #060e1c !important;
-  border-bottom: 1px solid rgba(14,206,206,.1) !important;
-  box-shadow: 0 2px 20px rgba(0,0,0,.35) !important;
+  background: #0d1a2e !important;
+  border-bottom: 1px solid rgba(14,206,206,.12) !important;
+  box-shadow: 0 2px 20px rgba(0,0,0,.25) !important;
 }
 .topbar::after {
   content: '';
@@ -175,9 +186,9 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 
 /* ── Mobile bottom nav (Shop DARK) ── */
 .mobile-bottom-nav {
-  background: #060e1c !important;
-  border-top: 1px solid rgba(14,206,206,.12) !important;
-  box-shadow: 0 -4px 20px rgba(0,0,0,.4) !important;
+  background: #0d1a2e !important;
+  border-top: 1px solid rgba(14,206,206,.14) !important;
+  box-shadow: 0 -4px 20px rgba(0,0,0,.3) !important;
 }
 .mobile-bottom-nav a { color: rgba(255,255,255,.38) !important; }
 .mobile-bottom-nav a.active,

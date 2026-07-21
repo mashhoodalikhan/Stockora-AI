@@ -27,27 +27,27 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background: #0b0619 !important;
-  --bg: #0b0619;
-  --bg2: #0e0821;
-  --card-bg: #130c2a;
-  --border: rgba(139,92,246,.12);
-  --border2: rgba(139,92,246,.08);
-  --text: rgba(255,255,255,.92);
-  --text2: rgba(255,255,255,.55);
-  --text3: rgba(255,255,255,.3);
+  background: #1a1035 !important;
+  --bg:      #1a1035;
+  --bg2:     #1e1440;
+  --card-bg: #241850;
+  --border:  rgba(167,139,250,.18);
+  --border2: rgba(167,139,250,.10);
+  --text:    #f0ecff;
+  --text2:   #b8aee8;
+  --text3:   #7b6faa;
 }
 
-/* ── SIDEBAR — Deep purple darkness ── */
+/* ── SIDEBAR — Medium purple dark ── */
 .sidebar {
   background: linear-gradient(180deg,
-    #0e0520 0%,
-    #120828 35%,
-    #160a30 65%,
-    #120828 100%
+    #160d36 0%,
+    #1a1040 35%,
+    #1e1448 65%,
+    #1a1040 100%
   ) !important;
-  border-right: 1px solid rgba(139,92,246,.15) !important;
-  box-shadow: 4px 0 32px rgba(0,0,0,.5) !important;
+  border-right: 1px solid rgba(167,139,250,.2) !important;
+  box-shadow: 4px 0 32px rgba(0,0,0,.35) !important;
 }
 .sidebar::after {
   content: '';
@@ -107,11 +107,11 @@ body {
   color: #fff !important;
 }
 
-/* ── TOPBAR — Deep purple dark ── */
+/* ── TOPBAR — Medium purple dark ── */
 .topbar {
-  background: linear-gradient(90deg, #0e0520 0%, #120828 100%) !important;
-  border-bottom: 1px solid rgba(139,92,246,.15) !important;
-  box-shadow: 0 2px 24px rgba(0,0,0,.4) !important;
+  background: linear-gradient(90deg, #1a1040 0%, #1e1448 100%) !important;
+  border-bottom: 1px solid rgba(167,139,250,.18) !important;
+  box-shadow: 0 2px 24px rgba(0,0,0,.25) !important;
 }
 .topbar::after {
   content: '';
@@ -191,11 +191,11 @@ body {
 /* ── Mobile bottom nav (Admin DEEP PURPLE) ── */
 .mobile-bottom-nav {
   display: none;
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1035; /* below Bootstrap modal(1055) AND backdrop(1050) */
-  background: #0e0520;
-  border-top: 1px solid rgba(139,92,246,.2);
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1035;
+  background: #1a1040;
+  border-top: 1px solid rgba(167,139,250,.2);
   padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
-  box-shadow: 0 -4px 24px rgba(0,0,0,.5);
+  box-shadow: 0 -4px 24px rgba(0,0,0,.35);
 }
 .mobile-bottom-nav a {
   flex: 1; display: flex; flex-direction: column; align-items: center;

@@ -1183,357 +1183,461 @@ button, a, input, select, textarea,
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ═══════════════════════════════════════════════════════
-   DARK PANEL — GLOBAL OVERRIDES
-   Applied on both Shop Owner & Admin dark panels
-   ═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   ADMIN & SHOP OWNER DARK PANEL — COMPLETE OVERRIDES v3.0
+   Target: .sidebar ~ .main-content  (both panels)
+   Goal  : readable labels, visible inputs, lighter feel
+   ═══════════════════════════════════════════════════════════════ */
 
-/* ── Card enhancements for dark panels ── */
+/* ─── Body / page background ─────────────────────────────────── */
+.sidebar ~ .main-content {
+  background: var(--bg);
+}
+.sidebar ~ .main-content .page-content {
+  background: transparent;
+}
+
+/* ─── CARDS ──────────────────────────────────────────────────── */
 .sidebar ~ .main-content .card {
-  background: rgba(255,255,255,.04);
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: 0 4px 24px rgba(0,0,0,.3);
-  transition: box-shadow .2s, border-color .2s, transform .15s;
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 2px 16px rgba(0,0,0,.22) !important;
+  border-radius: 14px !important;
+  transition: box-shadow .2s, border-color .2s;
 }
 .sidebar ~ .main-content .card:hover {
-  border-color: rgba(255,255,255,.13);
-  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  border-color: var(--border2) !important;
+  box-shadow: 0 4px 28px rgba(0,0,0,.28) !important;
 }
 .sidebar ~ .main-content .card-header {
-  background: rgba(255,255,255,.035);
-  border-bottom: 1px solid rgba(255,255,255,.07);
-  color: rgba(255,255,255,.92);
-  font-weight: 700;
-  font-size: .875rem;
+  background: rgba(255,255,255,.04) !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 14px 14px 0 0 !important;
+  padding: .95rem 1.25rem !important;
+  font-weight: 700 !important;
+  font-size: .9rem !important;
+  color: var(--text) !important;
   letter-spacing: -.01em;
-  padding: .9rem 1.2rem;
+}
+.sidebar ~ .main-content .card-body {
+  padding: 1.25rem !important;
 }
 
-/* ── Form fields — dark panels ── */
-.sidebar ~ .main-content .form-label {
-  color: rgba(255,255,255,.82) !important;
-  font-weight: 600;
-  font-size: .8rem;
-  letter-spacing: .01em;
-  margin-bottom: .38rem;
-  display: block;
+/* ─── PAGE HEADER ─────────────────────────────────────────────── */
+.sidebar ~ .main-content .page-title {
+  font-size: 1.3rem !important;
+  font-weight: 800 !important;
+  color: var(--text) !important;
+  letter-spacing: -.03em;
 }
+.sidebar ~ .main-content .page-subtitle {
+  color: var(--text2) !important;
+  font-size: .84rem !important;
+}
+
+/* ─── FORM LABELS — must be clearly visible ──────────────────── */
+.sidebar ~ .main-content label,
+.sidebar ~ .main-content .form-label {
+  color: var(--text) !important;
+  font-weight: 600 !important;
+  font-size: .82rem !important;
+  margin-bottom: .4rem !important;
+  display: block;
+  letter-spacing: .01em;
+}
+.sidebar ~ .main-content .col-form-label {
+  color: var(--text) !important;
+  font-weight: 600 !important;
+}
+/* Subtext inside labels */
+.sidebar ~ .main-content .form-label small,
+.sidebar ~ .main-content label small {
+  color: var(--text2) !important;
+  font-weight: 400 !important;
+}
+
+/* ─── INPUT / TEXTAREA / SELECT ──────────────────────────────── */
 .sidebar ~ .main-content .form-control,
 .sidebar ~ .main-content .form-select {
-  background: rgba(255,255,255,.055) !important;
-  border: 1.5px solid rgba(255,255,255,.12) !important;
-  color: rgba(255,255,255,.9) !important;
-  border-radius: 10px;
-  padding: .6rem .9rem;
-  font-size: .875rem;
+  background: rgba(255,255,255,.09) !important;
+  border: 1.5px solid rgba(255,255,255,.18) !important;
+  color: var(--text) !important;
+  border-radius: 10px !important;
+  padding: .58rem .9rem !important;
+  font-size: .875rem !important;
+  font-family: var(--font) !important;
   transition: all .2s;
+  -webkit-appearance: none;
 }
 .sidebar ~ .main-content .form-control::placeholder {
-  color: rgba(255,255,255,.28) !important;
+  color: var(--text3) !important;
+  font-style: italic;
 }
 .sidebar ~ .main-content .form-control:focus,
 .sidebar ~ .main-content .form-select:focus {
-  background: rgba(255,255,255,.08) !important;
-  border-color: rgba(108,99,255,.6) !important;
-  box-shadow: 0 0 0 3px rgba(108,99,255,.18) !important;
-  color: #fff !important;
-  outline: none;
-}
-.sidebar ~ .main-content .form-select option {
-  background: #1a1040;
-  color: rgba(255,255,255,.9);
-}
-.sidebar ~ .main-content .input-group-text {
-  background: rgba(255,255,255,.07) !important;
-  border: 1.5px solid rgba(255,255,255,.12) !important;
-  color: rgba(255,255,255,.5) !important;
-  border-right: none !important;
+  background: rgba(255,255,255,.13) !important;
+  border-color: #A78BFA !important;
+  box-shadow: 0 0 0 3.5px rgba(167,139,250,.22) !important;
+  color: var(--text) !important;
+  outline: none !important;
 }
 .sidebar ~ .main-content .form-control:disabled,
-.sidebar ~ .main-content .form-select:disabled {
-  background: rgba(255,255,255,.03) !important;
-  color: rgba(255,255,255,.35) !important;
+.sidebar ~ .main-content .form-select:disabled,
+.sidebar ~ .main-content .form-control[readonly] {
+  background: rgba(255,255,255,.04) !important;
+  color: var(--text2) !important;
   cursor: not-allowed;
+  opacity: .75;
 }
+.sidebar ~ .main-content textarea.form-control {
+  min-height: 95px !important;
+  resize: vertical !important;
+  line-height: 1.55 !important;
+}
+/* Select arrow — white on dark */
+.sidebar ~ .main-content .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23b8aee8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right .75rem center !important;
+  background-size: 12px !important;
+  padding-right: 2.2rem !important;
+}
+.sidebar ~ .main-content .form-select option {
+  background: #241850 !important;
+  color: #f0ecff !important;
+}
+
+/* ─── INPUT GROUP ─────────────────────────────────────────────── */
+.sidebar ~ .main-content .input-group-text {
+  background: rgba(255,255,255,.08) !important;
+  border: 1.5px solid rgba(255,255,255,.18) !important;
+  color: var(--text2) !important;
+  font-size: .875rem;
+}
+.sidebar ~ .main-content .input-group > .form-control,
+.sidebar ~ .main-content .input-group > .form-select {
+  border-left: none !important;
+}
+.sidebar ~ .main-content .input-group > .input-group-text {
+  border-right: none !important;
+}
+
+/* ─── CHECKBOXES / RADIOS ─────────────────────────────────────── */
 .sidebar ~ .main-content .form-check-input {
-  background-color: rgba(255,255,255,.08);
-  border-color: rgba(255,255,255,.2);
+  background-color: rgba(255,255,255,.1) !important;
+  border: 1.5px solid rgba(255,255,255,.25) !important;
+  width: 1rem; height: 1rem;
 }
 .sidebar ~ .main-content .form-check-input:checked {
-  background-color: var(--pr);
-  border-color: var(--pr);
+  background-color: #7C3AED !important;
+  border-color: #7C3AED !important;
 }
 .sidebar ~ .main-content .form-check-label {
-  color: rgba(255,255,255,.78);
-  font-size: .845rem;
+  color: var(--text) !important;
+  font-size: .85rem !important;
+  font-weight: 500 !important;
 }
-.sidebar ~ .main-content small.text-danger,
-.sidebar ~ .main-content .text-danger {
-  color: #FCA5A5 !important;
+
+/* ─── HEADINGS inside forms / cards ──────────────────────────── */
+.sidebar ~ .main-content h1,
+.sidebar ~ .main-content h2,
+.sidebar ~ .main-content h3,
+.sidebar ~ .main-content h4,
+.sidebar ~ .main-content h5,
+.sidebar ~ .main-content h6 {
+  color: var(--text) !important;
+}
+.sidebar ~ .main-content p {
+  color: var(--text2) !important;
 }
 .sidebar ~ .main-content .text-muted {
-  color: rgba(255,255,255,.42) !important;
+  color: var(--text2) !important;
+}
+.sidebar ~ .main-content small {
+  color: var(--text2) !important;
 }
 
-/* ── Form section headings ── */
-.sidebar ~ .main-content .form-section-title {
-  font-size: .7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  color: rgba(255,255,255,.35);
-  padding: .5rem 0 .4rem;
-  border-bottom: 1px solid rgba(255,255,255,.06);
-  margin-bottom: .85rem;
+/* ─── BUTTONS ─────────────────────────────────────────────────── */
+.sidebar ~ .main-content .btn {
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  font-size: .85rem !important;
+  transition: all .18s !important;
+}
+.sidebar ~ .main-content .btn-primary {
+  background: linear-gradient(135deg, #7C3AED 0%, #9B6BFF 100%) !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 3px 12px rgba(124,58,237,.35) !important;
+}
+.sidebar ~ .main-content .btn-primary:hover {
+  background: linear-gradient(135deg, #8B46FF 0%, #A87BFF 100%) !important;
+  box-shadow: 0 5px 18px rgba(124,58,237,.45) !important;
+  transform: translateY(-1px);
+}
+.sidebar ~ .main-content .btn-success {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+  border: none !important; color: #fff !important;
+  box-shadow: 0 3px 12px rgba(16,185,129,.3) !important;
+}
+.sidebar ~ .main-content .btn-danger {
+  background: linear-gradient(135deg, #DC2626 0%, #F87171 100%) !important;
+  border: none !important; color: #fff !important;
+  box-shadow: 0 3px 12px rgba(239,68,68,.3) !important;
+}
+.sidebar ~ .main-content .btn-warning {
+  background: linear-gradient(135deg, #D97706 0%, #FBBF24 100%) !important;
+  border: none !important; color: #1a1035 !important;
+  box-shadow: 0 3px 12px rgba(245,158,11,.3) !important;
+}
+.sidebar ~ .main-content .btn-info {
+  background: linear-gradient(135deg, #0891B2 0%, #22D3EE 100%) !important;
+  border: none !important; color: #fff !important;
+}
+.sidebar ~ .main-content .btn-secondary {
+  background: rgba(255,255,255,.1) !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  color: var(--text) !important;
+}
+.sidebar ~ .main-content .btn-secondary:hover {
+  background: rgba(255,255,255,.16) !important;
+  border-color: rgba(255,255,255,.3) !important;
+  color: #fff !important;
+}
+.sidebar ~ .main-content .btn-outline-secondary {
+  border-color: rgba(255,255,255,.2) !important;
+  color: var(--text2) !important;
+}
+.sidebar ~ .main-content .btn-outline-secondary:hover {
+  background: rgba(255,255,255,.1) !important;
+  color: var(--text) !important;
+}
+.sidebar ~ .main-content .btn-outline-primary {
+  border-color: #A78BFA !important;
+  color: #A78BFA !important;
+}
+.sidebar ~ .main-content .btn-outline-primary:hover {
+  background: rgba(167,139,250,.15) !important;
+  color: #C4B5FD !important;
 }
 
-/* ── Table in dark panels ── */
+/* ─── TABLE ───────────────────────────────────────────────────── */
 .sidebar ~ .main-content .table {
-  color: rgba(255,255,255,.82);
+  color: var(--text) !important;
+  --bs-table-bg: transparent;
 }
 .sidebar ~ .main-content .table thead th {
-  background: rgba(255,255,255,.05);
-  color: rgba(255,255,255,.45);
-  border-bottom: 1px solid rgba(255,255,255,.08);
-  font-size: .7rem;
-  font-weight: 700;
-  letter-spacing: .8px;
-  text-transform: uppercase;
-  padding: .65rem 1rem;
+  background: rgba(255,255,255,.055) !important;
+  color: var(--text2) !important;
+  border-bottom: 1.5px solid var(--border) !important;
+  font-size: .72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .7px !important;
+  text-transform: uppercase !important;
+  padding: .65rem 1rem !important;
+  white-space: nowrap;
 }
 .sidebar ~ .main-content .table tbody tr {
-  border-bottom: 1px solid rgba(255,255,255,.05);
+  border-bottom: 1px solid var(--border2) !important;
   transition: background .15s;
 }
 .sidebar ~ .main-content .table tbody tr:hover {
-  background: rgba(255,255,255,.04);
+  background: rgba(167,139,250,.06) !important;
 }
 .sidebar ~ .main-content .table tbody td {
-  padding: .65rem 1rem;
-  vertical-align: middle;
-  color: rgba(255,255,255,.8);
-  border: none;
+  color: var(--text) !important;
+  vertical-align: middle !important;
+  padding: .62rem 1rem !important;
+  border: none !important;
+  font-size: .875rem;
+}
+.sidebar ~ .main-content .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: rgba(255,255,255,.025) !important;
 }
 
-/* ── Modal in dark panels ── */
-.sidebar ~ .main-content .modal-content,
+/* ─── BADGES ──────────────────────────────────────────────────── */
+.sidebar ~ .main-content .badge {
+  font-weight: 700 !important;
+  font-size: .7rem !important;
+  letter-spacing: .3px !important;
+  border-radius: 6px !important;
+  padding: .3em .6em !important;
+}
+.sidebar ~ .main-content .bg-success   { background: rgba(16,185,129,.22)  !important; color: #6EE7B7 !important; }
+.sidebar ~ .main-content .bg-danger    { background: rgba(239,68,68,.2)    !important; color: #FCA5A5 !important; }
+.sidebar ~ .main-content .bg-warning   { background: rgba(245,158,11,.2)   !important; color: #FDE68A !important; }
+.sidebar ~ .main-content .bg-info      { background: rgba(6,182,212,.2)    !important; color: #67E8F9 !important; }
+.sidebar ~ .main-content .bg-primary   { background: rgba(124,58,237,.25)  !important; color: #C4B5FD !important; }
+.sidebar ~ .main-content .bg-secondary { background: rgba(255,255,255,.12) !important; color: var(--text2) !important; }
+.sidebar ~ .main-content .text-success { color: #6EE7B7 !important; }
+.sidebar ~ .main-content .text-danger  { color: #FCA5A5 !important; }
+.sidebar ~ .main-content .text-warning { color: #FDE68A !important; }
+.sidebar ~ .main-content .text-info    { color: #67E8F9 !important; }
+.sidebar ~ .main-content .text-primary { color: #C4B5FD !important; }
+
+/* ─── MODAL ───────────────────────────────────────────────────── */
 .modal-content {
-  background: #130c2a;
-  border: 1px solid rgba(139,92,246,.2);
-  border-radius: 16px;
-  box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  background: #241850 !important;
+  border: 1px solid rgba(167,139,250,.25) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 80px rgba(0,0,0,.55) !important;
+  color: #f0ecff !important;
 }
 .modal-header {
-  background: rgba(255,255,255,.03);
-  border-bottom: 1px solid rgba(255,255,255,.07);
-  padding: 1rem 1.3rem;
+  background: rgba(255,255,255,.04) !important;
+  border-bottom: 1px solid rgba(167,139,250,.18) !important;
+  padding: 1rem 1.35rem !important;
+  border-radius: 16px 16px 0 0 !important;
 }
 .modal-title {
-  color: rgba(255,255,255,.95);
-  font-weight: 700;
-  font-size: .96rem;
+  color: #f0ecff !important;
+  font-weight: 700 !important;
+  font-size: .95rem !important;
 }
 .modal-header .btn-close {
-  filter: invert(1) opacity(.5);
+  filter: invert(1) opacity(.55) !important;
 }
 .modal-header .btn-close:hover {
-  filter: invert(1) opacity(.9);
+  filter: invert(1) opacity(.95) !important;
 }
 .modal-body {
-  background: transparent;
-  padding: 1.3rem;
-  color: rgba(255,255,255,.82);
+  background: transparent !important;
+  padding: 1.35rem !important;
+  color: #f0ecff !important;
 }
+.modal-body label,
+.modal-body .form-label {
+  color: #f0ecff !important;
+  font-weight: 600 !important;
+  font-size: .82rem !important;
+}
+.modal-body .form-control,
+.modal-body .form-select {
+  background: rgba(255,255,255,.09) !important;
+  border: 1.5px solid rgba(255,255,255,.2) !important;
+  color: #f0ecff !important;
+  border-radius: 10px !important;
+}
+.modal-body .form-control::placeholder {
+  color: rgba(255,255,255,.3) !important;
+  font-style: italic;
+}
+.modal-body .form-control:focus,
+.modal-body .form-select:focus {
+  background: rgba(255,255,255,.14) !important;
+  border-color: #A78BFA !important;
+  box-shadow: 0 0 0 3px rgba(167,139,250,.22) !important;
+}
+.modal-body .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23b8aee8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+.modal-body .form-select option {
+  background: #241850 !important;
+  color: #f0ecff !important;
+}
+.modal-body .text-muted,
+.modal-body small { color: #b8aee8 !important; }
 .modal-footer {
-  background: rgba(255,255,255,.02);
-  border-top: 1px solid rgba(255,255,255,.07);
-  padding: .85rem 1.3rem;
+  background: rgba(255,255,255,.025) !important;
+  border-top: 1px solid rgba(167,139,250,.15) !important;
+  padding: .9rem 1.35rem !important;
+  border-radius: 0 0 16px 16px !important;
 }
 
-/* ── Page header section ── */
-.sidebar ~ .main-content .page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .75rem;
-  margin-bottom: 1.5rem;
+/* ─── ALERTS ──────────────────────────────────────────────────── */
+.sidebar ~ .main-content .alert-success {
+  background: rgba(16,185,129,.12) !important;
+  border-left-color: #10B981 !important;
+  color: #6EE7B7 !important;
 }
-.sidebar ~ .main-content .page-title {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: rgba(255,255,255,.95);
-  margin: 0;
-  letter-spacing: -.03em;
-  line-height: 1.2;
+.sidebar ~ .main-content .alert-danger {
+  background: rgba(239,68,68,.12) !important;
+  border-left-color: #EF4444 !important;
+  color: #FCA5A5 !important;
 }
-.sidebar ~ .main-content .page-title::after {
-  content: '';
-  display: block;
-  width: 36px;
-  height: 3px;
-  background: linear-gradient(90deg, var(--pr), var(--sc));
-  border-radius: 3px;
-  margin-top: .35rem;
+.sidebar ~ .main-content .alert-warning {
+  background: rgba(245,158,11,.12) !important;
+  border-left-color: #F59E0B !important;
+  color: #FDE68A !important;
 }
-.sidebar ~ .main-content .page-subtitle {
-  color: rgba(255,255,255,.42);
-  font-size: .83rem;
-  margin-top: .18rem;
+.sidebar ~ .main-content .alert-info {
+  background: rgba(6,182,212,.12) !important;
+  border-left-color: #06B6D4 !important;
+  color: #67E8F9 !important;
+}
+.sidebar ~ .main-content .alert strong {
+  color: inherit !important;
 }
 
-/* ── Buttons in dark panels ── */
-.sidebar ~ .main-content .btn-primary {
-  background: linear-gradient(135deg, #6C63FF 0%, #8B5CF6 100%);
-  border: none;
-  box-shadow: 0 4px 14px rgba(108,99,255,.35);
-  font-weight: 600;
-}
-.sidebar ~ .main-content .btn-primary:hover {
-  background: linear-gradient(135deg, #7C6FFF 0%, #9B6BFF 100%);
-  box-shadow: 0 6px 20px rgba(108,99,255,.45);
-  transform: translateY(-1px);
-}
-.sidebar ~ .main-content .btn-secondary {
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.12);
-  color: rgba(255,255,255,.75);
-  font-weight: 600;
-}
-.sidebar ~ .main-content .btn-secondary:hover {
-  background: rgba(255,255,255,.13);
-  color: #fff;
-  border-color: rgba(255,255,255,.2);
-}
-.sidebar ~ .main-content .btn-success {
-  background: linear-gradient(135deg, #059669 0%, #10B981 100%);
-  border: none;
-  box-shadow: 0 4px 14px rgba(16,185,129,.3);
-  font-weight: 600;
-}
-.sidebar ~ .main-content .btn-danger {
-  background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
-  border: none;
-  box-shadow: 0 4px 14px rgba(239,68,68,.3);
-  font-weight: 600;
-}
-.sidebar ~ .main-content .btn-outline-secondary {
-  border-color: rgba(255,255,255,.15);
-  color: rgba(255,255,255,.65);
-}
-.sidebar ~ .main-content .btn-outline-secondary:hover {
-  background: rgba(255,255,255,.08);
-  color: #fff;
-  border-color: rgba(255,255,255,.25);
-}
-
-/* ── Badge/pill overrides ── */
-.sidebar ~ .main-content .badge {
-  font-weight: 700;
-  font-size: .68rem;
-  letter-spacing: .3px;
-  border-radius: 6px;
-  padding: .3em .55em;
-}
-.sidebar ~ .main-content .bg-success  { background: rgba(16,185,129,.2) !important; color: #34D399 !important; }
-.sidebar ~ .main-content .bg-danger   { background: rgba(239,68,68,.18) !important;  color: #FCA5A5 !important; }
-.sidebar ~ .main-content .bg-warning  { background: rgba(245,158,11,.18) !important; color: #FCD34D !important; }
-.sidebar ~ .main-content .bg-info     { background: rgba(6,182,212,.18) !important;  color: #22D3EE !important; }
-.sidebar ~ .main-content .bg-primary  { background: rgba(108,99,255,.22) !important; color: #A78BFA !important; }
-.sidebar ~ .main-content .bg-secondary{ background: rgba(255,255,255,.1) !important; color: rgba(255,255,255,.65) !important; }
-.sidebar ~ .main-content .text-success { color: #34D399 !important; }
-.sidebar ~ .main-content .text-danger  { color: #FCA5A5 !important; }
-.sidebar ~ .main-content .text-warning { color: #FCD34D !important; }
-.sidebar ~ .main-content .text-info    { color: #22D3EE !important; }
-
-/* ── Search / filter bars ── */
-.sidebar ~ .main-content .search-bar {
-  background: rgba(255,255,255,.05);
-  border: 1.5px solid rgba(255,255,255,.1);
-  border-radius: 12px;
-  padding: .5rem 1rem;
-  color: rgba(255,255,255,.85);
-  transition: all .2s;
-}
-.sidebar ~ .main-content .search-bar:focus {
-  background: rgba(255,255,255,.08);
-  border-color: rgba(108,99,255,.5);
-  box-shadow: 0 0 0 3px rgba(108,99,255,.15);
-}
-
-/* ── Dividers ── */
+/* ─── DIVIDER / HR ────────────────────────────────────────────── */
 .sidebar ~ .main-content hr {
-  border-color: rgba(255,255,255,.07);
-  opacity: 1;
-  margin: 1.2rem 0;
+  border-color: var(--border) !important;
+  opacity: 1 !important;
+  margin: 1.2rem 0 !important;
 }
 
-/* ── Breadcrumb ── */
-.sidebar ~ .main-content .breadcrumb-item { color: rgba(255,255,255,.4); font-size: .8rem; }
-.sidebar ~ .main-content .breadcrumb-item.active { color: rgba(255,255,255,.7); }
-.sidebar ~ .main-content .breadcrumb-item + .breadcrumb-item::before { color: rgba(255,255,255,.25); }
-
-/* ── Form row gap spacing ── */
-.sidebar ~ .main-content .row.g-3 > [class*="col"] { padding-top: .75rem; }
-
-/* ── Textarea ── */
-.sidebar ~ .main-content textarea.form-control { min-height: 90px; resize: vertical; }
-
-/* ── Select2 / custom dropdowns ── */
-.sidebar ~ .main-content .form-select {
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba(255,255,255,0.45)' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+/* ─── PAGINATION ──────────────────────────────────────────────── */
+.sidebar ~ .main-content .page-link {
+  background: rgba(255,255,255,.07) !important;
+  border-color: var(--border) !important;
+  color: var(--text2) !important;
+  border-radius: 8px !important;
+  margin: 0 2px;
+}
+.sidebar ~ .main-content .page-link:hover {
+  background: rgba(167,139,250,.18) !important;
+  color: #C4B5FD !important;
+  border-color: rgba(167,139,250,.3) !important;
+}
+.sidebar ~ .main-content .page-item.active .page-link {
+  background: #7C3AED !important;
+  border-color: #7C3AED !important;
+  color: #fff !important;
 }
 
-/* ── Required field star ── */
-.sidebar ~ .main-content .form-label .req,
-.sidebar ~ .main-content label .req {
-  color: #FCA5A5;
-  margin-left: 2px;
+/* ─── FORM TEXT / HELPER ──────────────────────────────────────── */
+.sidebar ~ .main-content .form-text {
+  color: var(--text2) !important;
+  font-size: .78rem !important;
+}
+.sidebar ~ .main-content .invalid-feedback {
+  color: #FCA5A5 !important;
+  font-size: .78rem !important;
+}
+.sidebar ~ .main-content .is-invalid .form-control,
+.sidebar ~ .main-content .form-control.is-invalid {
+  border-color: #EF4444 !important;
 }
 
-/* ── Input with icon inside ── */
-.sidebar ~ .main-content .input-icon-wrap {
-  position: relative;
+/* ─── MISC UTILITY ────────────────────────────────────────────── */
+.sidebar ~ .main-content .border {
+  border-color: var(--border) !important;
 }
-.sidebar ~ .main-content .input-icon-wrap .bi {
-  position: absolute;
-  left: .85rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: rgba(255,255,255,.35);
-  pointer-events: none;
-  font-size: .95rem;
+.sidebar ~ .main-content .border-bottom {
+  border-bottom-color: var(--border) !important;
 }
-.sidebar ~ .main-content .input-icon-wrap .form-control {
-  padding-left: 2.4rem;
+.sidebar ~ .main-content .bg-light {
+  background: rgba(255,255,255,.06) !important;
 }
-
-/* ══════════════════════════════════════════
-   SHOP OWNER PANEL — TEAL/CYAN accent fixes
-   ══════════════════════════════════════════ */
-
-/* Shop panel form focus accent = teal */
-.shop-panel .form-control:focus,
-.shop-panel .form-select:focus {
-  border-color: rgba(14,206,206,.6) !important;
-  box-shadow: 0 0 0 3px rgba(14,206,206,.15) !important;
+.sidebar ~ .main-content .bg-white {
+  background: rgba(255,255,255,.08) !important;
+}
+.sidebar ~ .main-content a:not(.btn):not(.nav-item-link):not(.topbar-btn) {
+  color: #C4B5FD;
+}
+.sidebar ~ .main-content a:not(.btn):not(.nav-item-link):not(.topbar-btn):hover {
+  color: #DDD6FE;
 }
 
-/* ══════════════════════════════════════════
-   ADMIN PANEL — PURPLE accent fixes
-   ══════════════════════════════════════════ */
-
-/* Already handled via .sidebar ~ .main-content with purple var */
-
-/* ── Responsive fixes ── */
+/* ─── RESPONSIVE ──────────────────────────────────────────────── */
 @media (max-width: 767px) {
-  .sidebar ~ .main-content .card { border-radius: 12px; }
-  .sidebar ~ .main-content .card-header { padding: .75rem 1rem; }
-  .sidebar ~ .main-content .card-body  { padding: .9rem 1rem; }
-  .sidebar ~ .main-content .form-label { font-size: .78rem; }
+  .sidebar ~ .main-content .card        { border-radius: 12px !important; }
+  .sidebar ~ .main-content .card-header { padding: .75rem 1rem !important; }
+  .sidebar ~ .main-content .card-body   { padding: .9rem 1rem !important; }
+  .sidebar ~ .main-content .form-label  { font-size: .8rem !important; }
   .sidebar ~ .main-content .form-control,
-  .sidebar ~ .main-content .form-select { font-size: .84rem; padding: .52rem .8rem; }
-  .sidebar ~ .main-content .page-title { font-size: 1.15rem; }
-  .sidebar ~ .main-content .modal-content { border-radius: 12px; margin: .5rem; }
-  .modal-body { padding: 1rem; }
+  .sidebar ~ .main-content .form-select { font-size: .84rem !important; padding: .52rem .8rem !important; }
+  .sidebar ~ .main-content .page-title  { font-size: 1.1rem !important; }
+  .modal-content { border-radius: 12px !important; }
+  .modal-body    { padding: 1rem !important; }
 }
