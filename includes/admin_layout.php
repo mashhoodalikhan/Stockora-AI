@@ -126,10 +126,27 @@ body {
   background: linear-gradient(135deg, #7C3AED, #A78BFA);
   border-radius: 4px; margin-right: 10px; vertical-align: middle;
 }
-.topbar-toggle { color: rgba(255,255,255,.5) !important; }
-.topbar-toggle:hover { color: #A78BFA !important; background: rgba(139,92,246,.12) !important; }
-.topbar-btn { color: rgba(255,255,255,.5) !important; }
-.topbar-btn:hover { color: #A78BFA !important; background: rgba(139,92,246,.12) !important; }
+.topbar-toggle {
+  color: rgba(255,255,255,.65) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.topbar-toggle:hover {
+  color: #A78BFA !important;
+  background: rgba(139,92,246,.15) !important;
+  border-color: rgba(167,139,250,.25) !important;
+}
+.topbar-btn {
+  color: rgba(255,255,255,.65) !important;
+  background: rgba(255,255,255,.06) !important;
+  border-color: rgba(255,255,255,.1) !important;
+}
+.topbar-btn:hover {
+  color: #A78BFA !important;
+  background: rgba(139,92,246,.18) !important;
+  border-color: rgba(167,139,250,.35) !important;
+  box-shadow: 0 0 12px rgba(139,92,246,.25) !important;
+}
 
 /* ── Admin chip ── */
 .admin-chip {

@@ -136,10 +136,27 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   background: linear-gradient(135deg, #0ECECE, #6C63FF);
   border-radius: 3px; margin-right: 9px; vertical-align: middle;
 }
-.topbar-toggle { color: rgba(255,255,255,.5) !important; }
-.topbar-toggle:hover { color: #0ECECE !important; background: rgba(14,206,206,.1) !important; }
-.topbar-btn { color: rgba(255,255,255,.5) !important; }
-.topbar-btn:hover { color: #0ECECE !important; background: rgba(14,206,206,.1) !important; }
+.topbar-toggle {
+  color: rgba(255,255,255,.65) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.topbar-toggle:hover {
+  color: #0ECECE !important;
+  background: rgba(14,206,206,.12) !important;
+  border-color: rgba(14,206,206,.2) !important;
+}
+.topbar-btn {
+  color: rgba(255,255,255,.65) !important;
+  background: rgba(255,255,255,.06) !important;
+  border-color: rgba(255,255,255,.1) !important;
+}
+.topbar-btn:hover {
+  color: #0ECECE !important;
+  background: rgba(14,206,206,.15) !important;
+  border-color: rgba(14,206,206,.3) !important;
+  box-shadow: 0 0 10px rgba(14,206,206,.2) !important;
+}
 
 /* ── Shop chip ── */
 .shop-chip { background: rgba(14,206,206,.08) !important; border: 1px solid rgba(14,206,206,.15) !important; }
