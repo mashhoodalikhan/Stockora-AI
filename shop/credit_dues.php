@@ -6,6 +6,13 @@ require_once '../includes/shop_layout.php';
 $db = getDB();
 $shopId = (int)$_SESSION['shop_id'];
 
+// Shop creation date for calendar restriction
+$_shopDataCr = $db->prepare("SELECT created_at FROM shops WHERE id=?");
+$_shopDataCr->execute([$shopId]);
+$_shopDataCr = $_shopDataCr->fetch();
+$shopCreatedDate = $_shopDataCr ? date('Y-m-d', strtotime($_shopDataCr['created_at'])) : '2020-01-01';
+$todayDate = date('Y-m-d');
+
 // Handle POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postAction = $_POST['action'] ?? '';
@@ -243,7 +250,7 @@ shopHeader('Customer Credit & Dues', 'credit_dues');
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small">Date</label>
-                        <input type="date" class="form-control" name="payment_date" value="<?= date('Y-m-d') ?>">
+                        <input type="date" class="form-control" name="payment_date" value="<?= $todayDate ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small">Notes</label>
@@ -279,7 +286,7 @@ shopHeader('Customer Credit & Dues', 'credit_dues');
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small">Date</label>
-                        <input type="date" class="form-control" name="payment_date" value="<?= date('Y-m-d') ?>">
+                        <input type="date" class="form-control" name="payment_date" value="<?= $todayDate ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small">Notes</label>

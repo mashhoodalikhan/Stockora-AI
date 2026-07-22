@@ -6,6 +6,13 @@ $shopId = (int)$_SESSION['shop_id'];
 $db = getDB();
 $type = $_GET['type'] ?? '';
 
+// Shop creation date for calendar restriction
+$_shopDataExp = $db->prepare("SELECT created_at FROM shops WHERE id=?");
+$_shopDataExp->execute([$shopId]);
+$_shopDataExp = $_shopDataExp->fetch();
+$shopCreatedDate = $_shopDataExp ? date('Y-m-d', strtotime($_shopDataExp['created_at'])) : '2020-01-01';
+$todayDate = date('Y-m-d');
+
 // ===== EXPORT HANDLER =====
 if ($type && isset($_GET['download'])) {
     $dateFrom = $_GET['from'] ?? date('Y-01-01');
@@ -151,11 +158,11 @@ shopHeader('Export Data', 'export');
                 <div class="row g-2 mb-2">
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-medium">From Date</label>
-                        <input type="date" class="form-control form-control-sm" id="salesFrom" value="<?= date('Y-m-01') ?>">
+                        <input type="date" class="form-control form-control-sm" id="salesFrom" value="<?= date('Y-m-01') ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>">
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-medium">To Date</label>
-                        <input type="date" class="form-control form-control-sm" id="salesTo" value="<?= date('Y-m-d') ?>">
+                        <input type="date" class="form-control form-control-sm" id="salesTo" value="<?= $todayDate ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>">
                     </div>
                 </div>
                 <div class="d-flex gap-2 flex-wrap">

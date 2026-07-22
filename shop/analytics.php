@@ -8,6 +8,12 @@ $db     = getDB();
 $today  = date('Y-m-d');
 $msg    = '';
 
+// Shop creation date for calendar restriction
+$_shopDataAn = $db->prepare("SELECT created_at FROM shops WHERE id=?");
+$_shopDataAn->execute([$shopId]);
+$_shopDataAn = $_shopDataAn->fetch();
+$shopCreatedDate = $_shopDataAn ? date('Y-m-d', strtotime($_shopDataAn['created_at'])) : '2020-01-01';
+
 // ── POST Handlers ────────────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = $_POST['action'] ?? '';
@@ -441,11 +447,11 @@ shopHeader('Analytics & Tools', 'analytics');
         <form id="dateRangeForm" class="row g-2 mb-3" onsubmit="loadDateRange(event)">
             <div class="col-5 col-md-3">
                 <label class="form-label form-label-sm">From Date</label>
-                <input type="date" class="form-control form-control-sm" id="drFrom" value="<?= date('Y-m-01') ?>">
+                <input type="date" class="form-control form-control-sm" id="drFrom" value="<?= date('Y-m-01') ?>" min="<?= $shopCreatedDate ?>" max="<?= $today ?>">
             </div>
             <div class="col-5 col-md-3">
                 <label class="form-label form-label-sm">To Date</label>
-                <input type="date" class="form-control form-control-sm" id="drTo" value="<?= $today ?>">
+                <input type="date" class="form-control form-control-sm" id="drTo" value="<?= $today ?>" min="<?= $shopCreatedDate ?>" max="<?= $today ?>">
             </div>
             <div class="col-2 col-md-2 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary btn-sm w-100">

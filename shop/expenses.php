@@ -33,9 +33,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Shop creation date for calendar min restriction
+$shopDataEx = $db->prepare("SELECT created_at FROM shops WHERE id=?");
+$shopDataEx->execute([$shopId]);
+$shopDataEx = $shopDataEx->fetch();
+$shopCreatedDate = $shopDataEx ? date('Y-m-d', strtotime($shopDataEx['created_at'])) : '2020-01-01';
+$todayDate = date('Y-m-d');
+
 // Filters
 $dateFrom = $_GET['from'] ?? date('Y-m-01');
-$dateTo = $_GET['to'] ?? date('Y-m-d');
+$dateTo = $_GET['to'] ?? $todayDate;
+if ($dateFrom > $todayDate) $dateFrom = $todayDate;
+if ($dateTo   > $todayDate) $dateTo   = $todayDate;
+if ($dateFrom < $shopCreatedDate) $dateFrom = $shopCreatedDate;
+if ($dateTo   < $shopCreatedDate) $dateTo   = $shopCreatedDate;
 $filterCat = sanitize($_GET['cat'] ?? '');
 
 $sql = "SELECT * FROM expenses WHERE shop_id=? AND expense_date BETWEEN ? AND ?";
@@ -142,10 +153,10 @@ shopHeader('Expense Tracker', 'expenses');
             <div class="card-header p-3">
                 <form method="GET" class="row g-2">
                     <div class="col-5">
-                        <input type="date" class="form-control form-control-sm" name="from" value="<?= $dateFrom ?>">
+                        <input type="date" class="form-control form-control-sm" name="from" value="<?= $dateFrom ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>">
                     </div>
                     <div class="col-5">
-                        <input type="date" class="form-control form-control-sm" name="to" value="<?= $dateTo ?>">
+                        <input type="date" class="form-control form-control-sm" name="to" value="<?= $dateTo ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>">
                     </div>
                     <div class="col-2">
                         <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i></button>
@@ -219,7 +230,7 @@ shopHeader('Expense Tracker', 'expenses');
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-bold small">Date *</label>
-                            <input type="date" class="form-control" name="expense_date" value="<?= date('Y-m-d') ?>" required>
+                            <input type="date" class="form-control" name="expense_date" value="<?= $todayDate ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>" required>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-bold small">Description *</label>

@@ -33,6 +33,46 @@ shopHeader('POS Billing', 'pos');
 .page-content { padding: 0.75rem !important; }
 .pos-wrapper { height: calc(100vh - 64px - 1.5rem); }
 @media(max-width:991px) { .pos-wrapper { height: auto; } .page-content { padding-bottom: 85px !important; } }
+
+/* ── Bulk discount banner ── */
+#bulkDiscountBanner {
+  background: linear-gradient(90deg,rgba(14,206,206,.18),rgba(108,99,255,.18));
+  border: 1px solid rgba(14,206,206,.35);
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  font-size: .8rem;
+  color: #0ECECE;
+  font-weight: 600;
+  display: none;
+  margin-bottom: 0.5rem;
+}
+#bulkDiscountBanner.show { display: flex !important; align-items: center; gap: .5rem; }
+
+/* ── Receipt modal — always white bg, black text ── */
+#receiptModal .modal-content { background: #fff !important; border-radius: 14px !important; border: none !important; box-shadow: 0 8px 40px rgba(0,0,0,.35) !important; }
+#receiptModal .modal-header  { background: #10b981 !important; border-radius: 14px 14px 0 0 !important; }
+#receiptModal .modal-header .modal-title,
+#receiptModal .modal-header h5 { color: #fff !important; }
+#receiptModal .modal-footer  { background: #f8f9fa !important; border-top: 1px solid #e9ecef !important; border-radius: 0 0 14px 14px !important; }
+#receiptContent { background: #fff !important; }
+#receiptContent *,
+#receiptContent .invoice-wrapper,
+#receiptContent .invoice-wrapper *,
+#receiptContent .invoice-header,
+#receiptContent .invoice-shop-name,
+#receiptContent .invoice-footer,
+#receiptContent p, #receiptContent div,
+#receiptContent span, #receiptContent small,
+#receiptContent td, #receiptContent th {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  background: transparent !important;
+}
+#receiptContent .invoice-wrapper { background: #fff !important; }
+#receiptContent .invoice-footer { color: #555 !important; -webkit-text-fill-color: #555 !important; }
+
+/* cart item qty input — visible on dark bg */
+.qty-display { background: rgba(255,255,255,.12) !important; color: var(--text,#e8f4f4) !important; border: 1px solid rgba(255,255,255,.2) !important; }
 </style>
 
 <div class="pos-wrapper">
@@ -170,6 +210,12 @@ shopHeader('POS Billing', 'pos');
 
         <!-- Cart Footer -->
         <div class="cart-footer">
+            <!-- Bulk Discount Banner -->
+            <div id="bulkDiscountBanner">
+                <i class="bi bi-tags-fill"></i>
+                <span id="bulkBannerText">Bulk discount applied!</span>
+            </div>
+
             <!-- Discount -->
             <div class="d-flex gap-2 mb-2">
                 <input type="number" class="form-control form-control-sm" id="discountInput" placeholder="Discount" min="0" oninput="updateTotals()">
@@ -221,15 +267,15 @@ shopHeader('POS Billing', 'pos');
 <!-- Receipt Modal -->
 <div class="modal fade" id="receiptModal" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content">
-            <div class="modal-header bg-success text-white">
-                <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Sale Complete!</h5>
+        <div class="modal-content" style="background:#ffffff!important;border:none!important;border-radius:14px!important;overflow:hidden;">
+            <div class="modal-header no-print" style="background:#10b981!important;border:none!important;border-radius:0!important;">
+                <h5 class="modal-title" style="color:#fff!important;"><i class="bi bi-check-circle me-2"></i>Sale Complete!</h5>
             </div>
-            <div class="modal-body p-0" id="receiptContent"></div>
-            <div class="modal-footer no-print">
+            <div class="modal-body p-0" id="receiptContent" style="background:#ffffff!important;"></div>
+            <div class="modal-footer no-print" style="background:#f1f5f9!important;border-top:1px solid #e2e8f0!important;border-radius:0!important;">
                 <button class="btn btn-success" onclick="printInvoice()"><i class="bi bi-printer me-1"></i>Print</button>
-                <button class="btn btn-outline-info" onclick="shareWhatsApp()" id="waShareBtn"><i class="bi bi-whatsapp me-1"></i>WhatsApp</button>
-                <button class="btn btn-outline-secondary" onclick="newSale()"><i class="bi bi-plus me-1"></i>New Sale</button>
+                <button class="btn btn-outline-success" onclick="shareWhatsApp()" id="waShareBtn"><i class="bi bi-whatsapp me-1"></i>WhatsApp</button>
+                <button class="btn btn-secondary" onclick="newSale()"><i class="bi bi-plus me-1"></i>New Sale</button>
             </div>
         </div>
     </div>
@@ -377,25 +423,53 @@ function renderCart() {
     }).join('');
 }
 
-function updateTotals() {
-    const subtotal = cart.reduce((s, i) => s + getItemPrice(i) * i.qty, 0);
-    const discountInput = parseFloat(document.getElementById('discountInput').value) || 0;
-    const discountType = document.getElementById('discountType').value;
-    
-    let discountAmount = 0;
-    if (discountType === 'percent') {
-        discountAmount = (subtotal * discountInput) / 100;
-    } else {
-        discountAmount = Math.min(discountInput, subtotal);
+// =====================================================
+// BULK DISCOUNT (min 50 total qty → auto discount)
+// =====================================================
+const BULK_MIN_QTY    = 50;   // minimum total qty to trigger bulk discount
+const BULK_DISC_PCT   = 5;    // % discount applied automatically
+
+function getBulkDiscountAmount(subtotal) {
+    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+    if (totalQty >= BULK_MIN_QTY) {
+        return (subtotal * BULK_DISC_PCT) / 100;
     }
-    
-    const grandTotal = Math.max(0, subtotal - discountAmount);
-    
+    return 0;
+}
+
+function updateTotals() {
+    const subtotal  = cart.reduce((s, i) => s + getItemPrice(i) * i.qty, 0);
+    const totalQty  = cart.reduce((s, i) => s + i.qty, 0);
+
+    // Manual discount from input
+    const discountInput = parseFloat(document.getElementById('discountInput').value) || 0;
+    const discountType  = document.getElementById('discountType').value;
+    let manualDiscount  = discountType === 'percent'
+        ? (subtotal * discountInput) / 100
+        : Math.min(discountInput, subtotal);
+
+    // Auto bulk discount (50+ qty)
+    const bulkDiscount  = getBulkDiscountAmount(subtotal);
+
+    // Total discount = manual + bulk (bulk stacks on top)
+    const discountAmount = Math.min(subtotal, manualDiscount + bulkDiscount);
+    const grandTotal     = Math.max(0, subtotal - discountAmount);
+
+    // Update banner
+    const banner = document.getElementById('bulkDiscountBanner');
+    const bannerText = document.getElementById('bulkBannerText');
+    if (totalQty >= BULK_MIN_QTY) {
+        banner.classList.add('show');
+        bannerText.textContent = `${BULK_DISC_PCT}% bulk discount applied (${totalQty} items ≥ ${BULK_MIN_QTY})`;
+    } else {
+        banner.classList.remove('show');
+    }
+
     document.getElementById('subtotalDisplay').textContent = formatCurrency(subtotal);
     document.getElementById('grandTotalDisplay').textContent = formatCurrency(grandTotal);
-    document.getElementById('mobileCartTotal').textContent = formatCurrency(grandTotal);
-    document.getElementById('checkoutTotal').textContent = ' - ' + formatCurrency(grandTotal);
-    
+    document.getElementById('mobileCartTotal').textContent  = formatCurrency(grandTotal);
+    document.getElementById('checkoutTotal').textContent    = ' - ' + formatCurrency(grandTotal);
+
     const discountRow = document.getElementById('discountRow');
     if (discountAmount > 0) {
         discountRow.style.display = '';
@@ -403,7 +477,7 @@ function updateTotals() {
     } else {
         discountRow.style.display = 'none';
     }
-    
+
     updateChange();
 }
 
@@ -488,8 +562,10 @@ async function processCheckout() {
     
     const subtotal = cart.reduce((s, i) => s + getItemPrice(i) * i.qty, 0);
     const discountInput = parseFloat(document.getElementById('discountInput').value) || 0;
-    const discountType = document.getElementById('discountType').value;
-    const discountAmount = discountType === 'percent' ? (subtotal * discountInput / 100) : Math.min(discountInput, subtotal);
+    const discountType  = document.getElementById('discountType').value;
+    const manualDiscount = discountType === 'percent' ? (subtotal * discountInput / 100) : Math.min(discountInput, subtotal);
+    const bulkDiscount   = getBulkDiscountAmount(subtotal);
+    const discountAmount = Math.min(subtotal, manualDiscount + bulkDiscount);
     const grandTotal = Math.max(0, subtotal - discountAmount);
     const amountPaid = parseFloat(document.getElementById('amountPaidInput').value) || grandTotal;
     const payMethod = document.getElementById('payMethodSelect').value;
@@ -536,111 +612,121 @@ async function processCheckout() {
 }
 
 function showReceipt(sale) {
-    const logoHtml = SHOP.logo ? `<img src="${SHOP.logo}" class="invoice-logo" alt="">` : '';
+    const logoHtml = SHOP.logo
+        ? `<img src="${SHOP.logo}" style="max-width:70px;max-height:70px;margin-bottom:.4rem;border-radius:8px;" alt="">`
+        : '';
 
-    // ── Task 7 fix: use server-side sale_date (Asia/Karachi) ─────────────────
+    // Parse server-side PKT datetime (YYYY-MM-DD HH:MM:SS)
     let saleDateTime = 'N/A';
     if (sale.sale_date) {
-        // sale_date comes from server as "YYYY-MM-DD HH:MM:SS" in Asia/Karachi time
-        // Parse it as a local-formatted string without timezone conversion
-        const parts = sale.sale_date.match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
-        if (parts) {
+        const p = sale.sale_date.match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+        if (p) {
             const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-            const d = parseInt(parts[3]), mo = parseInt(parts[2]) - 1;
-            const h = parseInt(parts[4]), m = parseInt(parts[5]);
-            const ampm = h >= 12 ? 'PM' : 'AM';
-            const h12 = h % 12 || 12;
-            saleDateTime = `${d} ${months[mo]} ${parts[1]}, ${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+            const h = parseInt(p[4]), ampm = h >= 12 ? 'PM' : 'AM', h12 = h % 12 || 12;
+            saleDateTime = `${parseInt(p[3])} ${months[parseInt(p[2])-1]} ${p[1]}, ${h12}:${p[5]} ${ampm}`;
         }
     }
 
-    // ── Task 6 fix: validate items array before mapping ──────────────────────
+    // Build items rows
     const items = Array.isArray(sale.items) ? sale.items : [];
-    const itemsHtml = items.length > 0
-        ? items.map(i => `
-        <tr>
-            <td>${i.product_name || '-'}</td>
-            <td style="text-align:center;">${i.quantity || 0}</td>
-            <td style="text-align:right;">Rs.${fmtNum(i.unit_price || 0)}</td>
-            <td style="text-align:right;">Rs.${fmtNum(i.total_price || 0)}</td>
-        </tr>
-    `).join('')
-        : '<tr><td colspan="4" style="text-align:center;">No items</td></tr>';
-    
-    // ── Build receipt HTML (NO id="printArea" here — avoids duplicate ID) ────
-    const receiptInner = `
-        <div class="invoice-wrapper">
-            <div class="invoice-header">
-                ${logoHtml}
-                <div class="invoice-shop-name">${SHOP.name}</div>
-                ${SHOP.phone ? `<div>${SHOP.phone}</div>` : ''}
-                ${SHOP.address ? `<div style="font-size:0.75rem;">${SHOP.address}</div>` : ''}
-                <div style="margin-top:0.5rem;border-top:1px dashed #ccc;padding-top:0.5rem;">
-                    <div>Invoice: <strong>${sale.invoice_no}</strong></div>
-                    <div>Date: ${saleDateTime}</div>
-                    <div>Type: ${(sale.sale_type || 'retail').toUpperCase()}</div>
-                    ${sale.customer_name ? `<div>Customer: ${sale.customer_name}</div>` : ''}
-                </div>
-            </div>
-            <div style="padding:0 0.5rem;">
-                <table class="invoice-table">
-                    <thead>
-                        <tr><th style="text-align:left;">Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Price</th><th style="text-align:right;">Total</th></tr>
-                    </thead>
-                    <tbody>${itemsHtml}</tbody>
-                </table>
-                <div style="border-top:1px dashed #ccc;margin-top:0.5rem;padding-top:0.5rem;">
-                    <div class="invoice-total-row"><span>Subtotal:</span><span>Rs.${fmtNum(sale.subtotal)}</span></div>
-                    ${sale.discount > 0 ? `<div class="invoice-total-row"><span>Discount:</span><span style="color:#ea5455;">-Rs.${fmtNum(sale.discount)}</span></div>` : ''}
-                    <div class="invoice-total-row invoice-grand-total"><span>TOTAL:</span><span>Rs.${fmtNum(sale.grand_total)}</span></div>
-                    <div class="invoice-total-row"><span>Paid:</span><span>Rs.${fmtNum(sale.amount_paid)}</span></div>
-                    ${sale.change_amount > 0 ? `<div class="invoice-total-row"><span>Change:</span><span>Rs.${fmtNum(sale.change_amount)}</span></div>` : ''}
-                    <div class="invoice-total-row"><span>Payment:</span><span>${(sale.payment_method || 'cash').toUpperCase()}</span></div>
-                </div>
-            </div>
-            <div class="invoice-footer">
-                <div>★ Thank you for your purchase! ★</div>
-                <div>Visit again soon</div>
-                <div style="margin-top:0.25rem;font-size:0.7rem;">Powered by Stockora POS Pro</div>
-            </div>
-        </div>
-    `;
-    
-    // ── Inject into modal display area ───────────────────────────────────────
-    document.getElementById('receiptContent').innerHTML = receiptInner;
+    const itemsHtml = items.length
+        ? items.map(i => `<tr>
+            <td style="color:#000;padding:.3rem .2rem;">${i.product_name||'-'}</td>
+            <td style="color:#000;text-align:center;padding:.3rem .2rem;">${i.quantity||0}</td>
+            <td style="color:#000;text-align:right;padding:.3rem .2rem;">Rs.${fmtNum(i.unit_price||0)}</td>
+            <td style="color:#000;text-align:right;padding:.3rem .2rem;">Rs.${fmtNum(i.total_price||0)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="4" style="text-align:center;color:#000;">No items</td></tr>`;
 
-    // ── CRITICAL: also copy into standalone #printArea so @media print works ─
-    // The print CSS targets #printArea; without this the print is blank.
-    const printArea = document.getElementById('printArea');
-    if (printArea) {
-        printArea.innerHTML = receiptInner;
-        printArea.style.display = 'block';
-    }
+    // Discount label
+    const discountLabel = sale.discount > 0
+        ? `<div style="display:flex;justify-content:space-between;padding:.15rem 0;color:#c00;">
+               <span>Discount:</span><span>-Rs.${fmtNum(sale.discount)}</span>
+           </div>` : '';
+
+    // Single clean receipt HTML
+    const receiptHtml = `
+    <div style="background:#fff;color:#000;font-family:'Courier New',monospace;font-size:13px;max-width:340px;margin:0 auto;padding:1rem;">
+
+      <div style="text-align:center;padding-bottom:.75rem;border-bottom:2px dashed #bbb;">
+        ${logoHtml}
+        <div style="font-size:1.15rem;font-weight:900;color:#000;margin-bottom:.2rem;">${SHOP.name}</div>
+        ${SHOP.phone ? `<div style="color:#333;font-size:.8rem;">${SHOP.phone}</div>` : ''}
+        ${SHOP.address ? `<div style="color:#555;font-size:.72rem;">${SHOP.address}</div>` : ''}
+        <div style="margin-top:.5rem;padding-top:.5rem;border-top:1px dashed #ccc;text-align:left;">
+          <div style="color:#000;">Invoice: <strong>${sale.invoice_no}</strong></div>
+          <div style="color:#000;">Date: ${saleDateTime}</div>
+          <div style="color:#000;">Type: ${(sale.sale_type||'retail').toUpperCase()}</div>
+          ${sale.customer_name && sale.customer_name!=='Walk-in' ? `<div style="color:#000;">Customer: ${sale.customer_name}</div>` : ''}
+        </div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;margin:.5rem 0;">
+        <thead>
+          <tr style="border-top:1px dashed #bbb;border-bottom:1px dashed #bbb;">
+            <th style="color:#000;padding:.3rem .2rem;font-size:.68rem;text-transform:uppercase;text-align:left;">Item</th>
+            <th style="color:#000;padding:.3rem .2rem;font-size:.68rem;text-transform:uppercase;text-align:center;">Qty</th>
+            <th style="color:#000;padding:.3rem .2rem;font-size:.68rem;text-transform:uppercase;text-align:right;">Price</th>
+            <th style="color:#000;padding:.3rem .2rem;font-size:.68rem;text-transform:uppercase;text-align:right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
+
+      <div style="border-top:1px dashed #bbb;padding-top:.5rem;margin-top:.25rem;">
+        <div style="display:flex;justify-content:space-between;padding:.15rem 0;color:#000;"><span>Subtotal:</span><span>Rs.${fmtNum(sale.subtotal)}</span></div>
+        ${discountLabel}
+        <div style="display:flex;justify-content:space-between;padding:.35rem 0;font-weight:900;font-size:1rem;border-top:2px solid #333;margin-top:.25rem;color:#000;">
+          <span>TOTAL:</span><span>Rs.${fmtNum(sale.grand_total)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.15rem 0;color:#000;"><span>Paid:</span><span>Rs.${fmtNum(sale.amount_paid)}</span></div>
+        ${sale.change_amount > 0 ? `<div style="display:flex;justify-content:space-between;padding:.15rem 0;color:#000;"><span>Change:</span><span>Rs.${fmtNum(sale.change_amount)}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between;padding:.15rem 0;color:#000;"><span>Payment:</span><span>${(sale.payment_method||'cash').toUpperCase()}</span></div>
+      </div>
+
+      <div style="text-align:center;padding-top:.75rem;border-top:2px dashed #bbb;margin-top:.5rem;font-size:.75rem;color:#555;">
+        <div style="color:#000;font-weight:700;">★ Thank you for your purchase! ★</div>
+        <div style="color:#555;">Visit again soon</div>
+        <div style="margin-top:.2rem;font-size:.65rem;color:#888;">Powered by Stockora POS Pro</div>
+      </div>
+    </div>`;
+
+    // ── Inject into modal (single source of truth) ───────────────────────────
+    const rc = document.getElementById('receiptContent');
+    rc.innerHTML = receiptHtml;
+    rc.style.background = '#fff';
+
+    // ── Copy to #printArea for @media print (keeps print black-on-white) ─────
+    const pa = document.getElementById('printArea');
+    if (pa) { pa.innerHTML = receiptHtml; pa.style.display = 'block'; }
 
     // WhatsApp share
     document.getElementById('waShareBtn').onclick = () => {
-        const msg = `*${SHOP.name}* - Receipt\nInvoice: ${sale.invoice_no}\nDate: ${saleDateTime}\nTotal: Rs.${fmtNum(sale.grand_total)}\nPaid: Rs.${fmtNum(sale.amount_paid)}\nThank you!`;
+        const msg = `*${SHOP.name}*\nInvoice: ${sale.invoice_no}\nDate: ${saleDateTime}\nTotal: Rs.${fmtNum(sale.grand_total)}\nPaid: Rs.${fmtNum(sale.amount_paid)}\nThank you!`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
-    
+
+    // Show modal — destroy any previous instance first to avoid duplicate
+    const existingModal = bootstrap.Modal.getInstance(document.getElementById('receiptModal'));
+    if (existingModal) existingModal.dispose();
     new bootstrap.Modal(document.getElementById('receiptModal')).show();
+
     clearCart();
     updateTotals();
-    
-    // Update stock display
-    sale.items.forEach(item => {
+
+    // Update stock counts on product cards
+    items.forEach(item => {
         const card = document.querySelector(`.product-card[data-id="${item.product_id}"]`);
-        if (card) {
-            const newStock = parseInt(card.dataset.stock) - parseInt(item.quantity);
-            card.dataset.stock = newStock;
-            const stockEl = card.querySelector('.product-card-stock');
-            if (stockEl) {
-                if (newStock <= 0) {
-                    stockEl.innerHTML = '<i class="bi bi-x-circle me-1"></i>Out of Stock';
-                    card.classList.add('out-of-stock');
-                } else {
-                    stockEl.textContent = 'Stock: ' + newStock;
-                }
+        if (!card) return;
+        const newStock = parseInt(card.dataset.stock) - parseInt(item.quantity);
+        card.dataset.stock = newStock;
+        const stockEl = card.querySelector('.product-card-stock');
+        if (stockEl) {
+            if (newStock <= 0) {
+                stockEl.innerHTML = '<i class="bi bi-x-circle me-1"></i>Out of Stock';
+                card.classList.add('out-of-stock');
+            } else {
+                stockEl.textContent = 'Stock: ' + newStock;
             }
         }
     });

@@ -8,6 +8,13 @@ $db = getDB();
 $msg = '';
 $preProductId = safeInt($_GET['product_id'] ?? 0);
 
+// Shop creation date for calendar restriction
+$_shopDataPur = $db->prepare("SELECT created_at FROM shops WHERE id=?");
+$_shopDataPur->execute([$shopId]);
+$_shopDataPur = $_shopDataPur->fetch();
+$shopCreatedDate = $_shopDataPur ? date('Y-m-d', strtotime($_shopDataPur['created_at'])) : '2020-01-01';
+$todayDate = date('Y-m-d');
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $productId = safeInt($_POST['product_id'] ?? 0);
     $qty = safeInt($_POST['quantity'] ?? 0);
@@ -111,7 +118,7 @@ shopHeader('Purchase Entry', 'purchases');
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="form-label">Purchase Date</label>
-                            <input type="date" class="form-control" name="purchase_date" value="<?= date('Y-m-d') ?>">
+                            <input type="date" class="form-control" name="purchase_date" value="<?= $todayDate ?>" min="<?= $shopCreatedDate ?>" max="<?= $todayDate ?>">
                         </div>
                         <div class="col-6">
                             <label class="form-label">Invoice No.</label>

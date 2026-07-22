@@ -1513,38 +1513,43 @@ hr { border-color: var(--border,#e5e8f0) !important; opacity: 1 !important; }
 .table-info, tr.table-info > td, tr.table-info > th {
   background: rgba(6,182,212,.12) !important; color: #67E8F9 !important; --bs-table-bg: transparent !important;
 }
-/* ── Generic inline white/light backgrounds used across pages ── */
-[style*="background:#fff"],
-[style*="background: #fff"],
-[style*="background:#ffffff"],
-[style*="background: #ffffff"] {
+/* ── Generic inline white/light backgrounds (scoped to .app-wrapper to protect receipt) ── */
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background:#fff"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background: #fff"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background:#ffffff"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background: #ffffff"] {
   background: var(--card-bg, #1e2a3a) !important;
 }
-[style*="background:#f8f9fa"],
-[style*="background: #f8f9fa"],
-[style*="background:#f9f9f9"],
-[style*="background: #f9f9f9"],
-[style*="background:#f0f4ff"],
-[style*="background:#f0f2f8"],
-[style*="background: #f0f2f8"],
-[style*="background:#f8f9ff"],
-[style*="background: #f8f9ff"] {
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background:#f8f9fa"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background: #f8f9fa"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background:#f9f9f9"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background: #f9f9f9"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background:#f0f4ff"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background:#f0f2f8"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background: #f0f2f8"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background:#f8f9ff"],
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(#printArea):not(#printArea *)[style*="background: #f8f9ff"] {
   background: var(--bg2, #161f2e) !important;
 }
 /* ── Hardcoded dark text colors inside dark panels ── */
-[style*="color:#343a40"],
-[style*="color: #343a40"],
-[style*="color:#495057"],
-[style*="color: #495057"] {
+.app-wrapper [style*="color:#343a40"],
+.app-wrapper [style*="color: #343a40"],
+.app-wrapper [style*="color:#495057"],
+.app-wrapper [style*="color: #495057"] {
   color: var(--text, #f0ecff) !important;
 }
 /* ── Light border colors ── */
-[style*="border:1px solid #e9ecef"],
-[style*="border: 1px solid #e9ecef"],
-[style*="border-color:#dee2e6"],
-[style*="border: 1px solid rgba(0,0,0,.07)"],
-[style*="border:1px solid rgba(0,0,0,.07)"] {
+.app-wrapper [style*="border:1px solid #e9ecef"],
+.app-wrapper [style*="border: 1px solid #e9ecef"],
+.app-wrapper [style*="border-color:#dee2e6"],
+.app-wrapper [style*="border: 1px solid rgba(0,0,0,.07)"],
+.app-wrapper [style*="border:1px solid rgba(0,0,0,.07)"] {
   border-color: var(--border, rgba(167,139,250,.18)) !important;
+}
+/* ── Any remaining hardcoded white text (invisible on white bg areas) ── */
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(.sidebar):not(.sidebar *):not(.topbar):not(.topbar *) [style*="color:#fff"]:not(.btn):not(.badge),
+.app-wrapper :not(#receiptContent):not(#receiptContent *):not(.sidebar):not(.sidebar *):not(.topbar):not(.topbar *) [style*="color: #fff"]:not(.btn):not(.badge) {
+  color: var(--text, #e8f4f4) !important;
 }
 
 /* ── Pagination ── */

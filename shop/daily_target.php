@@ -7,6 +7,12 @@ $shopId = (int)$_SESSION['shop_id'];
 $db = getDB();
 $today = date('Y-m-d');
 
+// Shop creation date for calendar restriction
+$_shopDataDt = $db->prepare("SELECT created_at FROM shops WHERE id=?");
+$_shopDataDt->execute([$shopId]);
+$_shopDataDt = $_shopDataDt->fetch();
+$shopCreatedDate = $_shopDataDt ? date('Y-m-d', strtotime($_shopDataDt['created_at'])) : '2020-01-01';
+
 // Handle target setting
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'set_target') {
     $amount = safeFloat($_POST['target_amount'] ?? 0);
@@ -225,7 +231,7 @@ $barColor = $pct >= 100 ? '#28c76f' : ($pct >= 60 ? '#ff9f43' : '#ea5455');
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Date</label>
-                        <input type="date" class="form-control" name="target_date" value="<?= $today ?>" required>
+                        <input type="date" class="form-control" name="target_date" value="<?= $today ?>" min="<?= $shopCreatedDate ?>" max="<?= $today ?>" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Target Amount (Rs.)</label>
