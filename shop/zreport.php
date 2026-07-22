@@ -186,7 +186,7 @@ shopHeader('Z-Report (End of Day)', 'zreport');
                 <?php foreach ($payBreakdown as $pm): ?>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div class="d-flex align-items-center gap-2">
-                        <div style="width:36px;height:36px;background:#f0f0f0;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <div style="width:36px;height:36px;background:rgba(14,206,206,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;">
                             <i class="bi bi-<?= $pm['payment_method'] === 'cash' ? 'cash' : ($pm['payment_method'] === 'card' ? 'credit-card' : 'phone') ?> text-primary"></i>
                         </div>
                         <div>

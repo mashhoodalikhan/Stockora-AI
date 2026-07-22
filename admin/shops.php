@@ -255,8 +255,8 @@ adminHeader('Manage Shops', 'shops');
                         <span class="badge <?= $cls ?>"><?= ucfirst($subSt ?: 'None') ?></span>
                     </td>
                     <td><small><?= $shop['sub_end'] ? date('d M Y', strtotime($shop['sub_end'])) : '-' ?></small></td>
-                    <td><span class="badge bg-light text-dark"><?= $shop['total_sales'] ?></span></td>
-                    <td><span class="badge bg-light text-dark"><?= $shop['total_products'] ?></span></td>
+                    <td><span class="badge" style="background:rgba(167,139,250,.15);color:#C4B5FD;"><?= $shop['total_sales'] ?></span></td>
+                    <td><span class="badge" style="background:rgba(167,139,250,.15);color:#C4B5FD;"><?= $shop['total_products'] ?></span></td>
                     <td>
                         <span class="badge <?= $shop['status']==='active'?'status-active':'status-inactive' ?>"><?= ucfirst($shop['status']) ?></span>
                     </td>

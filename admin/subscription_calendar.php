@@ -61,7 +61,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
             $days = (int)((strtotime($e['end_date']) - time()) / 86400);
         ?>
         <div class="col-12 col-md-6">
-            <div class="d-flex align-items-center justify-content-between p-2 bg-white rounded-2 gap-2">
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-2 gap-2" style="background:rgba(255,255,255,.05);">
                 <div>
                     <div class="fw-semibold small"><?= htmlspecialchars($e['shop_name']) ?></div>
                     <div style="font-size:0.72rem;color:#888;">Expires: <?= date('d M Y', strtotime($e['end_date'])) ?></div>

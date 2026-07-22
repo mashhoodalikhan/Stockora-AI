@@ -641,7 +641,7 @@ shopHeader('Analytics & Tools', 'analytics');
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-0">
-                <div id="zReportContent" style="font-family:monospace;padding:1.5rem;background:#f9f9f9;">
+                <div id="zReportContent" style="font-family:monospace;padding:1.5rem;background:rgba(255,255,255,.03);color:#e0d8ff;border-radius:8px;border:1px solid rgba(14,206,206,.1);">
                     <div style="text-align:center;margin-bottom:1rem;">
                         <strong style="font-size:1.1rem;"><?= htmlspecialchars($shopInfo['name'] ?? '') ?></strong><br>
                         <small><?= htmlspecialchars($shopInfo['address'] ?? '') ?></small><br>

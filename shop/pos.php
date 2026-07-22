@@ -43,14 +43,14 @@ shopHeader('POS Billing', 'pos');
             <div class="row g-2 align-items-center">
                 <div class="col">
                     <div class="input-group">
-                        <span class="input-group-text bg-white"><i class="bi bi-search text-primary"></i></span>
+                        <span class="input-group-text"><i class="bi bi-search text-primary"></i></span>
                         <input type="text" class="form-control" id="productSearch" placeholder="Search products or scan barcode..." autocomplete="off" autofocus>
                         <button class="btn btn-outline-secondary" onclick="clearSearch()" title="Clear"><i class="bi bi-x"></i></button>
                     </div>
                 </div>
                 <div class="col-auto d-lg-none">
                     <button class="btn btn-primary" onclick="toggleCart()">
-                        <i class="bi bi-cart3"></i> <span class="badge bg-white text-primary" id="mobileCartCount">0</span>
+                        <i class="bi bi-cart3"></i> <span class="badge" style="background:rgba(255,255,255,.15);color:#3ECFCF;" id="mobileCartCount">0</span>
                     </button>
                 </div>
             </div>

@@ -434,7 +434,7 @@ adminHeader('Subscriptions', 'subscriptions');
                         <textarea class="form-control" name="notes" rows="2"
                                   placeholder="Optional notes..."></textarea>
                     </div>
-                    <div class="mt-3 p-3 rounded-3" style="background:#f0f4ff;border:1px solid #dde4ff;">
+                    <div class="mt-3 p-3 rounded-3" style="background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);">
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="text-muted">Total Payable:</span>
                             <strong class="text-primary fs-5" id="subTotal">Rs. 10,000</strong>

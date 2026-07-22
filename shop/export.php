@@ -197,7 +197,7 @@ shopHeader('Export Data', 'export');
                     <?php foreach ($exportHistory as $h): ?>
                     <div class="list-group-item py-2 px-3">
                         <div class="d-flex justify-content-between">
-                            <span class="badge bg-light text-dark"><?= ucfirst($h['export_type']) ?></span>
+                            <span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= ucfirst($h['export_type']) ?></span>
                             <small class="text-muted"><?= date('d M Y', strtotime($h['created_at'])) ?></small>
                         </div>
                         <small class="text-muted"><?= htmlspecialchars($h['file_name'] ?? '') ?></small>

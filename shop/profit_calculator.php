@@ -278,7 +278,7 @@ shopHeader('Profit Calculator & Price Manager', 'profit_calc');
                         <input type="number" class="form-control" id="epWholesale" step="1" min="0">
                     </div>
                     <div class="col-12">
-                        <div class="p-2 rounded bg-light text-center">
+                        <div class="p-2 rounded text-center" style="background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.2);">
                             Profit: <strong id="epProfit" class="text-success">Rs. 0</strong>  |  
                             Margin: <strong id="epMargin" class="text-primary">0%</strong>
                         </div>

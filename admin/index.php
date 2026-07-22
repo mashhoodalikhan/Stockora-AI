@@ -167,7 +167,7 @@ adminHeader('Dashboard', 'dashboard');
                 <?php else: ?>
                 <?php foreach ($announcements as $ann): ?>
                 <?php $colors = ['info'=>'primary','warning'=>'warning','success'=>'success','danger'=>'danger']; $c = $colors[$ann['type']] ?? 'primary'; ?>
-                <div class="d-flex gap-2 mb-3 p-2 rounded-2" style="background:#f8f9fa;">
+                <div class="d-flex gap-2 mb-3 p-2 rounded-2" style="background:rgba(255,255,255,.05);border:1px solid rgba(167,139,250,.12);">
                     <div style="width:4px;background:var(--<?= $c ?>);border-radius:4px;flex-shrink:0;"></div>
                     <div class="flex-grow-1">
                         <div class="fw-semibold small"><?= htmlspecialchars($ann['title']) ?></div>
@@ -255,7 +255,7 @@ adminHeader('Dashboard', 'dashboard');
                     <td><small><?= htmlspecialchars($shop['owner_email'] ?? '-') ?></small></td>
                     <td><span class="badge <?= $cls ?>"><?= ucfirst($subSt ?: 'None') ?></span></td>
                     <td><small><?= $shop['end_date'] ? date('d M Y', strtotime($shop['end_date'])) : '-' ?></small></td>
-                    <td><span class="badge bg-light text-dark"><?= $shop['total_sales'] ?></span></td>
+                    <td><span class="badge" style="background:rgba(167,139,250,.15);color:#C4B5FD;"><?= $shop['total_sales'] ?></span></td>
                     <td><span class="badge <?= $shop['status']==='active'?'status-active':'status-inactive' ?>"><?= ucfirst($shop['status']) ?></span></td>
                     <td>
                         <div class="d-flex gap-1">

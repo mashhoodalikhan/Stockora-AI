@@ -185,7 +185,7 @@ shopHeader('Products', 'products');
                             </div>
                         </div>
                     </td>
-                    <td><span class="badge bg-light text-dark"><?= htmlspecialchars($p['cat_name'] ?? 'Uncategorized') ?></span></td>
+                    <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= htmlspecialchars($p['cat_name'] ?? 'Uncategorized') ?></span></td>
                     <td class="fw-bold text-primary"><?= formatCurrency($p['retail_price']) ?></td>
                     <td class="text-success"><?= formatCurrency($p['wholesale_price']) ?></td>
                     <td>

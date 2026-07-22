@@ -120,7 +120,7 @@ adminHeader('Payments', 'payments');
                     <td><?= $i+1 ?></td>
                     <td class="fw-semibold"><?= htmlspecialchars($pay['shop_name']) ?></td>
                     <td class="fw-bold text-success"><?= formatCurrency($pay['amount']) ?></td>
-                    <td><span class="badge bg-light text-dark"><?= ucfirst($pay['payment_method']) ?></span></td>
+                    <td><span class="badge" style="background:rgba(167,139,250,.15);color:#C4B5FD;"><?= ucfirst($pay['payment_method']) ?></span></td>
                     <td><small><?= htmlspecialchars($pay['reference_no'] ?? '-') ?></small></td>
                     <td><?= date('d M Y', strtotime($pay['payment_date'])) ?></td>
                     <td><span class="badge status-active">Completed</span></td>

@@ -158,7 +158,7 @@ adminHeader('Shop Activity Log', 'activity_log');
         <div style="max-height:600px;overflow-y:auto;">
             <?php foreach ($activityLog as $event): ?>
             <div class="d-flex align-items-start gap-3 px-4 py-3 border-bottom">
-                <div style="width:36px;height:36px;background:#f8f9fa;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">
+                <div style="width:36px;height:36px;background:rgba(167,139,250,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">
                     <i class="bi <?= $event['icon'] ?>"></i>
                 </div>
                 <div class="flex-grow-1">

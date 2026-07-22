@@ -174,7 +174,7 @@ shopHeader('Customers', 'customers');
                         <span class="badge bg-light text-muted">Clear</span>
                         <?php endif; ?>
                     </td>
-                    <td><span class="badge bg-light text-dark"><?= $c['visit_count'] ?></span></td>
+                    <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= $c['visit_count'] ?></span></td>
                     <td>
                         <button onclick="editCust(<?= htmlspecialchars(json_encode($c)) ?>)" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.75rem;" title="Edit">
                             <i class="bi bi-pencil"></i>

@@ -171,7 +171,7 @@ shopHeader('Sales History', 'sales');
                     <td class="fw-semibold text-primary"><?= htmlspecialchars($sale['invoice_no']) ?></td>
                     <td><span class="badge <?= $sale['sale_type']==='retail'?'bg-info':'bg-warning text-dark' ?>"><?= ucfirst($sale['sale_type']) ?></span></td>
                     <td><small><?= htmlspecialchars($sale['customer_name'] ?? 'Walk-in') ?></small></td>
-                    <td><span class="badge bg-light text-dark"><?= $sale['item_count'] ?></span></td>
+                    <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= $sale['item_count'] ?></span></td>
                     <td class="fw-bold"><?= formatCurrency($sale['grand_total']) ?></td>
                     <td class="fw-bold text-success"><?= formatCurrency($sale['total_profit']) ?></td>
                     <td>

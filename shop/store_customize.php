@@ -387,7 +387,7 @@ shopHeader($pageTitle,'commerce_cloud');
                 </div>
                 <div class="tp-grid">
                   <?php for($i=0;$i<4;$i++): ?>
-                  <div class="tp-card" style="background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.06)">
+                  <div class="tp-card" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:0 2px 6px rgba(0,0,0,.3)">
                     <div class="tp-card-img" style="background:linear-gradient(135deg,#eef2ff,#e0e7ff)"></div>
                     <div class="tp-card-info">
                       <div class="tp-card-name" style="background:rgba(0,0,0,.15)"></div>

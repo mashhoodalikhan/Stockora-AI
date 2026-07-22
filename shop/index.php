@@ -314,11 +314,11 @@ shopHeader('Dashboard', 'dashboard');
 
 <!-- ═══ AUTOPILOT OFF HINT ══════════════════════════════════════ -->
 <?php if (!$autopilotOn): ?>
-<div style="background:linear-gradient(135deg,#f8f9ff 0%,#fff 100%);border:2px dashed #dee2e6;border-radius:18px;padding:2rem 1.5rem;text-align:center;margin-bottom:1.5rem;">
-    <div style="width:64px;height:64px;background:linear-gradient(135deg,#e8e9f5,#f0f2f8);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;font-size:1.8rem;color:#adb5bd;">
+<div style="background:linear-gradient(135deg,rgba(108,99,255,.08) 0%,rgba(14,206,206,.05) 100%);border:2px dashed rgba(108,99,255,.3);border-radius:18px;padding:2rem 1.5rem;text-align:center;margin-bottom:1.5rem;">
+    <div style="width:64px;height:64px;background:rgba(108,99,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .9rem;font-size:1.8rem;color:#6C63FF;">
         <i class="bi bi-cpu"></i>
     </div>
-    <h5 style="color:#343a40;font-weight:800;margin-bottom:.4rem;">Autopilot Mode is OFF</h5>
+    <h5 style="color:#f0ecff;font-weight:800;margin-bottom:.4rem;">Autopilot Mode is OFF</h5>
     <p style="color:#adb5bd;font-size:.88rem;margin-bottom:1.3rem;max-width:460px;margin-left:auto;margin-right:auto;line-height:1.6;">
         Turn ON Autopilot to unlock
         <strong style="color:#6C63FF;">Business Insights</strong>,
@@ -327,21 +327,21 @@ shopHeader('Dashboard', 'dashboard');
         <strong style="color:#3ECFCF;">AI Product Tester</strong>.
     </p>
     <div class="d-flex justify-content-center gap-3 flex-wrap mb-3">
-        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
             <div style="width:32px;height:32px;background:rgba(108,99,255,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-bar-chart-line" style="color:#6C63FF;"></i></div>
-            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">Business Insights</div><div style="font-size:.67rem;color:#adb5bd;">Smart alerts & tips</div></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#f0ecff;">Business Insights</div><div style="font-size:.67rem;color:#adb5bd;">Smart alerts & tips</div></div>
         </div>
-        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
             <div style="width:32px;height:32px;background:rgba(245,158,11,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-patch-check-fill" style="color:#f59e0b;"></i></div>
-            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">Brand Score</div><div style="font-size:.67rem;color:#adb5bd;">Overall health rating</div></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#f0ecff;">Brand Score</div><div style="font-size:.67rem;color:#adb5bd;">Overall health rating</div></div>
         </div>
-        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
             <div style="width:32px;height:32px;background:rgba(40,199,111,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-lightning-charge-fill" style="color:#28c76f;"></i></div>
-            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">Products Engine</div><div style="font-size:.67rem;color:#adb5bd;">Winners & losers</div></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#f0ecff;">Products Engine</div><div style="font-size:.67rem;color:#adb5bd;">Winners & losers</div></div>
         </div>
-        <div style="background:#fff;border:1px solid #e9ecef;border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
+        <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.65rem 1rem;display:flex;align-items:center;gap:.5rem;min-width:160px;">
             <div style="width:32px;height:32px;background:rgba(62,207,207,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;"><i class="bi bi-robot" style="color:#3ECFCF;"></i></div>
-            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#343a40;">AI Product Tester</div><div style="font-size:.67rem;color:#adb5bd;">Instant AI analysis</div></div>
+            <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#f0ecff;">AI Product Tester</div><div style="font-size:.67rem;color:#adb5bd;">Instant AI analysis</div></div>
         </div>
     </div>
     <a href="/shop/index.php?autopilot=1"
@@ -868,7 +868,7 @@ shopHeader('Dashboard', 'dashboard');
                             <td class="fw-semibold text-primary"><?= htmlspecialchars($sale['invoice_no']) ?></td>
                             <td><span class="badge <?= $sale['sale_type']==='retail'?'bg-info':'bg-warning' ?> text-white"><?= ucfirst($sale['sale_type']) ?></span></td>
                             <td><small><?= htmlspecialchars($sale['customer_name'] ?: 'Walk-in') ?></small></td>
-                            <td><span class="badge bg-light text-dark"><?= $sale['item_count'] ?></span></td>
+                            <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= $sale['item_count'] ?></span></td>
                             <td class="fw-bold"><?= formatCurrency($sale['grand_total']) ?></td>
                             <td><small class="text-muted"><?= date('h:i A', strtotime($sale['sale_date'])) ?></small></td>
                             <td><a href="/shop/invoice.php?id=<?= $sale['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.75rem;"><i class="bi bi-printer"></i></a></td>

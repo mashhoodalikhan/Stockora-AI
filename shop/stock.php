@@ -142,7 +142,7 @@ shopHeader('Stock Report', 'stock');
                         <?php foreach ($products as $p): ?>
                         <tr class="<?= $p['stock_quantity'] <= 0 ? 'table-danger' : ($p['stock_quantity'] <= $p['min_stock_alert'] ? 'table-warning' : '') ?>">
                             <td class="fw-semibold"><?= htmlspecialchars($p['name']) ?></td>
-                            <td><span class="badge bg-light text-dark"><?= htmlspecialchars($p['cat_name'] ?? '-') ?></span></td>
+                            <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= htmlspecialchars($p['cat_name'] ?? '-') ?></span></td>
                             <td>
                                 <span class="fw-bold <?= $p['stock_quantity']<=0?'text-danger':($p['stock_quantity']<=$p['min_stock_alert']?'text-warning':'text-success') ?>">
                                     <?= $p['stock_quantity'] ?>
