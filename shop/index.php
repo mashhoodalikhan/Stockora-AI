@@ -870,7 +870,7 @@ shopHeader('Dashboard', 'dashboard');
                             <td><small><?= htmlspecialchars($sale['customer_name'] ?: 'Walk-in') ?></small></td>
                             <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= $sale['item_count'] ?></span></td>
                             <td class="fw-bold"><?= formatCurrency($sale['grand_total']) ?></td>
-                            <td><small class="text-muted"><?= date('h:i A', strtotime($sale['sale_date'])) ?></small></td>
+                            <td><small class="text-muted"><?php $sidt=new DateTime($sale['sale_date'],new DateTimeZone('UTC')); $sidt->setTimezone(new DateTimeZone('Asia/Karachi')); echo $sidt->format('h:i A'); ?></small></td>
                             <td><a href="/shop/invoice.php?id=<?= $sale['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.75rem;"><i class="bi bi-printer"></i></a></td>
                         </tr>
                         <?php endforeach; ?>

@@ -110,17 +110,12 @@ body {
 /* ── TOPBAR — Medium purple dark ── */
 .topbar {
   background: linear-gradient(90deg, #1a1040 0%, #1e1448 100%) !important;
-  border-bottom: 1px solid rgba(167,139,250,.18) !important;
+  border-bottom: 1px solid rgba(167,139,250,.28) !important;
   box-shadow: 0 2px 24px rgba(0,0,0,.25) !important;
   position: relative !important;
+  z-index: 1030 !important;
 }
-.topbar::after {
-  content: '';
-  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, #7C3AED 0%, #A78BFA 40%, #C4B5FD 70%, transparent 100%);
-  pointer-events: none;
-  z-index: 1;
-}
+.topbar::after { display: none !important; }
 .topbar-title { color: rgba(255,255,255,.95) !important; font-weight: 700 !important; }
 .topbar-title::before {
   content: '';
@@ -304,6 +299,28 @@ td, th          { color: #f0ecff !important; }
 .modal-header .btn-close { filter: invert(1) opacity(.6) !important; }
 .modal-body    { background: transparent !important; color: #f0ecff !important; }
 .modal-footer  { background: rgba(255,255,255,.025) !important; border-top: 1px solid rgba(167,139,250,.12) !important; border-radius: 0 0 16px 16px !important; }
+
+/* ── RECEIPT MODAL — white bg, black text (overrides dark modal) ── */
+#receiptContent,
+#receiptContent .invoice-wrapper { background: #ffffff !important; }
+#receiptContent .invoice-wrapper,
+#receiptContent .invoice-wrapper *,
+#receiptContent .invoice-header,
+#receiptContent .invoice-shop-name,
+#receiptContent .invoice-footer,
+#receiptContent .invoice-table th,
+#receiptContent .invoice-table td,
+#receiptContent .invoice-total-row,
+#receiptContent .invoice-grand-total,
+#receiptContent p,
+#receiptContent small,
+#receiptContent td, #receiptContent th {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  background: transparent !important;
+}
+#receiptContent .invoice-wrapper { background: #ffffff !important; padding: 1rem !important; }
+#receiptContent .invoice-footer   { color: #444444 !important; -webkit-text-fill-color: #444444 !important; }
 
 .table { color: #f0ecff !important; --bs-table-bg: transparent !important; }
 .table thead th { background: rgba(255,255,255,.05) !important; color: #b8aee8 !important; border-bottom: 1.5px solid rgba(167,139,250,.18) !important; font-size: .72rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: .7px !important; }

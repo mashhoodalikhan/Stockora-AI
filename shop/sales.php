@@ -180,7 +180,7 @@ shopHeader('Sales History', 'sales');
                         </span>
                         <small class="text-muted d-block"><?= ucfirst($sale['payment_method']) ?></small>
                     </td>
-                    <td><small><?= date('d M, h:i A', strtotime($sale['sale_date'])) ?></small></td>
+                    <td><small><?php $dt=new DateTime($sale['sale_date'],new DateTimeZone('UTC')); $dt->setTimezone(new DateTimeZone('Asia/Karachi')); echo $dt->format('d M Y, h:i A'); ?></small></td>
                     <td>
                         <a href="/shop/invoice.php?id=<?= $sale['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" target="_blank">
                             <i class="bi bi-printer"></i>

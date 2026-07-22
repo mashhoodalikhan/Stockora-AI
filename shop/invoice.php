@@ -98,7 +98,7 @@ body { background: #f0f2f7; font-family: 'Segoe UI', sans-serif; }
         <!-- Invoice Meta -->
         <div class="invoice-meta">
             <div class="meta-row"><span class="meta-label">Invoice No.</span><span class="meta-value text-primary"><?= htmlspecialchars($sale['invoice_no']) ?></span></div>
-            <div class="meta-row"><span class="meta-label">Date & Time</span><span class="meta-value"><?= date('d M Y, h:i A', strtotime($sale['sale_date'])) ?></span></div>
+            <div class="meta-row"><span class="meta-label">Date & Time</span><span class="meta-value"><?php $idt=new DateTime($sale['sale_date'],new DateTimeZone('UTC')); $idt->setTimezone(new DateTimeZone('Asia/Karachi')); echo $idt->format('d M Y, h:i A'); ?></span></div>
             <div class="meta-row"><span class="meta-label">Sale Type</span><span class="meta-value"><?= ucfirst($sale['sale_type']) ?></span></div>
             <?php if ($sale['customer_name']): ?>
             <div class="meta-row"><span class="meta-label">Customer</span><span class="meta-value"><?= htmlspecialchars($sale['customer_name']) ?></span></div>
@@ -157,7 +157,7 @@ body { background: #f0f2f7; font-family: 'Segoe UI', sans-serif; }
 
 <script>
 function shareWhatsApp() {
-    const msg = `*<?= addslashes(htmlspecialchars($shop['name'])) ?>*\nInvoice: <?= $sale['invoice_no'] ?>\nDate: <?= date('d M Y', strtotime($sale['sale_date'])) ?>\n\n<?php foreach ($items as $it): ?>• <?= addslashes($it['product_name']) ?> x<?= $it['quantity'] ?> = <?= formatCurrency($it['total_price']) ?>\n<?php endforeach; ?>\nTotal: <?= formatCurrency($sale['grand_total']) ?>\nPaid: <?= formatCurrency($sale['amount_paid']) ?>\n\n★ Thank you! ★`;
+    const msg = `*<?= addslashes(htmlspecialchars($shop['name'])) ?>*\nInvoice: <?= $sale['invoice_no'] ?>\nDate: <?php $wdt=new DateTime($sale['sale_date'],new DateTimeZone('UTC')); $wdt->setTimezone(new DateTimeZone('Asia/Karachi')); echo $wdt->format('d M Y'); ?>\n\n<?php foreach ($items as $it): ?>• <?= addslashes($it['product_name']) ?> x<?= $it['quantity'] ?> = <?= formatCurrency($it['total_price']) ?>\n<?php endforeach; ?>\nTotal: <?= formatCurrency($sale['grand_total']) ?>\nPaid: <?= formatCurrency($sale['amount_paid']) ?>\n\n★ Thank you! ★`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
 </script>

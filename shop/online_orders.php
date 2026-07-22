@@ -405,7 +405,7 @@ shopHeader($pageTitle, 'online_orders');
           </td>
           <td class="d-none d-md-table-cell" style="color:rgba(255,255,255,.55);font-size:.8rem"><?= htmlspecialchars($itemPreview) ?></td>
           <td style="font-weight:800;color:#fff">Rs <?= number_format((float)$ord['total'], 0) ?></td>
-          <td class="d-none d-lg-table-cell" style="color:rgba(255,255,255,.4);font-size:.76rem"><?= date('d M, h:i A', strtotime($ord['created_at'])) ?></td>
+          <td class="d-none d-lg-table-cell" style="color:rgba(255,255,255,.4);font-size:.76rem"><?php $odt=new DateTime($ord['created_at'],new DateTimeZone('UTC')); $odt->setTimezone(new DateTimeZone('Asia/Karachi')); echo $odt->format('d M, h:i A'); ?></td>
           <td>
             <select class="status-sel" onchange="updateStatus(<?= $ord['id'] ?>, this.value, this)" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;font-size:.72rem;padding:.28rem .5rem;outline:none;cursor:pointer;font-family:'Inter',sans-serif;">
               <?php foreach (['pending','confirmed','processing','delivered','cancelled'] as $st): ?>
