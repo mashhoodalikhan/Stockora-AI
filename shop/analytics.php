@@ -666,7 +666,7 @@ shopHeader('Analytics & Tools', 'analytics');
                         <tr><td>Wholesale (<?= $zReport['wholesale_count'] ?> invoices)</td><td style="text-align:right;">Rs.<?= number_format($zReport['wholesale_sales'],0) ?></td></tr>
                     </table>
                     <hr style="border-style:dashed;margin-top:1rem;">
-                    <div style="text-align:center;font-size:0.8rem;color:#666;">
+                    <div style="text-align:center;font-size:0.8rem;color:var(--text2,#8eb8c4);">
                         *** End of Report ***<br>Generated: <?= date('d M Y H:i') ?>
                     </div>
                 </div>

@@ -64,7 +64,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
             <div class="d-flex align-items-center justify-content-between p-2 rounded-2 gap-2" style="background:rgba(255,255,255,.05);">
                 <div>
                     <div class="fw-semibold small"><?= htmlspecialchars($e['shop_name']) ?></div>
-                    <div style="font-size:0.72rem;color:#888;">Expires: <?= date('d M Y', strtotime($e['end_date'])) ?></div>
+                    <div style="font-size:0.72rem;color:var(--text2,#8eb8c4);">Expires: <?= date('d M Y', strtotime($e['end_date'])) ?></div>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-warning text-dark"><?= $days ?> day<?= $days!=1?'s':'' ?></span>
@@ -125,7 +125,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
                         <div style="width:6px;height:6px;background:<?= $dot ?>;border-radius:50%;display:inline-block;margin:0 1px;"></div>
                         <?php endforeach; ?>
                         <?php if (count($daySubs) > 2): ?>
-                        <div style="font-size:.6rem;color:#888;">+<?= count($daySubs)-2 ?></div>
+                        <div style="font-size:.6rem;color:var(--text2,#8eb8c4);">+<?= count($daySubs)-2 ?></div>
                         <?php endif; ?>
                     </div>
                     <?php endfor; ?>
@@ -158,7 +158,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
                 <div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded-2" style="background:#fff5f5;border-left:3px solid #ea5455;">
                     <div>
                         <div class="fw-semibold small"><?= htmlspecialchars($exp['shop_name']) ?></div>
-                        <div style="font-size:.7rem;color:#888;"><?= date('d M Y', strtotime($exp['end_date'])) ?> (<?= $expiredDays ?>d ago)</div>
+                        <div style="font-size:.7rem;color:var(--text2,#8eb8c4);"><?= date('d M Y', strtotime($exp['end_date'])) ?> (<?= $expiredDays ?>d ago)</div>
                     </div>
                     <a href="/admin/subscriptions.php?shop_id=<?= $exp['shop_id'] ?>" class="btn btn-xs btn-danger" style="padding:.2rem .5rem;font-size:.7rem;white-space:nowrap;">Renew</a>
                 </div>

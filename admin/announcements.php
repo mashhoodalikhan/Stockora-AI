@@ -124,7 +124,7 @@ adminHeader('Announcements', 'announcements');
                         <?php endif; ?>
                     </div>
                     <p class="mb-1 text-dark small"><?= nl2br(htmlspecialchars($ann['message'])) ?></p>
-                    <div class="d-flex gap-3 flex-wrap" style="font-size:0.75rem;color:#888;">
+                    <div class="d-flex gap-3 flex-wrap" style="font-size:0.75rem;color:var(--text2,#8eb8c4);">
                         <span><i class="bi bi-calendar3 me-1"></i><?= date('d M Y H:i', strtotime($ann['created_at'])) ?></span>
                         <span><i class="bi bi-people me-1"></i>Target: <?= htmlspecialchars($ann['target']) ?></span>
                         <?php if ($ann['expires_at']): ?>

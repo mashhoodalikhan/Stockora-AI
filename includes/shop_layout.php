@@ -259,8 +259,13 @@ textarea.form-control { min-height: 90px !important; resize: vertical !important
 
 h1,h2,h3,h4,h5,h6 { color: #e8f4f4 !important; }
 p { color: #8eb8c4 !important; }
-.text-muted { color: #8eb8c4 !important; }
-small       { color: #8eb8c4 !important; }
+.text-muted     { color: #8eb8c4 !important; }
+.text-secondary { color: #8eb8c4 !important; }
+.text-dark      { color: #e8f4f4 !important; }
+.text-body      { color: #e8f4f4 !important; }
+small           { color: #8eb8c4 !important; }
+li, dt, dd      { color: #e8f4f4 !important; }
+td, th          { color: #e8f4f4 !important; }
 
 .modal-content { background: #162236 !important; border: 1px solid rgba(20,220,200,.2) !important; border-radius: 16px !important; color: #e8f4f4 !important; }
 .modal-header  { background: rgba(255,255,255,.04) !important; border-bottom: 1px solid rgba(20,220,200,.12) !important; border-radius: 16px 16px 0 0 !important; }

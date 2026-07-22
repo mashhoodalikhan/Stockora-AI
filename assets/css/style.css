@@ -1567,3 +1567,188 @@ hr { border-color: var(--border,#e5e8f0) !important; opacity: 1 !important; }
   .modal-content { border-radius: 12px !important; }
   .modal-body    { padding: 1rem !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   DARK PANEL UNIVERSAL READABILITY FIX
+   Ensures NO text is hidden on dark backgrounds in either panel.
+   These rules only activate when inside .app-wrapper (both panels).
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Bootstrap text utility overrides ── */
+.app-wrapper .text-muted,
+.app-wrapper .text-secondary,
+.app-wrapper .text-body-secondary { color: var(--text2, #8eb8c4) !important; }
+
+.app-wrapper .text-dark,
+.app-wrapper .text-body,
+.app-wrapper .text-black { color: var(--text, #e8f4f4) !important; }
+
+.app-wrapper .text-body-tertiary { color: var(--text3, #4a7a88) !important; }
+
+/* ── headings ── */
+.app-wrapper h1, .app-wrapper h2, .app-wrapper h3,
+.app-wrapper h4, .app-wrapper h5, .app-wrapper h6 {
+  color: var(--text, #e8f4f4) !important;
+}
+
+/* ── paragraphs / generic text ── */
+.app-wrapper p      { color: var(--text2, #8eb8c4) !important; }
+.app-wrapper small  { color: var(--text2, #8eb8c4) !important; }
+.app-wrapper label,
+.app-wrapper .form-label,
+.app-wrapper .col-form-label { color: var(--text, #e8f4f4) !important; }
+
+/* ── links inside dark panels ── */
+.app-wrapper a:not(.btn):not(.nav-item-link):not(.page-link):not(.sidebar-logo) {
+  color: var(--pr2, #8B83FF);
+}
+.app-wrapper a:not(.btn):not(.nav-item-link):not(.page-link):not(.sidebar-logo):hover {
+  color: var(--sc, #3ECFCF);
+}
+
+/* ── table cells ── */
+.app-wrapper .table td,
+.app-wrapper .table th { color: var(--text, #e8f4f4) !important; }
+.app-wrapper .table thead th { color: var(--text2, #8eb8c4) !important; }
+
+/* ── Inline hardcoded dark text colors — override to readable ── */
+/* These cover every shade of grey/black commonly used */
+[style*="color:#111"], [style*="color: #111"],
+[style*="color:#222"], [style*="color: #222"],
+[style*="color:#333"], [style*="color: #333"],
+[style*="color:#444"], [style*="color: #444"],
+[style*="color:#555"], [style*="color: #555"],
+[style*="color:#666"], [style*="color: #666"],
+[style*="color:#777"], [style*="color: #777"],
+[style*="color:#888"], [style*="color: #888"],
+[style*="color:#999"], [style*="color: #999"],
+[style*="color:#212529"],
+[style*="color:#343a40"],
+[style*="color:#495057"],
+[style*="color:#6c757d"],
+[style*="color:#adb5bd"],
+[style*="color:#868e96"],
+[style*="color:#1f2937"],
+[style*="color:#374151"],
+[style*="color:#4b5563"],
+[style*="color:#6b7280"],
+[style*="color:#9ca3af"],
+[style*="color:#1a1a"],
+[style*="color:#2d3748"],
+[style*="color:#5a5a"] {
+  color: var(--text2, #8eb8c4) !important;
+}
+
+/* ── Inline near-black heading colors → bright text ── */
+[style*="color:#000"],
+[style*="color: #000"],
+[style*="color:#0d0d"],
+[style*="color:#0a0a"],
+[style*="color:#1a0a00"] {
+  color: var(--text, #e8f4f4) !important;
+}
+
+/* ── Bootstrap badge text-dark on dark backgrounds ── */
+.app-wrapper .badge.text-dark,
+.app-wrapper .badge.bg-warning.text-dark,
+.app-wrapper .badge.bg-light.text-dark,
+.app-wrapper .badge.bg-info.text-dark { color: #fff !important; }
+
+/* ── bg-warning should darken text only in light theme;
+      in dark panels keep badge text white ── */
+.app-wrapper .badge.bg-warning { color: #1a0a00 !important; }
+.app-wrapper .bg-warning:not(.badge) { color: #FDE68A !important; }
+
+/* ── List items / dt / dd ── */
+.app-wrapper li,
+.app-wrapper dt,
+.app-wrapper dd,
+.app-wrapper td,
+.app-wrapper th { color: var(--text, #e8f4f4) !important; }
+
+/* ── Input group text ── */
+.app-wrapper .input-group-text { color: var(--text2, #8eb8c4) !important; }
+
+/* ── Select option text ── */
+.app-wrapper select option { color: var(--text, #e8f4f4) !important; }
+
+/* ── Placeholder ── */
+.app-wrapper ::placeholder { color: var(--text3, #4a7a88) !important; opacity: 1 !important; }
+
+/* ── Alert text ── */
+.app-wrapper .alert { color: var(--text, #e8f4f4) !important; }
+.app-wrapper .alert-success { color: #6EE7B7 !important; }
+.app-wrapper .alert-danger  { color: #FCA5A5 !important; }
+.app-wrapper .alert-warning { color: #FDE68A !important; }
+.app-wrapper .alert-info    { color: #67E8F9 !important; }
+
+/* ── Card text ── */
+.app-wrapper .card,
+.app-wrapper .card-body,
+.app-wrapper .card-text { color: var(--text, #e8f4f4) !important; }
+
+/* ── Nav / tab text ── */
+.app-wrapper .nav-link:not(.active) { color: var(--text2, #8eb8c4) !important; }
+.app-wrapper .nav-link.active        { color: var(--text,  #e8f4f4) !important; }
+.app-wrapper .nav-tabs .nav-link     { color: var(--text2, #8eb8c4) !important; }
+.app-wrapper .nav-tabs .nav-link.active { color: var(--text, #e8f4f4) !important; }
+
+/* ── Dropdown items ── */
+.app-wrapper .dropdown-menu { 
+  background: var(--card-bg, #162236) !important;
+  border-color: var(--border, rgba(20,220,200,.18)) !important;
+}
+.app-wrapper .dropdown-item { color: var(--text, #e8f4f4) !important; }
+.app-wrapper .dropdown-item:hover { 
+  background: rgba(255,255,255,.07) !important;
+  color: var(--text, #e8f4f4) !important;
+}
+.app-wrapper .dropdown-divider { border-color: var(--border, rgba(20,220,200,.18)) !important; }
+
+/* ── Modal everything readable ── */
+.app-wrapper .modal-content,
+.app-wrapper .modal-body,
+.app-wrapper .modal-header,
+.app-wrapper .modal-footer { color: var(--text, #e8f4f4) !important; }
+
+/* ── Tooltip ── */
+.app-wrapper .tooltip-inner { 
+  background: var(--card-bg, #162236) !important;
+  color: var(--text, #e8f4f4) !important;
+}
+
+/* ── Accordion ── */
+.app-wrapper .accordion-button,
+.app-wrapper .accordion-body { 
+  background: var(--card-bg, #162236) !important;
+  color: var(--text, #e8f4f4) !important;
+}
+.app-wrapper .accordion-button::after { filter: invert(1) !important; }
+
+/* ── List group ── */
+.app-wrapper .list-group-item {
+  background: var(--card-bg, #162236) !important;
+  border-color: var(--border, rgba(20,220,200,.18)) !important;
+  color: var(--text, #e8f4f4) !important;
+}
+
+/* ── Breadcrumb ── */
+.app-wrapper .breadcrumb-item,
+.app-wrapper .breadcrumb-item a { color: var(--text2, #8eb8c4) !important; }
+.app-wrapper .breadcrumb-item.active { color: var(--text, #e8f4f4) !important; }
+.app-wrapper .breadcrumb-item + .breadcrumb-item::before { color: var(--text3, #4a7a88) !important; }
+
+/* ── Progress bar ── */
+.app-wrapper .progress { background: rgba(255,255,255,.1) !important; }
+
+/* ── Stat card values always bright ── */
+.app-wrapper .stat-card-value { color: var(--text, #e8f4f4) !important; }
+.app-wrapper .stat-card-label { color: var(--text2, #8eb8c4) !important; }
+
+/* ── Page header ── */
+.app-wrapper .page-title    { color: var(--text, #e8f4f4) !important; }
+.app-wrapper .page-subtitle { color: var(--text2, #8eb8c4) !important; }
+
+/* ══ EXCEPTION: keep invoice/receipt white for print ══ */
+.invoice-wrapper,
+.invoice-wrapper * { color: inherit; }

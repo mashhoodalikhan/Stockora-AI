@@ -84,7 +84,7 @@ adminHeader('Top Shops', 'top_shops');
                         <div class="progress" style="height:6px;border-radius:10px;">
                             <div class="progress-bar bg-success" style="width:<?= $pct ?>%;border-radius:10px;"></div>
                         </div>
-                        <div style="font-size:.7rem;color:#888;"><?= $shop['payment_count'] ?> payments · <?= htmlspecialchars($shop['city'] ?? '') ?></div>
+                        <div style="font-size:.7rem;color:var(--text2,#8eb8c4);"><?= $shop['payment_count'] ?> payments · <?= htmlspecialchars($shop['city'] ?? '') ?></div>
                     </div>
                 </div>
                 <?php endforeach; ?>
@@ -112,7 +112,7 @@ adminHeader('Top Shops', 'top_shops');
                         <div class="progress" style="height:6px;border-radius:10px;">
                             <div class="progress-bar" style="width:<?= $pct ?>%;border-radius:10px;background:linear-gradient(90deg,#6C63FF,#3ECFCF);"></div>
                         </div>
-                        <div style="font-size:.7rem;color:#888;"><?= $shop['sale_count'] ?> sales · <?= $shop['unique_customers'] ?> customers</div>
+                        <div style="font-size:.7rem;color:var(--text2,#8eb8c4);"><?= $shop['sale_count'] ?> sales · <?= $shop['unique_customers'] ?> customers</div>
                     </div>
                 </div>
                 <?php endforeach; ?>

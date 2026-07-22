@@ -660,8 +660,8 @@ shopHeader('Dashboard', 'dashboard');
                                     <span style="font-size:.67rem;font-weight:800;color:#28c76f;"><?= $p['score'] ?>/100</span>
                                 </div>
                                 <div class="d-flex gap-2 flex-wrap mb-1">
-                                    <span style="font-size:.69rem;color:#5a5a72;"><i class="bi bi-bag-check text-success me-1"></i><?= number_format($p['qty_30d']) ?> sold</span>
-                                    <span style="font-size:.69rem;color:#5a5a72;"><i class="bi bi-currency-rupee text-primary me-1"></i><?= formatCurrency($p['rev_30d']) ?></span>
+                                    <span style="font-size:.69rem;color:var(--text2,#8eb8c4);"><i class="bi bi-bag-check text-success me-1"></i><?= number_format($p['qty_30d']) ?> sold</span>
+                                    <span style="font-size:.69rem;color:var(--text2,#8eb8c4);"><i class="bi bi-currency-rupee text-primary me-1"></i><?= formatCurrency($p['rev_30d']) ?></span>
                                     <span style="font-size:.69rem;color:<?= $p['margin_pct']>=20?'#28c76f':($p['margin_pct']>=10?'#ff9f43':'#ea5455') ?>;"><i class="bi bi-percent me-1"></i><?= $p['margin_pct'] ?>%</span>
                                 </div>
                                 <?php if ($p['tags']): ?>
@@ -725,8 +725,8 @@ shopHeader('Dashboard', 'dashboard');
                                     <span style="font-size:.67rem;font-weight:800;color:#ea5455;"><?= $p['score'] ?>/100</span>
                                 </div>
                                 <div class="d-flex gap-2 flex-wrap mb-1">
-                                    <span style="font-size:.69rem;color:#5a5a72;"><i class="bi bi-bag-x text-danger me-1"></i><?= $p['qty_30d']>0 ? number_format($p['qty_30d']).' sold' : 'No sales (30d)' ?></span>
-                                    <span style="font-size:.69rem;color:#5a5a72;"><i class="bi bi-boxes text-muted me-1"></i><?= $p['stock_quantity'] ?> in stock</span>
+                                    <span style="font-size:.69rem;color:var(--text2,#8eb8c4);"><i class="bi bi-bag-x text-danger me-1"></i><?= $p['qty_30d']>0 ? number_format($p['qty_30d']).' sold' : 'No sales (30d)' ?></span>
+                                    <span style="font-size:.69rem;color:var(--text2,#8eb8c4);"><i class="bi bi-boxes text-muted me-1"></i><?= $p['stock_quantity'] ?> in stock</span>
                                 </div>
                                 <?php if ($p['tags']): ?>
                                 <div class="d-flex gap-1 flex-wrap">
