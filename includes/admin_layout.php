@@ -112,12 +112,14 @@ body {
   background: linear-gradient(90deg, #1a1040 0%, #1e1448 100%) !important;
   border-bottom: 1px solid rgba(167,139,250,.18) !important;
   box-shadow: 0 2px 24px rgba(0,0,0,.25) !important;
+  position: relative !important;
 }
 .topbar::after {
   content: '';
   position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
   background: linear-gradient(90deg, #7C3AED 0%, #A78BFA 40%, #C4B5FD 70%, transparent 100%);
   pointer-events: none;
+  z-index: 1;
 }
 .topbar-title { color: rgba(255,255,255,.95) !important; font-weight: 700 !important; }
 .topbar-title::before {

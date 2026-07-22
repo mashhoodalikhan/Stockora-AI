@@ -6,9 +6,22 @@ require_once '../includes/shop_layout.php';
 $shopId = (int)$_SESSION['shop_id'];
 $db = getDB();
 
+// Get shop creation date for calendar min restriction
+$shopRow = $db->prepare("SELECT created_at FROM shops WHERE id=? LIMIT 1");
+$shopRow->execute([$shopId]);
+$shopData = $shopRow->fetch();
+$shopCreatedDate = $shopData ? date('Y-m-d', strtotime($shopData['created_at'])) : '2020-01-01';
+$todayDate = date('Y-m-d');
+
 // Filters
 $dateFrom = $_GET['from'] ?? date('Y-m-01');
-$dateTo = $_GET['to'] ?? date('Y-m-d');
+$dateTo   = $_GET['to']   ?? $todayDate;
+
+// Clamp dates: no future dates, no dates before shop creation
+if ($dateFrom > $todayDate) $dateFrom = $todayDate;
+if ($dateTo   > $todayDate) $dateTo   = $todayDate;
+if ($dateFrom < $shopCreatedDate) $dateFrom = $shopCreatedDate;
+if ($dateTo   < $shopCreatedDate) $dateTo   = $shopCreatedDate;
 $typeFilter = $_GET['type'] ?? 'all';
 $page = max(1, safeInt($_GET['page'] ?? 1));
 $perPage = 20;
@@ -92,11 +105,17 @@ shopHeader('Sales History', 'sales');
         <form method="GET" class="row g-2">
             <div class="col-6 col-md-3">
                 <label class="form-label fw-medium small">From Date</label>
-                <input type="date" class="form-control" name="from" value="<?= $dateFrom ?>">
+                <input type="date" class="form-control" name="from"
+                    value="<?= $dateFrom ?>"
+                    min="<?= $shopCreatedDate ?>"
+                    max="<?= $todayDate ?>">
             </div>
             <div class="col-6 col-md-3">
                 <label class="form-label fw-medium small">To Date</label>
-                <input type="date" class="form-control" name="to" value="<?= $dateTo ?>">
+                <input type="date" class="form-control" name="to"
+                    value="<?= $dateTo ?>"
+                    min="<?= $shopCreatedDate ?>"
+                    max="<?= $todayDate ?>">
             </div>
             <div class="col-6 col-md-2">
                 <label class="form-label fw-medium small">Type</label>
@@ -113,11 +132,25 @@ shopHeader('Sales History', 'sales');
             <!-- Quick Date Buttons -->
             <div class="col-12">
                 <div class="d-flex gap-1 flex-wrap">
-                    <a href="?from=<?= date('Y-m-d') ?>&to=<?= date('Y-m-d') ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Today</a>
-                    <a href="?from=<?= date('Y-m-d', strtotime('yesterday')) ?>&to=<?= date('Y-m-d', strtotime('yesterday')) ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Yesterday</a>
-                    <a href="?from=<?= date('Y-m-01') ?>&to=<?= date('Y-m-d') ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Month</a>
-                    <a href="?from=<?= date('Y-m-01', strtotime('first day of last month')) ?>&to=<?= date('Y-m-t', strtotime('first day of last month')) ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Last Month</a>
-                    <a href="?from=<?= date('Y-01-01') ?>&to=<?= date('Y-m-d') ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Year</a>
+                    <?php
+                    $q_today = $todayDate;
+                    $q_yest  = date('Y-m-d', strtotime('yesterday'));
+                    if ($q_yest < $shopCreatedDate) $q_yest = $shopCreatedDate;
+                    $q_mStart = max(date('Y-m-01'), $shopCreatedDate);
+                    $q_lmS   = max(date('Y-m-01', strtotime('first day of last month')), $shopCreatedDate);
+                    $q_lmE   = min(date('Y-m-t', strtotime('first day of last month')), $todayDate);
+                    $q_yrS   = max(date('Y-01-01'), $shopCreatedDate);
+                    ?>
+                    <a href="?from=<?= $q_today ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Today</a>
+                    <?php if ($q_yest >= $shopCreatedDate): ?>
+                    <a href="?from=<?= $q_yest ?>&to=<?= $q_yest ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Yesterday</a>
+                    <?php endif; ?>
+                    <a href="?from=<?= $q_mStart ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Month</a>
+                    <?php if ($q_lmS <= $q_lmE): ?>
+                    <a href="?from=<?= $q_lmS ?>&to=<?= $q_lmE ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Last Month</a>
+                    <?php endif; ?>
+                    <a href="?from=<?= $q_yrS ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Year</a>
+                    <a href="?from=<?= $shopCreatedDate ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;"><i class="bi bi-shop me-1"></i>All Time</a>
                 </div>
             </div>
         </form>

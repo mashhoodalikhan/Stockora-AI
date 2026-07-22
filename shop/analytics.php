@@ -61,7 +61,6 @@ $dailyTarget   = (float)(getShopSetting($shopId, 'daily_target', '0') ?: 0);
 $monthlyTarget = (float)(getShopSetting($shopId, 'monthly_target', '0') ?: 0);
 
 // Today's & month sales
-$todaySales = (float)$db->prepare("SELECT COALESCE(SUM(grand_total),0) FROM sales WHERE shop_id=? AND DATE(sale_date)=?")->execute([$shopId,$today]) ? 0 : 0;
 $stmtT = $db->prepare("SELECT COALESCE(SUM(grand_total),0) as t, COUNT(*) as c FROM sales WHERE shop_id=? AND DATE(sale_date)=?");
 $stmtT->execute([$shopId, $today]);
 $todayRow = $stmtT->fetch();
@@ -353,7 +352,7 @@ shopHeader('Analytics & Tools', 'analytics');
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-6">
         <div class="card h-100" style="border-left:4px solid #ea5455;">
-            <div class="card-header" style="background:#fff5f5;">
+            <div class="card-header" style="background:rgba(239,68,68,.12);">
                 <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
                 <strong>Low Stock Alert</strong>
                 <span class="badge bg-danger ms-2"><?= count($lowStock) ?></span>
@@ -484,7 +483,7 @@ shopHeader('Analytics & Tools', 'analytics');
             </div>
             <div class="col-6 col-md-3">
                 <label class="form-label">&nbsp;</label>
-                <div class="p-2 rounded-3" style="background:linear-gradient(135deg,#f0f4ff,#fff);border:1px solid #dde4ff;" id="profitResult">
+                <div class="p-2 rounded-3" style="background:rgba(108,99,255,.12);border:1px solid rgba(167,139,250,.2);" id="profitResult">
                     <div class="small text-muted">Profit per unit: <strong id="profitPerUnit">—</strong></div>
                     <div class="small text-muted">Total profit: <strong id="totalProfitCalc" class="text-success">—</strong></div>
                     <div class="small text-muted">Margin: <strong id="marginCalc" class="text-primary">—</strong></div>
@@ -703,14 +702,14 @@ new Chart(document.getElementById('weekChart').getContext('2d'), {
             }
         ]
     },
-    options: {
-        responsive: true,
-        plugins: { legend: { position: 'top' } },
-        scales: {
-            y: { beginAtZero: true, ticks: { callback: v => 'Rs.'+v.toLocaleString('en-PK') }, grid: { color: '#f0f0f0' } },
-            x: { grid: { display: false } }
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'top', labels: { color: '#b8aee8' } } },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => 'Rs.'+v.toLocaleString('en-PK'), color: '#b8aee8' }, grid: { color: 'rgba(167,139,250,0.1)' } },
+                x: { ticks: { color: '#b8aee8' }, grid: { display: false } }
+            }
         }
-    }
 });
 
 // ── Target modals
@@ -771,26 +770,26 @@ async function loadDateRange(e) {
         let html = `
         <div class="row g-2 mb-3">
             <div class="col-6 col-md-3">
-                <div class="p-2 rounded-2 text-center" style="background:#f0f4ff;">
-                    <div class="fw-bold text-primary">Rs.${formatCurrency(data.total_sales).replace('Rs. ','')}</div>
+                <div class="p-2 rounded-2 text-center" style="background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.25);">
+                    <div class="fw-bold" style="color:#C4B5FD;">Rs.${formatCurrency(data.total_sales).replace('Rs. ','')}</div>
                     <div class="small text-muted">Total Sales</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="p-2 rounded-2 text-center" style="background:#f0fff4;">
+                <div class="p-2 rounded-2 text-center" style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.2);">
                     <div class="fw-bold text-success">Rs.${formatCurrency(data.total_profit).replace('Rs. ','')}</div>
                     <div class="small text-muted">Total Profit</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="p-2 rounded-2 text-center" style="background:#fff8f0;">
+                <div class="p-2 rounded-2 text-center" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.2);">
                     <div class="fw-bold text-warning">${data.total_invoices}</div>
                     <div class="small text-muted">Invoices</div>
                 </div>
             </div>
             <div class="col-6 col-md-3">
-                <div class="p-2 rounded-2 text-center" style="background:#f5f0ff;">
-                    <div class="fw-bold text-primary">${data.margin}%</div>
+                <div class="p-2 rounded-2 text-center" style="background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.2);">
+                    <div class="fw-bold text-info">${data.margin}%</div>
                     <div class="small text-muted">Avg Margin</div>
                 </div>
             </div>

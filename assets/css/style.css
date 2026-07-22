@@ -1049,6 +1049,40 @@ button, a, input, select, textarea,
   pointer-events: auto !important;
 }
 
+/* ── TOPBAR must be position:relative for ::after line to work ── */
+.topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1030 !important;
+}
+
+/* ── Prevent white flash / layout break on button clicks ── */
+/* Remove transform on btn:active that can cause stacking context shift */
+.btn:active {
+  transform: none !important;
+}
+
+/* ── Fix white horizontal lines — caused by Bootstrap overriding hr ── */
+hr {
+  border-color: var(--border, rgba(167,139,250,.15)) !important;
+  opacity: 1 !important;
+  margin: 0.75rem 0 !important;
+}
+
+/* ── Prevent card hover causing layout shift that looks like white lines ── */
+.card {
+  transform: none !important;
+  transition: box-shadow .2s, border-color .2s !important;
+}
+
+/* ── Remove stat-card transform hover — it can break layout on dark bg ── */
+.stat-card:hover {
+  transform: translateY(-3px) !important;
+}
+.stat-card {
+  transition: transform .3s cubic-bezier(.25,.8,.25,1), box-shadow .3s !important;
+}
+
 /* ── Card entrance stagger via nth-child ── */
 .row .col-md-3:nth-child(1) .stat-card,
 .row .col-6:nth-child(1) .stat-card   { animation-delay: .05s; }

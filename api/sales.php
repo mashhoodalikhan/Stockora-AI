@@ -106,6 +106,7 @@ if ($method === 'POST') {
                 'invoice_no' => $invoiceNo,
                 'sale_type' => $saleType,
                 'customer_name' => $data['customer_name'] ?? 'Walk-in',
+                'sale_date' => date('Y-m-d H:i:s'),
                 'items' => $savedItems,
                 'subtotal' => $data['subtotal'],
                 'discount' => $data['discount'],

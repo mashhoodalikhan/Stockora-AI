@@ -537,18 +537,39 @@ async function processCheckout() {
 
 function showReceipt(sale) {
     const logoHtml = SHOP.logo ? `<img src="${SHOP.logo}" class="invoice-logo" alt="">` : '';
-    
-    const itemsHtml = sale.items.map(i => `
+
+    // ── Task 7 fix: use server-side sale_date (Asia/Karachi) ─────────────────
+    let saleDateTime = 'N/A';
+    if (sale.sale_date) {
+        // sale_date comes from server as "YYYY-MM-DD HH:MM:SS" in Asia/Karachi time
+        // Parse it as a local-formatted string without timezone conversion
+        const parts = sale.sale_date.match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+        if (parts) {
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const d = parseInt(parts[3]), mo = parseInt(parts[2]) - 1;
+            const h = parseInt(parts[4]), m = parseInt(parts[5]);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            saleDateTime = `${d} ${months[mo]} ${parts[1]}, ${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+        }
+    }
+
+    // ── Task 6 fix: validate items array before mapping ──────────────────────
+    const items = Array.isArray(sale.items) ? sale.items : [];
+    const itemsHtml = items.length > 0
+        ? items.map(i => `
         <tr>
-            <td>${i.product_name}</td>
-            <td style="text-align:center;">${i.quantity}</td>
-            <td style="text-align:right;">Rs.${fmtNum(i.unit_price)}</td>
-            <td style="text-align:right;">Rs.${fmtNum(i.total_price)}</td>
+            <td>${i.product_name || '-'}</td>
+            <td style="text-align:center;">${i.quantity || 0}</td>
+            <td style="text-align:right;">Rs.${fmtNum(i.unit_price || 0)}</td>
+            <td style="text-align:right;">Rs.${fmtNum(i.total_price || 0)}</td>
         </tr>
-    `).join('');
+    `).join('')
+        : '<tr><td colspan="4" style="text-align:center;">No items</td></tr>';
     
-    const html = `
-        <div id="printArea" class="invoice-wrapper">
+    // ── Build receipt HTML (NO id="printArea" here — avoids duplicate ID) ────
+    const receiptInner = `
+        <div class="invoice-wrapper">
             <div class="invoice-header">
                 ${logoHtml}
                 <div class="invoice-shop-name">${SHOP.name}</div>
@@ -556,8 +577,8 @@ function showReceipt(sale) {
                 ${SHOP.address ? `<div style="font-size:0.75rem;">${SHOP.address}</div>` : ''}
                 <div style="margin-top:0.5rem;border-top:1px dashed #ccc;padding-top:0.5rem;">
                     <div>Invoice: <strong>${sale.invoice_no}</strong></div>
-                    <div>Date: ${new Date().toLocaleString()}</div>
-                    <div>Type: ${sale.sale_type.toUpperCase()}</div>
+                    <div>Date: ${saleDateTime}</div>
+                    <div>Type: ${(sale.sale_type || 'retail').toUpperCase()}</div>
                     ${sale.customer_name ? `<div>Customer: ${sale.customer_name}</div>` : ''}
                 </div>
             </div>
@@ -574,7 +595,7 @@ function showReceipt(sale) {
                     <div class="invoice-total-row invoice-grand-total"><span>TOTAL:</span><span>Rs.${fmtNum(sale.grand_total)}</span></div>
                     <div class="invoice-total-row"><span>Paid:</span><span>Rs.${fmtNum(sale.amount_paid)}</span></div>
                     ${sale.change_amount > 0 ? `<div class="invoice-total-row"><span>Change:</span><span>Rs.${fmtNum(sale.change_amount)}</span></div>` : ''}
-                    <div class="invoice-total-row"><span>Payment:</span><span>${sale.payment_method.toUpperCase()}</span></div>
+                    <div class="invoice-total-row"><span>Payment:</span><span>${(sale.payment_method || 'cash').toUpperCase()}</span></div>
                 </div>
             </div>
             <div class="invoice-footer">
@@ -585,11 +606,20 @@ function showReceipt(sale) {
         </div>
     `;
     
-    document.getElementById('receiptContent').innerHTML = html;
-    
+    // ── Inject into modal display area ───────────────────────────────────────
+    document.getElementById('receiptContent').innerHTML = receiptInner;
+
+    // ── CRITICAL: also copy into standalone #printArea so @media print works ─
+    // The print CSS targets #printArea; without this the print is blank.
+    const printArea = document.getElementById('printArea');
+    if (printArea) {
+        printArea.innerHTML = receiptInner;
+        printArea.style.display = 'block';
+    }
+
     // WhatsApp share
     document.getElementById('waShareBtn').onclick = () => {
-        const msg = `*${SHOP.name}* - Receipt\nInvoice: ${sale.invoice_no}\nTotal: Rs.${fmtNum(sale.grand_total)}\nPaid: Rs.${fmtNum(sale.amount_paid)}\nThank you!`;
+        const msg = `*${SHOP.name}* - Receipt\nInvoice: ${sale.invoice_no}\nDate: ${saleDateTime}\nTotal: Rs.${fmtNum(sale.grand_total)}\nPaid: Rs.${fmtNum(sale.amount_paid)}\nThank you!`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     };
     
@@ -618,6 +648,9 @@ function showReceipt(sale) {
 
 function newSale() {
     bootstrap.Modal.getInstance(document.getElementById('receiptModal')).hide();
+    // Hide printArea again after modal close so it doesn't show on screen
+    const pa = document.getElementById('printArea');
+    if (pa) pa.style.display = 'none';
     document.getElementById('productSearch').focus();
 }
 

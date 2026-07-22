@@ -128,6 +128,7 @@ body {
   background: #0d1a2e !important;
   border-bottom: 1px solid rgba(14,206,206,.12) !important;
   box-shadow: 0 2px 20px rgba(0,0,0,.25) !important;
+  position: relative !important;
 }
 .topbar::after {
   content: '';
@@ -139,6 +140,7 @@ body {
     transparent 100%
   );
   pointer-events: none;
+  z-index: 1;
 }
 .topbar-title { color: rgba(255,255,255,.95) !important; font-weight: 700 !important; }
 .topbar-title::before {
