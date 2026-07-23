@@ -16,6 +16,7 @@ $slug = trim($_GET['s'] ?? '');
    POST store.php?s=slug&action=place_order
 ════════════════════════════════════════════ */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? '') === 'place_order') {
+    ob_clean(); // Discard any accidental output before JSON
     header('Content-Type: application/json');
     $input    = json_decode(file_get_contents('php://input'), true) ?? [];
     $ajaxSlug = trim($input['slug'] ?? $slug);

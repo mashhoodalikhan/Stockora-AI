@@ -8,6 +8,7 @@ $pageTitle = 'Theme Marketplace';
 
 // Handle AJAX theme save
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save_theme') {
+    ob_clean();
     header('Content-Type: application/json');
     $db       = getDB();
     $themeName = sanitize($_POST['theme_name'] ?? '');

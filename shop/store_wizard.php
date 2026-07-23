@@ -20,6 +20,7 @@ $alreadyLaunched = !empty($savedSettings['store_launched']) && $savedSettings['s
 
 // Handle AJAX form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['wizard_action'])) {
+    ob_clean();
     header('Content-Type: application/json');
     $action = $_POST['wizard_action'];
 

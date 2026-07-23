@@ -9,6 +9,7 @@ $db = getDB();
 
 /* ── AJAX save customization ── */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    ob_clean();
     header('Content-Type: application/json');
     if ($_POST['action'] === 'save_customization') {
         $fields = [

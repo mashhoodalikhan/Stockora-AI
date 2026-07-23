@@ -10,6 +10,7 @@ $db = getDB();
 
 // ── AJAX: Update order status ──────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    ob_clean();
     header('Content-Type: application/json');
     if ($_POST['action'] === 'update_status') {
         $ordId  = (int)($_POST['order_id'] ?? 0);

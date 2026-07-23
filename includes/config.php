@@ -24,8 +24,8 @@ define('SESSION_TIMEOUT',    3600);
 
 // ── PHP error settings ───────────────────────────────────────
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
-ini_set('log_errors',     1);
+ini_set('display_errors', 0);  // OFF — errors must NOT corrupt JSON/HTML output
+ini_set('log_errors',     1);  // Log errors to PHP error log instead
 
 // ── Timezone ─────────────────────────────────────────────────
 date_default_timezone_set('Asia/Karachi');
