@@ -11,7 +11,7 @@ $shopSlug  = $db = null;
    DB + SLUG
    ══════════════════════════════════════════════════════ */
 $db = getDB();
-$slugRow = $db->prepare("SELECT shop_slug FROM shops WHERE id=?");
+$slugRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='store_slug' LIMIT 1");
 $slugRow->execute([$shopId]);
 $slug = $slugRow->fetchColumn() ?: '';
 $host = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']==='on' ? 'https' : 'http').'://'.$_SERVER['HTTP_HOST'];
