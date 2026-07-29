@@ -73,6 +73,191 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['action'])) {
         exit;
     }
 
+    /* ── Duplicate Theme ── */
+    if ($_POST['action']==='duplicate_theme') {
+        $name = sanitize($_POST['theme_name'] ?? '');
+        $id   = sanitize($_POST['theme_id']   ?? '');
+        if ($name) {
+            // Load custom themes list
+            $r = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='custom_themes'");
+            $r->execute([$shopId]);
+            $customThemes = json_decode($r->fetchColumn() ?: '[]', true) ?: [];
+            // Load current theme settings
+            $r2 = $db->prepare("SELECT setting_key,setting_value FROM settings WHERE shop_id=? AND setting_key LIKE 'store_%'");
+            $r2->execute([$shopId]);
+            $themeSettings = [];
+            foreach ($r2->fetchAll(PDO::FETCH_ASSOC) as $row) $themeSettings[$row['setting_key']] = $row['setting_value'];
+            $copyName = $name.' (Copy)';
+            $newId    = $id.'-copy-'.time();
+            $customThemes[] = [
+                'id'       => $newId,
+                'name'     => $copyName,
+                'base'     => $name,
+                'created'  => date('Y-m-d H:i:s'),
+                'settings' => $themeSettings,
+            ];
+            $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='custom_themes'")->execute([$shopId]);
+            $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,'custom_themes',json_encode($customThemes)]);
+            echo json_encode(['success'=>true,'name'=>$copyName,'id'=>$newId]);
+        } else echo json_encode(['success'=>false]);
+        exit;
+    }
+
+    /* ── Delete Custom Theme ── */
+    if ($_POST['action']==='delete_theme') {
+        $id = sanitize($_POST['theme_id'] ?? '');
+        if ($id) {
+            $r = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='custom_themes'");
+            $r->execute([$shopId]);
+            $customThemes = json_decode($r->fetchColumn() ?: '[]', true) ?: [];
+            $customThemes = array_values(array_filter($customThemes, fn($t)=>$t['id']!==$id));
+            $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='custom_themes'")->execute([$shopId]);
+            $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,'custom_themes',json_encode($customThemes)]);
+            echo json_encode(['success'=>true]);
+        } else echo json_encode(['success'=>false]);
+        exit;
+    }
+
+    /* ── Export Theme ── */
+    if ($_POST['action']==='export_theme') {
+        $name = sanitize($_POST['theme_name'] ?? '');
+        // Get all theme-related settings
+        $r = $db->prepare("SELECT setting_key,setting_value FROM settings WHERE shop_id=? AND setting_key LIKE 'store_%'");
+        $r->execute([$shopId]);
+        $themeSettings = [];
+        foreach ($r->fetchAll(PDO::FETCH_ASSOC) as $row) $themeSettings[$row['setting_key']] = $row['setting_value'];
+        // Version history entry
+        $vh = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='theme_version_history'");
+        $vh->execute([$shopId]);
+        $history = json_decode($vh->fetchColumn() ?: '[]', true) ?: [];
+        $exportData = [
+            'stockora_theme_export' => true,
+            'version'    => '1.0',
+            'exported_at'=> date('Y-m-d H:i:s'),
+            'theme_name' => $name ?: ($themeSettings['store_theme'] ?? 'Unknown'),
+            'settings'   => $themeSettings,
+            'version_history' => $history,
+        ];
+        ob_clean();
+        header('Content-Type: application/json');
+        echo json_encode(['success'=>true,'data'=>$exportData,'filename'=>'theme-'.preg_replace('/[^a-z0-9]+/','-',strtolower($exportData['theme_name'])).'-'.date('Ymd').'.json']);
+        exit;
+    }
+
+    /* ── Import Theme ── */
+    if ($_POST['action']==='import_theme') {
+        $jsonData = $_POST['json_data'] ?? '';
+        if ($jsonData) {
+            $data = json_decode($jsonData, true);
+            if ($data && !empty($data['stockora_theme_export']) && !empty($data['settings'])) {
+                // Backup current before import
+                $cur = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='store_theme'");
+                $cur->execute([$shopId]);
+                $curTheme = $cur->fetchColumn() ?: '';
+                if ($curTheme) {
+                    $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='store_theme_rollback'")->execute([$shopId]);
+                    $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,'store_theme_rollback',$curTheme]);
+                }
+                // Apply imported settings (only store_* keys)
+                foreach ($data['settings'] as $key => $value) {
+                    if (preg_match('/^store_[a-z_]+$/', $key)) {
+                        $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key=?")->execute([$shopId,$key]);
+                        $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,$key,$value]);
+                    }
+                }
+                // Add to version history
+                $vhRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='theme_version_history'");
+                $vhRow->execute([$shopId]);
+                $history = json_decode($vhRow->fetchColumn() ?: '[]', true) ?: [];
+                array_unshift($history, ['theme'=>$data['theme_name'],'action'=>'imported','ts'=>date('Y-m-d H:i:s')]);
+                $history = array_slice($history, 0, 50);
+                $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='theme_version_history'")->execute([$shopId]);
+                $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,'theme_version_history',json_encode($history)]);
+                echo json_encode(['success'=>true,'theme'=>$data['theme_name']]);
+            } else echo json_encode(['success'=>false,'message'=>'Invalid theme file format']);
+        } else echo json_encode(['success'=>false,'message'=>'No data received']);
+        exit;
+    }
+
+    /* ── Theme Backup ── */
+    if ($_POST['action']==='backup_theme') {
+        $r = $db->prepare("SELECT setting_key,setting_value FROM settings WHERE shop_id=? AND setting_key LIKE 'store_%'");
+        $r->execute([$shopId]);
+        $themeSettings = [];
+        foreach ($r->fetchAll(PDO::FETCH_ASSOC) as $row) $themeSettings[$row['setting_key']] = $row['setting_value'];
+        $backupsRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='theme_backups'");
+        $backupsRow->execute([$shopId]);
+        $backups = json_decode($backupsRow->fetchColumn() ?: '[]', true) ?: [];
+        array_unshift($backups, [
+            'id'        => uniqid('bk_'),
+            'theme'     => $themeSettings['store_theme'] ?? 'Unknown',
+            'created_at'=> date('Y-m-d H:i:s'),
+            'settings'  => $themeSettings,
+        ]);
+        $backups = array_slice($backups, 0, 10); // Keep last 10 backups
+        $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='theme_backups'")->execute([$shopId]);
+        $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,'theme_backups',json_encode($backups)]);
+        echo json_encode(['success'=>true,'backup_count'=>count($backups),'theme'=>$themeSettings['store_theme']??'Unknown']);
+        exit;
+    }
+
+    /* ── Restore from Backup ── */
+    if ($_POST['action']==='restore_backup') {
+        $bkId = sanitize($_POST['backup_id'] ?? '');
+        $backupsRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='theme_backups'");
+        $backupsRow->execute([$shopId]);
+        $backups = json_decode($backupsRow->fetchColumn() ?: '[]', true) ?: [];
+        $found = null;
+        foreach ($backups as $bk) if ($bk['id']===$bkId) { $found=$bk; break; }
+        if ($found && !empty($found['settings'])) {
+            // Save current as rollback first
+            $cur = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='store_theme'");
+            $cur->execute([$shopId]);
+            $curTheme = $cur->fetchColumn() ?: '';
+            if ($curTheme) {
+                $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='store_theme_rollback'")->execute([$shopId]);
+                $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,'store_theme_rollback',$curTheme]);
+            }
+            foreach ($found['settings'] as $key => $value) {
+                if (preg_match('/^store_[a-z_]+$/', $key)) {
+                    $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key=?")->execute([$shopId,$key]);
+                    $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,$key,$value]);
+                }
+            }
+            echo json_encode(['success'=>true,'theme'=>$found['theme']]);
+        } else echo json_encode(['success'=>false,'message'=>'Backup not found']);
+        exit;
+    }
+
+    /* ── Get Version History ── */
+    if ($_POST['action']==='get_version_history') {
+        $vhRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='theme_version_history'");
+        $vhRow->execute([$shopId]);
+        $history = json_decode($vhRow->fetchColumn() ?: '[]', true) ?: [];
+        $backupsRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='theme_backups'");
+        $backupsRow->execute([$shopId]);
+        $backups = json_decode($backupsRow->fetchColumn() ?: '[]', true) ?: [];
+        echo json_encode(['success'=>true,'history'=>$history,'backups'=>$backups]);
+        exit;
+    }
+
+    /* ── Record theme switch in version history ── */
+    if ($_POST['action']==='record_history') {
+        $themeName = sanitize($_POST['theme_name'] ?? '');
+        $actionType = sanitize($_POST['action_type'] ?? 'activated');
+        if ($themeName) {
+            $vhRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='theme_version_history'");
+            $vhRow->execute([$shopId]);
+            $history = json_decode($vhRow->fetchColumn() ?: '[]', true) ?: [];
+            array_unshift($history, ['theme'=>$themeName,'action'=>$actionType,'ts'=>date('Y-m-d H:i:s')]);
+            $history = array_slice($history, 0, 50);
+            $db->prepare("DELETE FROM settings WHERE shop_id=? AND setting_key='theme_version_history'")->execute([$shopId]);
+            $db->prepare("INSERT INTO settings (shop_id,setting_key,setting_value,created_at,updated_at) VALUES(?,?,?,NOW(),NOW())")->execute([$shopId,'theme_version_history',json_encode($history)]);
+            echo json_encode(['success'=>true]);
+        } else echo json_encode(['success'=>false]);
+        exit;
+    }
+
     echo json_encode(['success'=>false,'message'=>'Unknown action']);
     exit;
 }
@@ -644,6 +829,40 @@ shopHeader($pageTitle, 'theme_marketplace');
 @media(max-width:1200px){.tm-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:880px){.tm-grid{grid-template-columns:repeat(2,1fr);padding:0 1rem 1.5rem}.tm-hero,.tm-filters,.tm-results{padding-left:1rem;padding-right:1rem}}
 @media(max-width:580px){.tm-grid{grid-template-columns:1fr;gap:.85rem}.tm-hero h1{font-size:1.35rem}.tm-stats{gap:1rem}.tm-grid.list-view .tm-card{flex-direction:column;height:auto}.tm-grid.list-view .tm-prev{width:100%;height:155px}}
+
+/* ════ ACTION BAR BUTTONS ════ */
+.tm-action-bar{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.tm-act-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .8rem;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);font-size:.73rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .18s;white-space:nowrap}
+.tm-act-btn:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.22)}
+.tm-act-btn.highlight{background:rgba(99,102,241,.12);color:#a5b4fc;border-color:rgba(99,102,241,.28)}
+.tm-act-btn.highlight:hover{background:rgba(99,102,241,.22);color:#c7d2fe}
+@media(max-width:640px){.tm-action-bar{display:none}}
+
+/* ════ VERSION HISTORY MODAL ════ */
+.tm-vh-modal{position:fixed;inset:0;z-index:9999;background:rgba(2,4,12,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:1rem}
+.tm-modal-overlay.open .tm-vh-modal,
+.tm-modal-overlay.open{display:flex}
+#tmVhModal{display:none}
+#tmVhModal.open{display:flex;align-items:center;justify-content:center;position:fixed;inset:0;z-index:9999;background:rgba(2,4,12,.88);backdrop-filter:blur(8px);padding:1rem}
+.tm-vh-modal{background:#0e1628;border:1px solid rgba(255,255,255,.1);border-radius:18px;width:100%;max-width:680px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.7)}
+.tm-vh-header{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.4rem;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.tm-vh-title{font-size:.95rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.5rem}
+.tm-vh-title i{color:#6366F1}
+.tm-vh-body{overflow-y:auto;padding:1.2rem 1.4rem;flex:1;display:flex;flex-direction:column;gap:1.4rem}
+.tm-vh-section{}
+.tm-vh-sec-title{font-size:.78rem;font-weight:800;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.7rem;display:flex;align-items:center;gap:.4rem}
+.tm-vh-badge{background:rgba(99,102,241,.15);color:#a5b4fc;padding:.08rem .45rem;border-radius:20px;font-size:.65rem;font-weight:800}
+.tm-vh-empty{font-size:.78rem;color:rgba(255,255,255,.35);padding:.5rem 0;font-style:italic}
+.tm-vh-row{display:flex;align-items:center;gap:.75rem;padding:.65rem .8rem;border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:.4rem;border:1px solid rgba(255,255,255,.06)}
+.tm-vh-row-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.tm-vh-row-info{flex:1;display:flex;flex-direction:column;gap:.12rem;min-width:0}
+.tm-vh-theme{font-size:.8rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm-vh-action{font-size:.68rem;font-weight:700;text-transform:capitalize}
+.tm-vh-ts{font-size:.65rem;color:rgba(255,255,255,.35)}
+.tm-vh-act-btn{padding:.3rem .75rem;border-radius:7px;border:1px solid rgba(56,189,248,.25);background:rgba(56,189,248,.1);color:#38BDF8;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .18s;white-space:nowrap;flex-shrink:0}
+.tm-vh-act-btn:hover{background:rgba(56,189,248,.2);border-color:rgba(56,189,248,.45)}
+.tm-dmbtn-close{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .18s}
+.tm-dmbtn-close:hover{background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.3)}
 </style>
 
 <!-- ════ LIVE PREVIEW MODAL ════ -->
@@ -747,9 +966,18 @@ shopHeader($pageTitle, 'theme_marketplace');
   <!-- RESULTS BAR -->
   <div class="tm-results">
     <div>Showing <strong id="tmCount"><?= count($themes) ?></strong> themes</div>
-    <div class="tm-view-btns">
-      <button class="tm-view-btn active" onclick="setView('grid',this)" title="Grid"><i class="bi bi-grid-3x3-gap-fill"></i></button>
-      <button class="tm-view-btn" onclick="setView('list',this)" title="List"><i class="bi bi-list-ul"></i></button>
+    <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+      <!-- Theme Management Actions -->
+      <div class="tm-action-bar">
+        <button class="tm-act-btn" onclick="backupTheme()" title="Backup current theme settings"><i class="bi bi-hdd-stack-fill"></i> Backup</button>
+        <button class="tm-act-btn" onclick="exportTheme('<?= addslashes($savedTheme) ?>')" title="Export theme as JSON"><i class="bi bi-box-arrow-down"></i> Export</button>
+        <button class="tm-act-btn" onclick="importTheme()" title="Import theme from JSON file"><i class="bi bi-box-arrow-in-up"></i> Import</button>
+        <button class="tm-act-btn highlight" onclick="openVhModal()" title="View version history &amp; backups"><i class="bi bi-clock-history"></i> History</button>
+      </div>
+      <div class="tm-view-btns">
+        <button class="tm-view-btn active" onclick="setView('grid',this)" title="Grid"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+        <button class="tm-view-btn" onclick="setView('list',this)" title="List"><i class="bi bi-list-ul"></i></button>
+      </div>
     </div>
   </div>
 
@@ -883,6 +1111,7 @@ shopHeader($pageTitle, 'theme_marketplace');
           </button>
           <button class="tm-dbtn" onclick="openLpModal('<?= $t['id'] ?>')" title="Live Preview"><i class="bi bi-play-circle-fill" style="color:#34d399"></i></button>
           <button class="tm-dbtn" onclick="openDModal('<?= $t['id'] ?>')" title="Theme Details"><i class="bi bi-info-circle"></i></button>
+          <button class="tm-dbtn" onclick="duplicateTheme('<?= addslashes($t['name']) ?>','<?= $t['id'] ?>')" title="Duplicate Theme"><i class="bi bi-copy"></i></button>
         </div>
       </div>
     </div>
@@ -895,6 +1124,24 @@ shopHeader($pageTitle, 'theme_marketplace');
   </div><!-- /tmGrid -->
 
 </div><!-- /tm-wrap -->
+
+<!-- ════════════════════════════════════════════════════════════
+     VERSION HISTORY & BACKUPS MODAL
+     ════════════════════════════════════════════════════════════ -->
+<div class="tm-modal-overlay" id="tmVhModal">
+  <div class="tm-vh-modal">
+    <div class="tm-vh-header">
+      <div class="tm-vh-title"><i class="bi bi-clock-history"></i> Version History &amp; Backups</div>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <button class="tm-act-btn" onclick="backupTheme()" style="padding:.35rem .8rem;font-size:.72rem"><i class="bi bi-hdd-stack-fill"></i> Backup Now</button>
+        <button class="tm-dmbtn-close" onclick="closeVhModal()"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+    <div class="tm-vh-body" id="tmVhBody">
+      <div style="text-align:center;padding:2rem;color:rgba(255,255,255,.4)">Loading...</div>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ════ DATA ════ */
@@ -986,6 +1233,9 @@ function installTheme(name,id) {
       /* update LP install btn */
       var lbi=document.getElementById('tmLpInstallBtn');
       if(lbi){lbi.innerHTML='<i class="bi bi-check-circle-fill"></i> Active Theme';lbi.style.background='rgba(16,185,129,.15)';lbi.style.color='#34D399';}
+      /* record version history */
+      var fd2=new URLSearchParams();fd2.append('action','record_history');fd2.append('theme_name',name);fd2.append('action_type','installed');
+      fetch(window.location.pathname,{method:'POST',body:fd2.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
     }
   }).catch(function(){tmToast('✓ "'+name+'" selected','#34D399')});
   closeDModal();
@@ -1158,8 +1408,143 @@ function tmToast(msg,color,link) {
 
 /* ════ KEYBOARD ════ */
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){closeDModal();closeLpModal();}
+  if(e.key==='Escape'){closeDModal();closeLpModal();closeVhModal();}
 });
+
+/* ════ DUPLICATE THEME ════ */
+function duplicateTheme(name,id) {
+  var fd=new URLSearchParams();
+  fd.append('action','duplicate_theme');fd.append('theme_name',name);fd.append('theme_id',id||'');
+  fetch(window.location.pathname,{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(d.success){tmToast('📋 Duplicated as "'+d.name+'"','#A78BFA');}
+    else tmToast('Duplicate failed','#ef4444');
+  });
+}
+
+/* ════ DELETE THEME ════ */
+function deleteTheme(id,name) {
+  if(!confirm('Delete custom theme "'+name+'"? This cannot be undone.')) return;
+  var fd=new URLSearchParams();
+  fd.append('action','delete_theme');fd.append('theme_id',id);
+  fetch(window.location.pathname,{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(d.success){tmToast('🗑️ Theme deleted','#94a3b8');var card=document.getElementById('tmcard-'+id);if(card)card.remove();}
+    else tmToast('Delete failed','#ef4444');
+  });
+}
+
+/* ════ EXPORT THEME ════ */
+function exportTheme(name) {
+  var fd=new URLSearchParams();fd.append('action','export_theme');fd.append('theme_name',name||'');
+  fetch(window.location.pathname,{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(d.success){
+      var blob=new Blob([JSON.stringify(d.data,null,2)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.filename;
+      document.body.appendChild(a);a.click();a.remove();
+      tmToast('📥 Theme exported!','#34D399');
+    } else tmToast('Export failed','#ef4444');
+  });
+}
+
+/* ════ IMPORT THEME ════ */
+function importTheme() {
+  var input=document.createElement('input');input.type='file';input.accept='.json,application/json';
+  input.onchange=function(e){
+    var file=e.target.files[0];if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var fd=new URLSearchParams();fd.append('action','import_theme');fd.append('json_data',ev.target.result);
+      fetch(window.location.pathname,{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(d.success){tmToast('📤 Theme "'+d.theme+'" imported!','#34D399');setTimeout(function(){location.reload();},1800);}
+        else tmToast(d.message||'Import failed','#ef4444');
+      });
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+/* ════ THEME BACKUP ════ */
+function backupTheme() {
+  var fd=new URLSearchParams();fd.append('action','backup_theme');
+  fetch(window.location.pathname,{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(d.success){tmToast('💾 "'+d.theme+'" backed up ('+d.backup_count+' backups saved)','#38BDF8');}
+    else tmToast('Backup failed','#ef4444');
+  });
+}
+
+/* ════ VERSION HISTORY & BACKUPS MODAL ════ */
+function openVhModal() {
+  document.getElementById('tmVhModal').classList.add('open');
+  document.body.style.overflow='hidden';
+  loadVersionHistory();
+}
+function closeVhModal() {
+  document.getElementById('tmVhModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function loadVersionHistory() {
+  var body=document.getElementById('tmVhBody');
+  body.innerHTML='<div style="text-align:center;padding:2rem;color:rgba(255,255,255,.4)"><i class="bi bi-hourglass-split" style="font-size:1.8rem"></i><br>Loading...</div>';
+  var fd=new URLSearchParams();fd.append('action','get_version_history');
+  fetch(window.location.pathname,{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(!d.success){body.innerHTML='<div style="padding:1.5rem;color:rgba(255,255,255,.4)">Failed to load history.</div>';return;}
+    var html='';
+    /* ── Backups section ── */
+    html+='<div class="tm-vh-section"><div class="tm-vh-sec-title"><i class="bi bi-hdd-stack-fill"></i> Theme Backups <span class="tm-vh-badge">'+(d.backups.length)+'</span></div>';
+    if(!d.backups.length){html+='<div class="tm-vh-empty">No backups yet. Click "Backup Theme" to save a restore point.</div>';}
+    else{
+      d.backups.forEach(function(bk){
+        html+='<div class="tm-vh-row">';
+        html+='<div class="tm-vh-row-icon" style="background:rgba(56,189,248,.12);color:#38BDF8"><i class="bi bi-cloud-check-fill"></i></div>';
+        html+='<div class="tm-vh-row-info"><span class="tm-vh-theme">'+bk.theme+'</span><span class="tm-vh-ts">'+bk.created_at+'</span></div>';
+        html+='<button class="tm-vh-act-btn" onclick="restoreBackup(\''+bk.id+'\',\''+bk.theme+'\')"><i class="bi bi-arrow-counterclockwise"></i> Restore</button>';
+        html+='</div>';
+      });
+    }
+    html+='</div>';
+    /* ── Version history section ── */
+    html+='<div class="tm-vh-section"><div class="tm-vh-sec-title"><i class="bi bi-clock-history"></i> Theme Switch History <span class="tm-vh-badge">'+(d.history.length)+'</span></div>';
+    if(!d.history.length){html+='<div class="tm-vh-empty">No theme switches recorded yet.</div>';}
+    else{
+      var actionIcons={activated:'bi-check-circle-fill',installed:'bi-cloud-download-fill',imported:'bi-box-arrow-in-down',rollback:'bi-arrow-counterclockwise',restored:'bi-clock-history'};
+      var actionColors={activated:'#34D399',installed:'#38BDF8',imported:'#A78BFA',rollback:'#FBBF24',restored:'#F9A8D4'};
+      d.history.forEach(function(h){
+        var ico=actionIcons[h.action]||'bi-circle-fill';
+        var col=actionColors[h.action]||'#94a3b8';
+        html+='<div class="tm-vh-row">';
+        html+='<div class="tm-vh-row-icon" style="background:'+col+'1a;color:'+col+'"><i class="bi '+ico+'"></i></div>';
+        html+='<div class="tm-vh-row-info"><span class="tm-vh-theme">'+h.theme+'</span><span class="tm-vh-action" style="color:'+col+'">'+h.action+'</span><span class="tm-vh-ts">'+h.ts+'</span></div>';
+        html+='</div>';
+      });
+    }
+    html+='</div>';
+    body.innerHTML=html;
+  }).catch(function(){body.innerHTML='<div style="padding:1.5rem;color:rgba(255,255,255,.4)">Error loading history.</div>';});
+}
+
+/* Restore from backup */
+function restoreBackup(id,name) {
+  if(!confirm('Restore backup "'+name+'"? Your current theme will be saved as rollback.')) return;
+  var fd=new URLSearchParams();fd.append('action','restore_backup');fd.append('backup_id',id);
+  fetch(window.location.pathname,{method:'POST',body:fd.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded'}})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(d.success){tmToast('✓ Restored to "'+d.theme+'"','#38BDF8');setTimeout(function(){location.reload();},1800);}
+    else tmToast(d.message||'Restore failed','#ef4444');
+  });
+}
 </script>
 
 <?php shopFooter(); ?>

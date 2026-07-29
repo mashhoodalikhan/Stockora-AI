@@ -100,6 +100,15 @@ if ($isPreview) {
     $notLaunched = false;
 }
 
+/* ── Marketplace Live Preview: ?preview_theme=ThemeName
+   Applies a named marketplace theme instantly without saving.
+   Works even if store is not launched (preview mode bypass). ── */
+if (!empty($_GET['preview_theme'])) {
+    $settings['store_theme'] = trim($_GET['preview_theme']);
+    $isPreview   = true;
+    $notLaunched = false;
+}
+
 /* ── Load Products & Categories ── */
 $products   = [];
 $categories = [];
@@ -248,6 +257,68 @@ $themeMap = [
     'Ocean'      => ['bg'=>'#040e1e','card'=>'#071525','nav'=>'#030b18','hero_from'=>'#0c2461','hero_to'=>'#040e1e','acc'=>'#0ea5e9','acc2'=>'#38bdf8','txt'=>'#e0f2fe','txt2'=>'rgba(224,242,254,.55)','txt3'=>'rgba(224,242,254,.25)','border'=>'rgba(14,165,233,.09)','is_light'=>false],
     'Gold'       => ['bg'=>'#130e03','card'=>'#1c1404','nav'=>'#0d0b02','hero_from'=>'#451a03','hero_to'=>'#130e03','acc'=>'#f59e0b','acc2'=>'#fbbf24','txt'=>'#fef3c7','txt2'=>'rgba(254,243,199,.55)','txt3'=>'rgba(254,243,199,.25)','border'=>'rgba(245,158,11,.09)','is_light'=>false],
     'Rose'       => ['bg'=>'#170611','card'=>'#210b18','nav'=>'#100409','hero_from'=>'#4a0d30','hero_to'=>'#170611','acc'=>'#ec4899','acc2'=>'#f472b6','txt'=>'#fce7f3','txt2'=>'rgba(252,231,243,.55)','txt3'=>'rgba(252,231,243,.25)','border'=>'rgba(236,72,153,.09)','is_light'=>false],
+
+    /* ═══════════════════════════════════════════════════════
+       MARKETPLACE THEMES — 25 Premium Industry Themes v3.0
+       All unique design languages, auto-compatible with customizer
+       ═══════════════════════════════════════════════════════ */
+
+    // ── FASHION ──
+    'Luxury Fashion'   => ['bg'=>'#1a0a2e','card'=>'#2d1256','nav'=>'#0d0520','hero_from'=>'#1a0a2e','hero_to'=>'#0d0520','acc'=>'#C4B5FD','acc2'=>'#F59E0B','txt'=>'#f5f3ff','txt2'=>'rgba(245,243,255,.55)','txt3'=>'rgba(245,243,255,.25)','border'=>'rgba(196,181,253,.1)','is_light'=>false],
+    'Premium Boutique' => ['bg'=>'#0f1724','card'=>'#1e2a3a','nav'=>'#0a1018','hero_from'=>'#1e1535','hero_to'=>'#0f1724','acc'=>'#F472B6','acc2'=>'#A78BFA','txt'=>'#fdf2f8','txt2'=>'rgba(253,242,248,.55)','txt3'=>'rgba(253,242,248,.25)','border'=>'rgba(244,114,182,.1)','is_light'=>false],
+    'Streetwear Hub'   => ['bg'=>'#0a0a0a','card'=>'#141414','nav'=>'#050505','hero_from'=>'#141414','hero_to'=>'#0a0a0a','acc'=>'#22D3EE','acc2'=>'#F59E0B','txt'=>'#ffffff','txt2'=>'rgba(255,255,255,.55)','txt3'=>'rgba(255,255,255,.25)','border'=>'rgba(34,211,238,.12)','is_light'=>false],
+
+    // ── ELECTRONICS ──
+    'Tech Pro'         => ['bg'=>'#071628','card'=>'#0f2340','nav'=>'#040f1c','hero_from'=>'#1e3a5f','hero_to'=>'#071628','acc'=>'#06B6D4','acc2'=>'#34D399','txt'=>'#e0f2fe','txt2'=>'rgba(224,242,254,.55)','txt3'=>'rgba(224,242,254,.25)','border'=>'rgba(6,182,212,.1)','is_light'=>false],
+    'Gadget Hub'       => ['bg'=>'#06101c','card'=>'#0d1b2a','nav'=>'#040c16','hero_from'=>'#1a2e44','hero_to'=>'#06101c','acc'=>'#38BDF8','acc2'=>'#818CF8','txt'=>'#e0f7fa','txt2'=>'rgba(224,247,250,.55)','txt3'=>'rgba(224,247,250,.25)','border'=>'rgba(56,189,248,.1)','is_light'=>false],
+
+    // ── FURNITURE ──
+    'Nordic Home'      => ['bg'=>'#1a1510','card'=>'#2a2018','nav'=>'#100e08','hero_from'=>'#2a2018','hero_to'=>'#1a1510','acc'=>'#D4B896','acc2'=>'#A3A99C','txt'=>'#faf7f4','txt2'=>'rgba(250,247,244,.55)','txt3'=>'rgba(250,247,244,.25)','border'=>'rgba(212,184,150,.1)','is_light'=>false],
+    'Interior Studio'  => ['bg'=>'#0e0a18','card'=>'#1c1428','nav'=>'#080612','hero_from'=>'#1c1428','hero_to'=>'#0e0a18','acc'=>'#C084FC','acc2'=>'#E879F9','txt'=>'#f5f0ff','txt2'=>'rgba(245,240,255,.55)','txt3'=>'rgba(245,240,255,.25)','border'=>'rgba(192,132,252,.1)','is_light'=>false],
+
+    // ── JEWELLERY ──
+    'Diamond Jewels'   => ['bg'=>'#0a0800','card'=>'#1a1400','nav'=>'#050400','hero_from'=>'#1a1400','hero_to'=>'#0a0800','acc'=>'#D4AF37','acc2'=>'#F5E6A3','txt'=>'#fff9e6','txt2'=>'rgba(255,249,230,.55)','txt3'=>'rgba(255,249,230,.25)','border'=>'rgba(212,175,55,.12)','is_light'=>false],
+    'Silver Craft'     => ['bg'=>'#0a0e18','card'=>'#141e2e','nav'=>'#050810','hero_from'=>'#141e2e','hero_to'=>'#0a0e18','acc'=>'#94A3B8','acc2'=>'#CBD5E1','txt'=>'#f1f5f9','txt2'=>'rgba(241,245,249,.55)','txt3'=>'rgba(241,245,249,.25)','border'=>'rgba(148,163,184,.1)','is_light'=>false],
+
+    // ── BEAUTY / COSMETICS ──
+    'Glow Beauty'      => ['bg'=>'#120615','card'=>'#1e0a25','nav'=>'#0d0410','hero_from'=>'#2d1035','hero_to'=>'#120615','acc'=>'#F9A8D4','acc2'=>'#FB923C','txt'=>'#fff0f6','txt2'=>'rgba(255,240,246,.55)','txt3'=>'rgba(255,240,246,.25)','border'=>'rgba(249,168,212,.1)','is_light'=>false],
+    'Natural Wellness' => ['bg'=>'#081208','card'=>'#0c1c12','nav'=>'#050e05','hero_from'=>'#142a1c','hero_to'=>'#081208','acc'=>'#6EE7B7','acc2'=>'#FDE68A','txt'=>'#f0fdf4','txt2'=>'rgba(240,253,244,.55)','txt3'=>'rgba(240,253,244,.25)','border'=>'rgba(110,231,183,.1)','is_light'=>false],
+
+    // ── FOOD & DRINK ──
+    'Bistro Dark'      => ['bg'=>'#0e0805','card'=>'#1a0f08','nav'=>'#080502','hero_from'=>'#2d1e10','hero_to'=>'#0e0805','acc'=>'#D97706','acc2'=>'#FDE68A','txt'=>'#fffbeb','txt2'=>'rgba(255,251,235,.55)','txt3'=>'rgba(255,251,235,.25)','border'=>'rgba(217,119,6,.1)','is_light'=>false],
+    'Café Vibes'       => ['bg'=>'#100806','card'=>'#1c0e08','nav'=>'#0a0504','hero_from'=>'#2d1a10','hero_to'=>'#100806','acc'=>'#C2956C','acc2'=>'#FEF3C7','txt'=>'#fffaf5','txt2'=>'rgba(255,250,245,.55)','txt3'=>'rgba(255,250,245,.25)','border'=>'rgba(194,149,108,.1)','is_light'=>false],
+    'Sweet Bakery'     => ['bg'=>'#120810','card'=>'#1c0a14','nav'=>'#0d0509','hero_from'=>'#2e1422','hero_to'=>'#120810','acc'=>'#F472B6','acc2'=>'#FDE68A','txt'=>'#fdf2f8','txt2'=>'rgba(253,242,248,.55)','txt3'=>'rgba(253,242,248,.25)','border'=>'rgba(244,114,182,.1)','is_light'=>false],
+
+    // ── MEDICAL ──
+    'Pharma Care'      => ['bg'=>'#030e18','card'=>'#051520','nav'=>'#020a12','hero_from'=>'#0a2535','hero_to'=>'#030e18','acc'=>'#38BDF8','acc2'=>'#34D399','txt'=>'#f0f9ff','txt2'=>'rgba(240,249,255,.55)','txt3'=>'rgba(240,249,255,.25)','border'=>'rgba(56,189,248,.1)','is_light'=>false],
+
+    // ── SPORTS ──
+    'Sport Zone'       => ['bg'=>'#050505','card'=>'#0a0a0a','nav'=>'#020202','hero_from'=>'#111111','hero_to'=>'#050505','acc'=>'#22D3EE','acc2'=>'#F59E0B','txt'=>'#e0f7fa','txt2'=>'rgba(224,247,250,.55)','txt3'=>'rgba(224,247,250,.25)','border'=>'rgba(34,211,238,.12)','is_light'=>false],
+
+    // ── BOOKS ──
+    'Page Turner'      => ['bg'=>'#100c05','card'=>'#1c140a','nav'=>'#0a0803','hero_from'=>'#2d2010','hero_to'=>'#100c05','acc'=>'#D97706','acc2'=>'#FDE68A','txt'=>'#fffbeb','txt2'=>'rgba(255,251,235,.55)','txt3'=>'rgba(255,251,235,.25)','border'=>'rgba(217,119,6,.1)','is_light'=>false],
+
+    // ── KIDS ──
+    'Kiddoland'        => ['bg'=>'#080614','card'=>'#0d0a1e','nav'=>'#050410','hero_from'=>'#1a1430','hero_to'=>'#080614','acc'=>'#A78BFA','acc2'=>'#34D399','txt'=>'#f9f0ff','txt2'=>'rgba(249,240,255,.55)','txt3'=>'rgba(249,240,255,.25)','border'=>'rgba(167,139,250,.12)','is_light'=>false],
+
+    // ── DIGITAL ──
+    'Digital Depot'    => ['bg'=>'#040812','card'=>'#080e1c','nav'=>'#02050d','hero_from'=>'#0d1828','hero_to'=>'#040812','acc'=>'#6366F1','acc2'=>'#34D399','txt'=>'#eef2ff','txt2'=>'rgba(238,242,255,.55)','txt3'=>'rgba(238,242,255,.25)','border'=>'rgba(99,102,241,.1)','is_light'=>false],
+
+    // ── LUXURY ──
+    'Obsidian Luxury'  => ['bg'=>'#020202','card'=>'#050505','nav'=>'#010101','hero_from'=>'#0a0a0a','hero_to'=>'#020202','acc'=>'#D4AF37','acc2'=>'#F5E6A3','txt'=>'#fffce6','txt2'=>'rgba(255,252,230,.55)','txt3'=>'rgba(255,252,230,.25)','border'=>'rgba(212,175,55,.15)','is_light'=>false],
+
+    // ── GROCERY ──
+    'Fresh Market'     => ['bg'=>'#041808','card'=>'#062310','nav'=>'#021005','hero_from'=>'#0d3b1e','hero_to'=>'#041808','acc'=>'#22C55E','acc2'=>'#FCD34D','txt'=>'#f0fdf4','txt2'=>'rgba(240,253,244,.55)','txt3'=>'rgba(240,253,244,.25)','border'=>'rgba(34,197,94,.12)','is_light'=>false],
+
+    // ── MINIMAL ──
+    'Minimal Zen'      => ['bg'=>'#050608','card'=>'#0a0c0f','nav'=>'#030405','hero_from'=>'#12161c','hero_to'=>'#050608','acc'=>'#A0AEC0','acc2'=>'#FFFFFF','txt'=>'#f8fafc','txt2'=>'rgba(248,250,252,.55)','txt3'=>'rgba(248,250,252,.25)','border'=>'rgba(160,174,192,.1)','is_light'=>false],
+
+    // ── GENERAL ──
+    'Metro Store'      => ['bg'=>'#060e1c','card'=>'#0c1828','nav'=>'#040a14','hero_from'=>'#152338','hero_to'=>'#060e1c','acc'=>'#6366F1','acc2'=>'#A78BFA','txt'=>'#eef2ff','txt2'=>'rgba(238,242,255,.55)','txt3'=>'rgba(238,242,255,.25)','border'=>'rgba(99,102,241,.1)','is_light'=>false],
+    'Neon City'        => ['bg'=>'#080818','card'=>'#0d0d1a','nav'=>'#050510','hero_from'=>'#1a0533','hero_to'=>'#080818','acc'=>'#F0ABFC','acc2'=>'#818CF8','txt'=>'#fdf4ff','txt2'=>'rgba(253,244,255,.55)','txt3'=>'rgba(253,244,255,.25)','border'=>'rgba(240,171,252,.1)','is_light'=>false],
+
+    // ── ENTERPRISE ──
+    'Enterprise X'     => ['bg'=>'#020812','card'=>'#050e1c','nav'=>'#01050d','hero_from'=>'#0a1a2e','hero_to'=>'#020812','acc'=>'#2563EB','acc2'=>'#60A5FA','txt'=>'#eff6ff','txt2'=>'rgba(239,246,255,.55)','txt3'=>'rgba(239,246,255,.25)','border'=>'rgba(37,99,235,.1)','is_light'=>false],
 ];
 
 $t = $themeMap[$storeTheme] ?? $themeMap['Luxe Dark'];
