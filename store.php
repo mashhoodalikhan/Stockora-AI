@@ -791,7 +791,22 @@ a { text-decoration: none; color: inherit; }
   transition: all .15s;
 }
 .p-qty-btn:hover { background: color-mix(in srgb,var(--acc) 22%,transparent); border-color: var(--border2); color: var(--acc); }
+.p-qty-btn:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
 .p-qty-num { font-size: .85rem; font-weight: 900; min-width: 20px; text-align: center; color: <?= $isLight ? '#0f172a' : '#fff' ?>; }
+
+/* ── Stock limit badge on product card image ── */
+.stock-left-badge {
+  position: absolute; bottom: .4rem; left: .4rem;
+  background: rgba(245,158,11,.92); color: #fff;
+  font-size: .6rem; font-weight: 800; padding: .15rem .45rem;
+  border-radius: 6px; letter-spacing: .3px;
+  pointer-events: none;
+}
+/* ── Stock warning in cart item row ── */
+.ci-stock-warn {
+  font-size: .65rem; color: #f59e0b; font-weight: 700;
+  margin-top: .15rem; display: block;
+}
 
 /* Empty grid state */
 .grid-empty { grid-column: 1/-1; text-align: center; padding: 4rem 1rem; color: var(--txt2); }
@@ -1424,6 +1439,7 @@ if ($storeAnnOn && $storeAnn): ?>
         data-cat="<?= htmlspecialchars($p['cat_name']??'') ?>"
         data-desc="<?= htmlspecialchars($p['description']??'') ?>"
         data-unit="<?= htmlspecialchars($p['unit']??'pcs') ?>"
+        data-stock="<?= (int)$p['stock_quantity'] ?>"
         onclick="openPDPFromEl(this)">
         <div class="feat-card-img">
           <?php if ($pImg): ?>
@@ -1508,6 +1524,7 @@ if ($storeAnnOn && $storeAnn): ?>
         data-cat-name2="<?= htmlspecialchars($p['cat_name']??'') ?>"
         data-desc="<?= htmlspecialchars($p['description']??'') ?>"
         data-unit="<?= htmlspecialchars($p['unit']??'pcs') ?>"
+        data-stock="<?= (int)$p['stock_quantity'] ?>"
         onclick="openPDPFromEl(this)"
       >
         <div class="p-card-img">
@@ -1809,6 +1826,16 @@ var _pdpPrice = 0;
 var _pdpName  = '';
 var _pdpImg   = null;
 
+/* ── Stock map: id → available quantity ── */
+var STOCKS = {};
+(function(){
+  document.querySelectorAll('[data-id][data-stock]').forEach(function(el){
+    var id = parseInt(el.dataset.id);
+    var st = parseInt(el.dataset.stock) || 0;
+    if (!STOCKS[id] || STOCKS[id] < st) STOCKS[id] = st;
+  });
+})();
+
 /* ─── dataset helpers — safe alternative to onclick with json_encode ─── */
 function openPDPFromEl(el) {
   var d = el.dataset;
@@ -1875,6 +1902,44 @@ function openPDP(id, name, price, img, cat, desc, unit) {
     document.getElementById('pdpAddBtn').innerHTML = '<i class="bi bi-bag-plus-fill"></i> Add to Cart';
   }
 
+  /* stock badge in PDP */
+  var stock   = getStock(_pdpId);
+  var already = CART[_pdpId] ? CART[_pdpId].qty : 0;
+  var remaining = stock - already;
+  var oldHint = document.getElementById('pdpStockHint');
+  if (oldHint) oldHint.remove();
+  /* show low stock warning if ≤ 10 left */
+  if (stock <= 10 && stock > 0) {
+    var hint = document.createElement('div');
+    hint.id = 'pdpStockHint';
+    hint.style.cssText = 'font-size:.75rem;font-weight:700;margin-top:.4rem;text-align:center;padding:.25rem .6rem;border-radius:8px;';
+    if (remaining <= 0) {
+      hint.style.color = '#ef4444';
+      hint.style.background = 'rgba(239,68,68,.12)';
+      hint.textContent = '✗ Cart full — max stock reached';
+      document.getElementById('pdpAddBtn').disabled = true;
+      document.getElementById('pdpAddBtn').style.opacity = '0.45';
+    } else {
+      hint.style.color = '#f59e0b';
+      hint.style.background = 'rgba(245,158,11,.12)';
+      hint.textContent = '⚠ صرف ' + remaining + ' باقی ہے';
+      document.getElementById('pdpAddBtn').disabled = false;
+      document.getElementById('pdpAddBtn').style.opacity = '';
+    }
+    document.getElementById('pdpQtyNum').parentNode.insertAdjacentElement('afterend', hint);
+  } else if (remaining <= 0) {
+    document.getElementById('pdpAddBtn').disabled = true;
+    document.getElementById('pdpAddBtn').style.opacity = '0.45';
+    var hint2 = document.createElement('div');
+    hint2.id = 'pdpStockHint';
+    hint2.style.cssText = 'font-size:.75rem;color:#ef4444;font-weight:700;margin-top:.4rem;text-align:center;background:rgba(239,68,68,.12);padding:.25rem .6rem;border-radius:8px;';
+    hint2.textContent = '✗ Cart full — max stock reached';
+    document.getElementById('pdpQtyNum').parentNode.insertAdjacentElement('afterend', hint2);
+  } else {
+    document.getElementById('pdpAddBtn').disabled = false;
+    document.getElementById('pdpAddBtn').style.opacity = '';
+  }
+
   document.getElementById('pdpOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -1883,26 +1948,103 @@ function closePDP() {
   document.body.style.overflow = '';
 }
 function pdpQtyChange(delta) {
-  _pdpQty = Math.max(1, _pdpQty + delta);
+  var stock   = getStock(_pdpId);
+  var already = CART[_pdpId] ? CART[_pdpId].qty : 0;
+  var newQty  = _pdpQty + delta;
+
+  if (delta > 0 && (_pdpQty + already) >= stock) {
+    stockWarn(_pdpName, stock - already > 0 ? stock - already : stock);
+    return;
+  }
+  _pdpQty = Math.max(1, Math.min(newQty, stock));
   document.getElementById('pdpQtyNum').textContent = _pdpQty;
+
+  /* show stock remaining hint */
+  var already2 = CART[_pdpId] ? CART[_pdpId].qty : 0;
+  var remaining = stock - already2;
+  var hint = document.getElementById('pdpStockHint');
+  if (_pdpQty >= remaining && remaining > 0) {
+    if (!hint) {
+      hint = document.createElement('div');
+      hint.id = 'pdpStockHint';
+      hint.style.cssText = 'font-size:.75rem;color:#f59e0b;font-weight:600;margin-top:.3rem;text-align:center;';
+      document.getElementById('pdpQtyNum').parentNode.insertAdjacentElement('afterend', hint);
+    }
+    hint.textContent = 'صرف ' + remaining + ' باقی ہے';
+  } else if (hint) {
+    hint.remove();
+  }
+
   document.getElementById('pdpAddBtn').innerHTML = _pdpQty > 1
     ? '<i class="bi bi-bag-plus-fill"></i> Add ' + _pdpQty + ' to Cart'
     : '<i class="bi bi-bag-plus-fill"></i> Add to Cart';
 }
 function pdpAddToCart() {
   if (!_pdpId) return;
+  var stock   = getStock(_pdpId);
+  var already = CART[_pdpId] ? CART[_pdpId].qty : 0;
+  if (already >= stock) {
+    stockWarn(_pdpName, stock);
+    return;
+  }
   addToCart(_pdpId, _pdpName, _pdpPrice, _pdpImg, _pdpQty);
   closePDP();
 }
 
 /* ════ CART LOGIC ════ */
+
+/* helper: max stock for a product id */
+function getStock(id) {
+  return STOCKS[id] !== undefined ? STOCKS[id] : 9999;
+}
+
+/* helper: show stock-limit error toast */
+function stockWarn(name, max) {
+  toast('⚠ صرف ' + max + ' ' + (name ? '"'+name+'"' : '') + ' available hai cart mein!', 'warn');
+}
+
+/* helper: update the + button / qty display on product card */
+function updateCardStockUI(id) {
+  var stock = getStock(id);
+  var inCart = CART[id] ? CART[id].qty : 0;
+  var card = document.getElementById('pcard-'+id);
+  if (!card) return;
+  var incBtn = card.querySelector('.p-qty-btn:last-child');
+  if (incBtn) {
+    incBtn.disabled = (inCart >= stock);
+    incBtn.style.opacity = (inCart >= stock) ? '0.35' : '';
+    incBtn.title = (inCart >= stock) ? 'Stock limit reached' : '';
+  }
+  /* show stock badge if near limit */
+  var badge = card.querySelector('.stock-left-badge');
+  if (inCart > 0 && inCart >= stock) {
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.className = 'stock-left-badge';
+      card.querySelector('.p-card-img').appendChild(badge);
+    }
+    badge.textContent = 'Max: ' + stock;
+  } else if (badge) {
+    badge.remove();
+  }
+}
+
 function addToCart(id, name, price, img, qty) {
   id  = parseInt(id);
   qty = parseInt(qty) || 1;
+  var stock   = getStock(id);
+  var already = CART[id] ? CART[id].qty : 0;
+
+  if (already >= stock) {
+    stockWarn(name, stock);
+    return;
+  }
+  /* clamp qty to remaining stock */
+  var canAdd = Math.min(qty, stock - already);
   if (!CART[id]) {
-    CART[id] = {id:id, name:name, price:parseFloat(price), qty:qty, img:img||null};
+    CART[id] = {id:id, name:name, price:parseFloat(price), qty:canAdd, img:img||null};
   } else {
-    CART[id].qty += qty;
+    CART[id].qty += canAdd;
   }
   var card = document.getElementById('pcard-'+id);
   if (card) {
@@ -1910,9 +2052,14 @@ function addToCart(id, name, price, img, qty) {
     var qn = document.getElementById('qnum-'+id);
     if (qn) qn.textContent = CART[id].qty;
   }
+  updateCardStockUI(id);
   updateCartUI();
-  toast('✓ Added: '+name, 'success');
-  // Briefly flash cart button
+  if (canAdd < qty) {
+    toast('⚠ صرف ' + canAdd + ' add hua — stock limit: ' + stock, 'warn');
+  } else {
+    toast('✓ Added: '+name, 'success');
+  }
+  /* Briefly flash cart button */
   var cb = document.getElementById('cartNavBtn');
   if (cb) { cb.style.transform='scale(1.2)'; setTimeout(function(){ cb.style.transform=''; },200); }
 }
@@ -1920,7 +2067,15 @@ function addToCart(id, name, price, img, qty) {
 function chQty(id, delta) {
   id = parseInt(id);
   if (!CART[id]) return;
-  CART[id].qty = Math.max(0, CART[id].qty + delta);
+  var stock   = getStock(id);
+  var newQty  = CART[id].qty + delta;
+
+  if (delta > 0 && CART[id].qty >= stock) {
+    stockWarn(CART[id].name, stock);
+    return;
+  }
+  newQty = Math.max(0, Math.min(newQty, stock));
+  CART[id].qty = newQty;
   if (CART[id].qty === 0) {
     delete CART[id];
     var card = document.getElementById('pcard-'+id);
@@ -1929,19 +2084,36 @@ function chQty(id, delta) {
     var qn = document.getElementById('qnum-'+id);
     if (qn) qn.textContent = CART[id].qty;
   }
+  updateCardStockUI(id);
   updateCartUI();
 }
 
-function cartInc(id) { id=parseInt(id); if(CART[id]){CART[id].qty++;renderCartItems();updateCartUI();} }
-function cartDec(id) {
-  id=parseInt(id); if(!CART[id]) return;
-  CART[id].qty--;
-  if(CART[id].qty<=0) {
-    delete CART[id];
-    var card=document.getElementById('pcard-'+id);
-    if(card){card.classList.remove('in-cart'); var qn=document.getElementById('qnum-'+id); if(qn) qn.textContent=1;}
+function cartInc(id) {
+  id = parseInt(id);
+  if (!CART[id]) return;
+  var stock = getStock(id);
+  if (CART[id].qty >= stock) {
+    stockWarn(CART[id].name, stock);
+    return;
   }
-  renderCartItems(); updateCartUI();
+  CART[id].qty++;
+  updateCardStockUI(id);
+  renderCartItems();
+  updateCartUI();
+}
+
+function cartDec(id) {
+  id = parseInt(id);
+  if (!CART[id]) return;
+  CART[id].qty--;
+  if (CART[id].qty <= 0) {
+    delete CART[id];
+    var card = document.getElementById('pcard-'+id);
+    if (card) { card.classList.remove('in-cart'); var qn=document.getElementById('qnum-'+id); if(qn) qn.textContent=1; }
+  }
+  updateCardStockUI(id);
+  renderCartItems();
+  updateCartUI();
 }
 
 function updateCartUI() {
@@ -1999,20 +2171,26 @@ function renderCartItems() {
   var items = Object.values(CART);
   if (!items.length) return;
   el.innerHTML = items.map(function(i) {
-    var imgHtml = i.img
+    var stock    = getStock(i.id);
+    var atMax    = i.qty >= stock;
+    var imgHtml  = i.img
       ? '<img src="'+escHtml(i.img)+'" alt="'+escHtml(i.name)+'">'
       : '<span class="ci-img-ph">🛒</span>';
+    var stockWarnHtml = atMax
+      ? '<span class="ci-stock-warn">⚠ Max stock reached ('+stock+')</span>'
+      : '';
     return '<div class="ci">'+
       '<div class="ci-img">'+imgHtml+'</div>'+
       '<div class="ci-info">'+
         '<div class="ci-name">'+escHtml(i.name)+'</div>'+
         '<div class="ci-unit-price">'+CURRENCY+' '+Math.round(i.price).toLocaleString()+' each</div>'+
+        stockWarnHtml+
         '<div class="ci-price">'+CURRENCY+' '+Math.round(i.price*i.qty).toLocaleString()+'</div>'+
       '</div>'+
       '<div class="ci-qty">'+
         '<button class="ci-btn" onclick="cartDec('+i.id+')" aria-label="Remove one">−</button>'+
         '<span class="ci-n">'+i.qty+'</span>'+
-        '<button class="ci-btn" onclick="cartInc('+i.id+')" aria-label="Add one">+</button>'+
+        '<button class="ci-btn'+(atMax?' ci-btn-disabled':'')+'" onclick="cartInc('+i.id+')" aria-label="Add one"'+(atMax?' disabled style="opacity:.35;cursor:not-allowed"':'')+'>+</button>'+
       '</div>'+
     '</div>';
   }).join('');
