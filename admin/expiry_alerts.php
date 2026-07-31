@@ -113,7 +113,7 @@ adminHeader('Expiry Alerts', 'expiry_alerts');
                     </td>
                     <td>
                         <div class="d-flex gap-1">
-                            <a href="/admin/subscriptions.php?shop_id=<?= $s['id'] ?>" class="btn btn-sm btn-success" style="font-size:0.75rem;padding:0.2rem 0.6rem;">
+                            <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $s['id'] ?>" class="btn btn-sm btn-success" style="font-size:0.75rem;padding:0.2rem 0.6rem;">
                                 <i class="bi bi-calendar-plus me-1"></i>Renew
                             </a>
                             <?php if ($s['phone']): ?>
@@ -155,7 +155,7 @@ adminHeader('Expiry Alerts', 'expiry_alerts');
                         <span class="badge bg-warning text-dark"><?= $s['days_left'] ?> days</span>
                     </td>
                     <td>
-                        <a href="/admin/subscriptions.php?shop_id=<?= $s['id'] ?>" class="btn btn-sm btn-outline-success" style="font-size:0.75rem;padding:0.2rem 0.6rem;">
+                        <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $s['id'] ?>" class="btn btn-sm btn-outline-success" style="font-size:0.75rem;padding:0.2rem 0.6rem;">
                             <i class="bi bi-calendar-plus me-1"></i>Renew
                         </a>
                     </td>
@@ -188,7 +188,7 @@ adminHeader('Expiry Alerts', 'expiry_alerts');
                     <td><span class="badge bg-danger"><?= $s['days_expired'] ?> days ago</span></td>
                     <td><?= htmlspecialchars($s['plan_name']) ?></td>
                     <td>
-                        <a href="/admin/subscriptions.php?shop_id=<?= $s['id'] ?>" class="btn btn-sm btn-danger" style="font-size:0.75rem;padding:0.2rem 0.6rem;">
+                        <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $s['id'] ?>" class="btn btn-sm btn-danger" style="font-size:0.75rem;padding:0.2rem 0.6rem;">
                             <i class="bi bi-arrow-repeat me-1"></i>Renew Now
                         </a>
                     </td>

@@ -234,12 +234,12 @@ adminHeader('Subscriptions', 'subscriptions');
             <i class="bi bi-list me-2"></i>Subscription History
             <?php if ($selectedShop): ?>
             – <strong><?= htmlspecialchars($selectedShop['name']) ?></strong>
-            <a href="subscriptions.php" class="btn btn-xs btn-outline-secondary ms-2"
+            <a href="<?= BASE_URL ?>subscriptions.php" class="btn btn-xs btn-outline-secondary ms-2"
                style="padding:0.15rem 0.4rem;font-size:0.75rem;">× Clear</a>
             <?php endif; ?>
         </span>
         <select class="form-select form-select-sm w-auto"
-                onchange="window.location='/admin/subscriptions.php?shop_id='+this.value">
+                onchange="window.location='<?= BASE_URL ?>/admin/subscriptions.php?shop_id='+this.value">
             <option value="">All Shops</option>
             <?php foreach ($shops as $sh): ?>
             <option value="<?= $sh['id'] ?>" <?= $filterShopId==$sh['id']?'selected':'' ?>>
@@ -281,7 +281,7 @@ adminHeader('Subscriptions', 'subscriptions');
                 <tr class="<?= $rowClass ?>">
                     <td><?= $i+1 ?></td>
                     <td>
-                        <a href="?shop_id=<?= $sub['shop_id'] ?>" class="fw-semibold text-decoration-none">
+                        <a href="<?= BASE_URL ?>?shop_id=<?= $sub['shop_id'] ?>" class="fw-semibold text-decoration-none">
                             <?= htmlspecialchars($sub['shop_name']) ?>
                         </a>
                         <?php if ($sub['shop_status']==='suspended'): ?>
@@ -345,7 +345,8 @@ adminHeader('Subscriptions', 'subscriptions');
                                   onsubmit="return confirm('⚠️ Permanently DELETE this subscription and its payment record?\n\nThis cannot be undone!')">
                                 <input type="hidden" name="action"  value="delete_sub">
                                 <input type="hidden" name="sub_id"  value="<?= $sub['id'] ?>">
-                                <button type="submit" class="btn btn-xs btn-danger"
+                                <button type="button" class="btn btn-xs btn-danger"
+                                        onclick="confirmDeleteSubscription(<?= (int)$sub['id'] ?>)"
                                         style="padding:0.2rem 0.5rem;font-size:0.72rem;"
                                         title="Delete permanently">
                                     <i class="bi bi-trash3"></i>
@@ -360,6 +361,30 @@ adminHeader('Subscriptions', 'subscriptions');
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Delete Subscription Confirmation Modal -->
+<div class="modal fade" id="deleteSubscriptionModal" tabindex="-1" aria-labelledby="deleteSubscriptionModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title text-danger" id="deleteSubscriptionModalTitle"><i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Subscription?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <p class="mb-1">This will permanently delete the subscription and its linked payment record.</p>
+                <p class="text-danger fw-semibold mb-0">This action cannot be undone.</p>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="action" value="delete_sub">
+                <input type="hidden" name="sub_id" id="deleteSubscriptionId">
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1"></i>Yes, Delete</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -456,6 +481,11 @@ adminHeader('Subscriptions', 'subscriptions');
 
 <script>
 const PRICE_PER_MONTH = <?= SUBSCRIPTION_PRICE ?>;
+
+function confirmDeleteSubscription(subscriptionId) {
+    document.getElementById('deleteSubscriptionId').value = subscriptionId;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteSubscriptionModal')).show();
+}
 
 function showAddSubModal(shopId = null, shopName = null, isExpired = false) {
     // Reset double-submit guard each time modal is opened

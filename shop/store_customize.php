@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/functions.php';
 requireShop();
+requirePremiumFeature((int)$_SESSION['shop_id'], 'Commerce Cloud');
 require_once '../includes/shop_layout.php';
 $shopId    = (int)$_SESSION['shop_id'];
 $shopName  = $_SESSION['shop_name'] ?? 'My Shop';
@@ -14,8 +15,7 @@ $db = getDB();
 $slugRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND setting_key='store_slug' LIMIT 1");
 $slugRow->execute([$shopId]);
 $slug = $slugRow->fetchColumn() ?: '';
-$host = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']==='on' ? 'https' : 'http').'://'.$_SERVER['HTTP_HOST'];
-$previewUrl = $host.'/store.php?s='.urlencode($slug);
+$previewUrl = BASE_URL . '/store.php?s=' . urlencode($slug);
 
 /* ══════════════════════════════════════════════════════
    LOAD ALL SETTINGS
@@ -448,7 +448,7 @@ shopHeader($pageTitle, 'store_customize');
 
     <!-- Top bar -->
     <div class="cz-topbar">
-      <a href="/shop/commerce_cloud.php" class="cz-back-link" title="Back"><i class="bi bi-arrow-left"></i></a>
+      <a href="<?= BASE_URL ?>/shop/commerce_cloud.php" class="cz-back-link" title="Back"><i class="bi bi-arrow-left"></i></a>
       <span class="cz-brand">Store <span>Customizer</span></span>
       <a href="<?= htmlspecialchars($previewUrl) ?>" target="_blank" class="cz-preview-open">
         <i class="bi bi-box-arrow-up-right"></i> Live
@@ -511,7 +511,7 @@ shopHeader($pageTitle, 'store_customize');
             <?php endforeach; ?>
           </div>
           <input type="hidden" id="f_theme" value="<?= htmlspecialchars($curTheme) ?>">
-          <a href="/shop/theme_marketplace.php" style="display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.7rem;padding:.5rem;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.18);border-radius:9px;color:#818cf8;text-decoration:none;font-size:.74rem;font-weight:700;transition:all .18s" onmouseover="this.style.background='rgba(99,102,241,.15)'" onmouseout="this.style.background='rgba(99,102,241,.08)'">
+          <a href="<?= BASE_URL ?>/shop/theme_marketplace.php" style="display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.7rem;padding:.5rem;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.18);border-radius:9px;color:#818cf8;text-decoration:none;font-size:.74rem;font-weight:700;transition:all .18s" onmouseover="this.style.background='rgba(99,102,241,.15)'" onmouseout="this.style.background='rgba(99,102,241,.08)'">
             <i class="bi bi-grid-1x2-fill"></i> Browse All 20 Themes →
           </a>
         </div>
@@ -865,7 +865,10 @@ shopHeader($pageTitle, 'store_customize');
             ?>
             <div class="sec-item <?= !$isEnabled?'sec-disabled':'' ?>"
                  data-id="<?= $sec['id'] ?>"
-                 data-enabled="<?= $isEnabled?'1':'0' ?>">
+                 data-enabled="<?= $isEnabled?'1':'0' ?>"
+                 data-bg="<?= htmlspecialchars($sec['bg'] ?? '') ?>"
+                 data-padding="<?= htmlspecialchars($sec['padding'] ?? '') ?>"
+                 data-animation="<?= htmlspecialchars($sec['animation'] ?? '') ?>">
               <i class="bi bi-grip-vertical sec-drag-handle"></i>
               <div class="sec-icon"><i class="bi <?= htmlspecialchars($sec['icon']??'bi-layout-text-window') ?>"></i></div>
               <div class="sec-info">
@@ -1075,7 +1078,7 @@ shopHeader($pageTitle, 'store_customize');
       </div>
       <div class="cz-url-bar">
         <i class="bi bi-lock-fill" style="color:#34d399;font-size:.65rem;flex-shrink:0"></i>
-        <span id="czUrlText"><?= htmlspecialchars($host.'/store.php?s='.urlencode($slug)) ?></span>
+        <span id="czUrlText"><?= htmlspecialchars($previewUrl) ?></span>
       </div>
       <div style="display:flex;gap:.35rem">
         <button onclick="czReloadPreview()" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:7px;color:rgba(255,255,255,.4);padding:.3rem .5rem;cursor:pointer;font-size:.78rem;transition:all .18s" title="Refresh preview" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.4)'">
@@ -1363,6 +1366,7 @@ function secToggle(btn) {
   var statusEl = item.querySelector('.sec-status');
   if (statusEl) statusEl.textContent = newState ? '✓ Visible' : '— Hidden';
   CZ.dirty = true;
+  saveSections(true);
 }
 
 function secRemove(btn) {
@@ -1374,7 +1378,7 @@ function secRemove(btn) {
   CZ.dirty = true;
 }
 
-function saveSections() {
+function saveSections(silent) {
   var items = document.querySelectorAll('#secSortable .sec-item');
   var data = [];
   items.forEach(function(item) {
@@ -1382,7 +1386,10 @@ function saveSections() {
       id:      item.dataset.id,
       label:   item.querySelector('.sec-name').textContent,
       icon:    (item.querySelector('.sec-icon i') || {}).className || '',
-      enabled: item.dataset.enabled === '1'
+      enabled: item.dataset.enabled === '1',
+      bg:      item.dataset.bg || '',
+      padding: item.dataset.padding || '',
+      animation: item.dataset.animation || ''
     });
   });
 
@@ -1396,7 +1403,11 @@ function saveSections() {
   })
   .then(function(r){ return r.json(); })
   .then(function(d) {
-    if (d.success) { czToast('✓ Section order saved', '#34D399'); CZ.dirty = false; }
+    if (d.success) {
+      if (!silent) czToast('✓ Section order saved', '#34D399');
+      CZ.dirty = false;
+      czReloadPreview();
+    }
     else           { czToast('Could not save sections', '#ef4444'); }
   });
 }

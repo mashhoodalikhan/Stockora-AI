@@ -124,7 +124,7 @@ adminHeader('Export Data', 'shops_export');
                 <h5 class="fw-bold">Shops Directory</h5>
                 <p class="text-muted small mb-3">All shop details including owner info, subscription status, GMV, and revenue paid</p>
                 <div class="text-muted small mb-3"><strong><?= $totalShops ?></strong> records</div>
-                <a href="?export=shops" class="btn btn-primary w-100">
+                <a href="<?= BASE_URL ?>?export=shops" class="btn btn-primary w-100">
                     <i class="bi bi-download me-2"></i>Download Shops CSV
                 </a>
             </div>
@@ -139,7 +139,7 @@ adminHeader('Export Data', 'shops_export');
                 <h5 class="fw-bold">Payment History</h5>
                 <p class="text-muted small mb-3">Complete payment transactions with shop names, methods, references, and dates</p>
                 <div class="text-muted small mb-3"><strong><?= (int)$db->query("SELECT COUNT(*) FROM payments")->fetchColumn() ?></strong> records</div>
-                <a href="?export=payments" class="btn btn-success w-100">
+                <a href="<?= BASE_URL ?>?export=payments" class="btn btn-success w-100">
                     <i class="bi bi-download me-2"></i>Download Payments CSV
                 </a>
             </div>
@@ -154,7 +154,7 @@ adminHeader('Export Data', 'shops_export');
                 <h5 class="fw-bold">Subscriptions</h5>
                 <p class="text-muted small mb-3">All subscription records with plans, dates, amounts, and current status</p>
                 <div class="text-muted small mb-3"><strong><?= $totalSubs ?></strong> records</div>
-                <a href="?export=subscriptions" class="btn btn-warning w-100">
+                <a href="<?= BASE_URL ?>?export=subscriptions" class="btn btn-warning w-100">
                     <i class="bi bi-download me-2"></i>Download Subscriptions CSV
                 </a>
             </div>
@@ -166,7 +166,7 @@ adminHeader('Export Data', 'shops_export');
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span><i class="bi bi-table me-2 text-primary"></i>Shops Preview</span>
-        <a href="?export=shops" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>Export Full CSV</a>
+        <a href="<?= BASE_URL ?>?export=shops" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>Export Full CSV</a>
     </div>
     <div class="table-responsive">
         <table class="table table-sm">

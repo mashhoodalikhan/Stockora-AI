@@ -18,7 +18,9 @@ function adminHeader(string $pageTitle = 'Dashboard', string $activePage = ''): 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="/assets/css/style.css" rel="stylesheet">
+<link href="<?= BASE_URL ?>/assets/css/style.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>var BASE_URL = '<?= BASE_URL ?>';</script>
 <style>
 /* ══════════════════════════════════════════
    ADMIN PANEL — DEEP PURPLE DARK THEME v2.0
@@ -352,36 +354,42 @@ hr { border-color: rgba(167,139,250,.15) !important; opacity: 1 !important; }
 
 <!-- ════════════ SIDEBAR ════════════ -->
 <nav class="sidebar" id="sidebar">
+  <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">
+    <i class="bi bi-x-lg"></i>
+  </button>
 
-  <a href="/admin/index.php" class="sidebar-logo">
+  <a href="<?= BASE_URL ?>/admin/index.php" class="sidebar-logo">
     <div class="sidebar-logo-icon"><i class="bi bi-shield-check"></i></div>
     <div class="sidebar-logo-text">Stockora <span style="background:linear-gradient(135deg,#7C3AED,#06B6D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:900;">AI</span><small>Super Admin Panel</small></div>
   </a>
 
   <div class="sidebar-nav">
 
-    <div class="nav-section-label">Overview</div>
-    <a href="/admin/index.php" class="nav-item-link <?= $activePage==='dashboard'?'active':'' ?>">
+<div class="nav-section-label">Overview</div>
+    <a href="<?= BASE_URL ?>/admin/index.php" class="nav-item-link <?= $activePage==='dashboard'?'active':'' ?>">
       <i class="bi bi-speedometer2 nav-icon"></i>Dashboard
     </a>
-    <a href="/admin/shops.php" class="nav-item-link <?= $activePage==='shops'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/shops.php" class="nav-item-link <?= $activePage==='shops'?'active':'' ?>">
       <i class="bi bi-shop nav-icon"></i>Manage Shops
     </a>
 
     <div class="nav-section-label">Billing</div>
-    <a href="/admin/subscriptions.php" class="nav-item-link <?= $activePage==='subscriptions'?'active':'' ?>" style="position:relative;">
+    <a href="<?= BASE_URL ?>/admin/subscriptions.php" class="nav-item-link <?= $activePage==='subscriptions'?'active':'' ?>" style="position:relative;">
       <i class="bi bi-calendar-check nav-icon"></i>Subscriptions
       <?php if ($expiringSoon > 0): ?>
       <span class="nav-badge" style="background:#ff9f43;"><?= $expiringSoon ?></span>
       <?php endif; ?>
     </a>
-    <a href="/admin/payments.php" class="nav-item-link <?= $activePage==='payments'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/plans.php" class="nav-item-link <?= $activePage==='plans'?'active':'' ?>">
+      <i class="bi bi-tags nav-icon"></i>Plans Management
+    </a>
+    <a href="<?= BASE_URL ?>/admin/payments.php" class="nav-item-link <?= $activePage==='payments'?'active':'' ?>">
       <i class="bi bi-cash-coin nav-icon"></i>Payments
     </a>
-    <a href="/admin/subscription_calendar.php" class="nav-item-link <?= $activePage==='sub_calendar'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/subscription_calendar.php" class="nav-item-link <?= $activePage==='sub_calendar'?'active':'' ?>">
       <i class="bi bi-calendar3 nav-icon"></i>Sub Calendar
     </a>
-    <a href="/admin/expiry_alerts.php" class="nav-item-link <?= $activePage==='expiry_alerts'?'active':'' ?>" style="position:relative;">
+    <a href="<?= BASE_URL ?>/admin/expiry_alerts.php" class="nav-item-link <?= $activePage==='expiry_alerts'?'active':'' ?>" style="position:relative;">
       <i class="bi bi-bell-fill nav-icon"></i>Expiry Alerts
       <?php if ($expiringSoon > 0): ?>
       <span class="nav-badge" style="background:#ea5455;"><?= $expiringSoon ?></span>
@@ -389,38 +397,44 @@ hr { border-color: rgba(167,139,250,.15) !important; opacity: 1 !important; }
     </a>
 
     <div class="nav-section-label">Analytics</div>
-    <a href="/admin/analytics.php" class="nav-item-link <?= $activePage==='analytics'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/analytics.php" class="nav-item-link <?= $activePage==='analytics'?'active':'' ?>">
       <i class="bi bi-graph-up-arrow nav-icon"></i>Platform Analytics
     </a>
-    <a href="/admin/revenue.php" class="nav-item-link <?= $activePage==='revenue'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/revenue.php" class="nav-item-link <?= $activePage==='revenue'?'active':'' ?>">
       <i class="bi bi-bar-chart-line nav-icon"></i>Revenue Reports
     </a>
-    <a href="/admin/top_shops.php" class="nav-item-link <?= $activePage==='top_shops'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/top_shops.php" class="nav-item-link <?= $activePage==='top_shops'?'active':'' ?>">
       <i class="bi bi-trophy nav-icon"></i>Top Shops
+    </a>
+    <a href="<?= BASE_URL ?>/admin/feature_usage.php" class="nav-item-link <?= $activePage==='feature_usage'?'active':'' ?>">
+      <i class="bi bi-bar-chart-line-fill nav-icon"></i>Feature Usage
+    </a>
+    <a href="<?= BASE_URL ?>/admin/platform_health.php" class="nav-item-link <?= $activePage==='platform_health'?'active':'' ?>">
+      <i class="bi bi-heart-pulse-fill nav-icon"></i>Platform Health
     </a>
 
     <div class="nav-section-label">Tools</div>
-    <a href="/admin/announcements.php" class="nav-item-link <?= $activePage==='announcements'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/announcements.php" class="nav-item-link <?= $activePage==='announcements'?'active':'' ?>">
       <i class="bi bi-megaphone nav-icon"></i>Announcements
       <?php if ($pendingAnnouncements > 0): ?>
       <span class="nav-badge" style="background:#28c76f;"><?= $pendingAnnouncements ?></span>
       <?php endif; ?>
     </a>
-    <a href="/admin/invoice_generator.php" class="nav-item-link <?= $activePage==='invoice_gen'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/invoice_generator.php" class="nav-item-link <?= $activePage==='invoice_gen'?'active':'' ?>">
       <i class="bi bi-receipt-cutoff nav-icon"></i>Invoice Generator
     </a>
-    <a href="/admin/activity_log.php" class="nav-item-link <?= $activePage==='activity_log'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/activity_log.php" class="nav-item-link <?= $activePage==='activity_log'?'active':'' ?>">
       <i class="bi bi-activity nav-icon"></i>Activity Log
     </a>
-    <a href="/admin/shops_export.php" class="nav-item-link <?= $activePage==='shops_export'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/shops_export.php" class="nav-item-link <?= $activePage==='shops_export'?'active':'' ?>">
       <i class="bi bi-download nav-icon"></i>Export Data
     </a>
 
     <div class="nav-section-label">System</div>
-    <a href="/admin/settings.php" class="nav-item-link <?= $activePage==='settings'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/admin/settings.php" class="nav-item-link <?= $activePage==='settings'?'active':'' ?>">
       <i class="bi bi-gear nav-icon"></i>Settings
     </a>
-    <a href="/logout.php" class="nav-item-link" style="color:rgba(234,84,85,.75)!important;">
+    <a href="<?= BASE_URL ?>/logout.php" class="nav-item-link" style="color:rgba(234,84,85,.75)!important;">
       <i class="bi bi-box-arrow-right nav-icon"></i>Logout
     </a>
 
@@ -456,7 +470,7 @@ hr { border-color: rgba(167,139,250,.15) !important; opacity: 1 !important; }
 
       <!-- Expiry alert bell -->
       <?php if ($expiringSoon > 0): ?>
-      <a href="/admin/expiry_alerts.php" class="topbar-btn" title="<?= $expiringSoon ?> expiring soon" style="position:relative;color:#ff9f43;">
+      <a href="<?= BASE_URL ?>/admin/expiry_alerts.php" class="topbar-btn" title="<?= $expiringSoon ?> expiring soon" style="position:relative;color:#ff9f43;">
         <i class="bi bi-bell-fill"></i>
         <span style="position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:8px;background:#ea5455;color:#fff;font-size:.52rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 2px;"><?= $expiringSoon ?></span>
       </a>
@@ -478,7 +492,7 @@ hr { border-color: rgba(167,139,250,.15) !important; opacity: 1 !important; }
       </div>
 
       <!-- Logout -->
-      <a href="/logout.php" class="topbar-btn" title="Logout" style="color:#ea5455;">
+      <a href="<?= BASE_URL ?>/logout.php" class="topbar-btn" title="Logout" style="color:#ea5455;">
         <i class="bi bi-box-arrow-right"></i>
       </a>
     </div>
@@ -493,17 +507,16 @@ hr { border-color: rgba(167,139,250,.15) !important; opacity: 1 !important; }
 
 <!-- ════════════ MOBILE BOTTOM NAV (Admin) ════════════ -->
 <nav class="mobile-bottom-nav" id="mobileBottomNav">
-  <a href="/admin/index.php"         id="mbn-dashboard">    <i class="bi bi-speedometer2"></i><span>Home</span></a>
-  <a href="/admin/shops.php"         id="mbn-shops">        <i class="bi bi-shop"></i><span>Shops</span></a>
-  <a href="/admin/subscriptions.php" id="mbn-subs">         <i class="bi bi-calendar-check"></i><span>Subs</span></a>
-  <a href="/admin/payments.php"      id="mbn-payments">     <i class="bi bi-cash-coin"></i><span>Payments</span></a>
-  <a href="#" onclick="toggleSidebar();return false;"        id="mbn-more">        <i class="bi bi-grid-3x3-gap"></i><span>More</span></a>
+  <a href="<?= BASE_URL ?>/admin/index.php"         id="mbn-dashboard">    <i class="bi bi-speedometer2"></i><span>Home</span></a>
+  <a href="<?= BASE_URL ?>/admin/shops.php"         id="mbn-shops">        <i class="bi bi-shop"></i><span>Shops</span></a>
+  <a href="<?= BASE_URL ?>/admin/subscriptions.php" id="mbn-subs">         <i class="bi bi-calendar-check"></i><span>Subs</span></a>
+  <a href="<?= BASE_URL ?>/admin/payments.php"      id="mbn-payments">     <i class="bi bi-cash-coin"></i><span>Payments</span></a>
+  <a href="#" onclick="toggleSidebar();return false;"  id="mbn-more">       <i class="bi bi-grid-3x3-gap"></i><span>More</span></a>
 </nav>
 
 </div><!-- /app-wrapper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/app.js?v=3"></script>
 <script>
 // Highlight active bottom nav item
 (function(){

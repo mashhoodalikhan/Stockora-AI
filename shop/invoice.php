@@ -5,7 +5,7 @@ requireShop();
 $shopId = (int)$_SESSION['shop_id'];
 $saleId = safeInt($_GET['id'] ?? 0);
 
-if (!$saleId) { header('Location: /shop/sales.php'); exit; }
+if (!$saleId) { header('Location: ' . BASE_URL . '/shop/sales.php'); exit; }
 
 $db = getDB();
 $shop = getCurrentShop();
@@ -14,13 +14,13 @@ $stmt = $db->prepare("SELECT * FROM sales WHERE id=? AND shop_id=?");
 $stmt->execute([$saleId, $shopId]);
 $sale = $stmt->fetch();
 
-if (!$sale) { header('Location: /shop/sales.php'); exit; }
+if (!$sale) { header('Location: ' . BASE_URL . '/shop/sales.php'); exit; }
 
 $stmt = $db->prepare("SELECT * FROM sale_items WHERE sale_id=?");
 $stmt->execute([$saleId]);
 $items = $stmt->fetchAll();
 
-$logoUrl = !empty($shop['logo']) ? '/assets/uploads/' . $shop['logo'] : null;
+$logoUrl = !empty($shop['logo']) ? BASE_URL . '/assets/uploads/' . $shop['logo'] : null;
 $thankYouMsg = getShopSetting($shopId, 'thank_you_msg', 'Thank you for your purchase!');
 $footerNote = getShopSetting($shopId, 'invoice_footer', 'Please visit again. Goods once sold will not be returned.');
 ?>
@@ -72,10 +72,10 @@ body { background: #f0f2f7; font-family: 'Segoe UI', sans-serif; }
 <body>
 
 <div class="actions-bar no-print">
-    <a href="/shop/sales.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    <a href="<?= BASE_URL ?>/shop/sales.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
     <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
     <button class="btn btn-success btn-sm" onclick="shareWhatsApp()"><i class="bi bi-whatsapp me-1"></i>WhatsApp</button>
-    <a href="/shop/pos.php" class="btn btn-outline-primary btn-sm ms-auto"><i class="bi bi-cart3 me-1"></i>New Sale</a>
+    <a href="<?= BASE_URL ?>/shop/pos.php" class="btn btn-outline-primary btn-sm ms-auto"><i class="bi bi-cart3 me-1"></i>New Sale</a>
 </div>
 
 <div class="invoice-page">

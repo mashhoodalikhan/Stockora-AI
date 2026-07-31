@@ -159,7 +159,7 @@ shopHeader('Z-Report (End of Day)', 'zreport');
                         <tr><td class="text-muted">Gross Sales</td><td class="fw-bold text-end"><?= formatCurrency($summary['gross_sales']) ?></td></tr>
                         <tr><td class="text-muted">Total Discounts</td><td class="fw-bold text-end text-danger">- <?= formatCurrency($summary['total_discounts']) ?></td></tr>
                         <tr><td class="text-muted">Tax Collected</td><td class="fw-bold text-end"><?= formatCurrency($summary['total_tax']) ?></td></tr>
-                        <tr class="table-light"><td class="fw-bold">Net Sales</td><td class="fw-bold text-end text-primary"><?= formatCurrency($summary['net_sales']) ?></td></tr>
+                        <tr class="table-info"><td class="fw-bold">Net Sales</td><td class="fw-bold text-end text-primary"><?= formatCurrency($summary['net_sales']) ?></td></tr>
                         <tr><td class="text-muted">Total Collected</td><td class="fw-bold text-end text-success"><?= formatCurrency($summary['total_collected']) ?></td></tr>
                         <tr><td class="text-muted">Avg Sale Value</td><td class="fw-bold text-end"><?= formatCurrency($summary['avg_sale_value']) ?></td></tr>
                         <tr><td class="text-muted">Cost of Goods</td><td class="fw-bold text-end text-danger">- <?= formatCurrency($summary['gross_sales'] - $profit) ?></td></tr>
@@ -246,7 +246,11 @@ shopHeader('Z-Report (End of Day)', 'zreport');
 
 <style>
 @media print {
+    /* The global receipt print rule hides the entire document except #printArea.
+       Z-Report prints its page content directly, so restore its visibility. */
+    body *, .app-wrapper, .main-content, .page-content { visibility: visible !important; }
     .no-print, nav.sidebar, .topbar, .sidebar-overlay { display: none !important; }
+    .mobile-bottom-nav { display: none !important; }
     .main-content { margin: 0 !important; }
     .page-content { padding: 0.5rem !important; }
 }

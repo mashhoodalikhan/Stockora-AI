@@ -14,7 +14,7 @@ $autopilotOn = getShopSetting($shopId, 'autopilot_mode', '0') === '1';
 if (isset($_GET['autopilot'])) {
     $newVal = $_GET['autopilot'] === '1' ? '1' : '0';
     setShopSetting($shopId, 'autopilot_mode', $newVal);
-    header('Location: /shop/index.php');
+    header('Location: ' . BASE_URL . '/shop/index.php');
     exit;
 }
 
@@ -212,23 +212,24 @@ shopHeader('Dashboard', 'dashboard');
 }
 .pe-card {
   border-radius:13px; padding:.8rem 1rem;
-  border:1px solid rgba(0,0,0,.07); background:#fff;
+  border:1px solid rgba(20,220,200,.14); background:#101e30;
   transition:transform .18s, box-shadow .18s;
 }
-.pe-card:hover { transform:translateY(-2px); box-shadow:0 6px 22px rgba(0,0,0,.09); }
+.pe-card:hover { transform:translateY(-2px); box-shadow:0 6px 22px rgba(0,0,0,.28),0 0 14px rgba(20,220,200,.08); }
 .pe-rank {
   width:30px; height:30px; border-radius:9px; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
   font-size:.78rem; font-weight:800; color:#fff;
 }
-.pe-score-bar { height:5px; border-radius:5px; background:#f0f2f8; margin-top:3px; overflow:hidden; }
+.pe-score-bar { height:5px; border-radius:5px; background:rgba(255,255,255,.1); margin-top:3px; overflow:hidden; }
 .pe-score-fill { height:100%; border-radius:5px; }
 .pe-tag { font-size:.6rem; font-weight:700; padding:.13rem .42rem; border-radius:10px; }
 .view-tab {
   padding:.32rem .85rem; border-radius:8px; font-size:.78rem;
-  font-weight:600; cursor:pointer; border:1.5px solid #dee2e6;
-  color:#6c757d; background:#fff; transition:all .18s;
+  font-weight:600; cursor:pointer; border:1.5px solid rgba(255,255,255,.14);
+  color:#8eb8c4; background:rgba(255,255,255,.06); transition:all .18s;
 }
+.view-tab:hover:not(.active) { color:#e8f4f4; background:rgba(20,220,200,.1); border-color:rgba(20,220,200,.3); }
 .view-tab.active { background:#6C63FF; color:#fff; border-color:#6C63FF; }
 .ribbon {
   position:absolute; top:7px; right:-5px;
@@ -297,7 +298,7 @@ shopHeader('Dashboard', 'dashboard');
     </div>
     <div class="d-flex align-items-center gap-2 flex-wrap">
         <!-- Autopilot Toggle -->
-        <a href="/shop/index.php?autopilot=<?= $autopilotOn ? '0' : '1' ?>"
+        <a href="<?= BASE_URL ?>/shop/index.php?autopilot=<?= $autopilotOn ? '0' : '1' ?>"
            class="ap-toggle-btn <?= $autopilotOn ? 'on' : 'off' ?>">
             <?php if ($autopilotOn): ?>
                 <span class="ap-dot"></span>
@@ -306,7 +307,7 @@ shopHeader('Dashboard', 'dashboard');
                 <i class="bi bi-cpu"></i> Autopilot OFF
             <?php endif; ?>
         </a>
-        <a href="/shop/pos.php" class="btn btn-primary">
+        <a href="<?= BASE_URL ?>/shop/pos.php" class="btn btn-primary">
             <i class="bi bi-cart3 me-1"></i>Open POS
         </a>
     </div>
@@ -344,7 +345,7 @@ shopHeader('Dashboard', 'dashboard');
             <div style="text-align:left;"><div style="font-size:.75rem;font-weight:700;color:#f0ecff;">AI Product Tester</div><div style="font-size:.67rem;color:#adb5bd;">Instant AI analysis</div></div>
         </div>
     </div>
-    <a href="/shop/index.php?autopilot=1"
+    <a href="<?= BASE_URL ?>/shop/index.php?autopilot=1"
        class="ap-toggle-btn on" style="display:inline-flex;text-decoration:none;padding:.6rem 1.6rem;font-size:.88rem;">
         <span class="ap-dot"></span>
         <i class="bi bi-cpu-fill"></i> Turn On Autopilot
@@ -529,7 +530,7 @@ shopHeader('Dashboard', 'dashboard');
                             <div style="color:rgba(255,255,255,.4);font-size:.72rem;">6 powerful AI tools — product test, price, demand & more</div>
                         </div>
                     </div>
-                    <a href="/shop/ai_lab.php"
+                    <a href="<?= BASE_URL ?>/shop/ai_lab.php"
                        style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);border:none;border-radius:10px;
                               color:#fff;padding:.45rem 1.1rem;font-size:.78rem;font-weight:700;
                               text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;
@@ -552,7 +553,7 @@ shopHeader('Dashboard', 'dashboard');
                     ];
                     foreach ($aiFeatures as $f): ?>
                     <div class="col-6">
-                        <a href="/shop/ai_lab.php" style="text-decoration:none;">
+                        <a href="<?= BASE_URL ?>/shop/ai_lab.php" style="text-decoration:none;">
                             <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
                                         border-radius:12px;padding:.65rem .85rem;display:flex;align-items:center;
                                         gap:.65rem;transition:all .2s;cursor:pointer;"
@@ -590,7 +591,7 @@ shopHeader('Dashboard', 'dashboard');
                                 <i class="bi bi-box-seam me-1" style="color:#6C63FF;"></i><?= count($allProducts) ?> products scanned
                             </span>
                         </div>
-                        <a href="/shop/ai_lab.php" style="font-size:.72rem;color:#6C63FF;text-decoration:none;font-weight:700;">
+                        <a href="<?= BASE_URL ?>/shop/ai_lab.php" style="font-size:.72rem;color:#6C63FF;text-decoration:none;font-weight:700;">
                             Full Analysis <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
@@ -687,7 +688,7 @@ shopHeader('Dashboard', 'dashboard');
             </div>
             <div class="mt-3 p-3 rounded-3 d-flex gap-2 align-items-start" style="background:rgba(40,199,111,.06);border:1px dashed rgba(40,199,111,.25);">
                 <i class="bi bi-lightbulb-fill text-success mt-1 flex-shrink-0"></i>
-                <div style="font-size:.8rem;color:#2a6944;"><strong>Action:</strong> Always keep these products in stock. Create bundle deals and expand retail display space — these are your highest revenue generators.</div>
+                <div style="font-size:.8rem;color:#94dcb8;"><strong>Action:</strong> Always keep these products in stock. Create bundle deals and expand retail display space — these are your highest revenue generators.</div>
             </div>
             <?php else: ?>
             <div class="text-center py-5 text-muted">
@@ -743,7 +744,7 @@ shopHeader('Dashboard', 'dashboard');
             </div>
             <div class="mt-3 p-3 rounded-3 d-flex gap-2 align-items-start" style="background:rgba(234,84,85,.05);border:1px dashed rgba(234,84,85,.2);">
                 <i class="bi bi-lightbulb-fill text-warning mt-1 flex-shrink-0"></i>
-                <div style="font-size:.8rem;color:#7a3535;"><strong>Action:</strong> Slow-moving stock clear karne ke liye discount promotions try karein. Reorder quantity reduce karein ya in products ko better alternatives se replace karein.</div>
+                <div style="font-size:.8rem;color:#ffb0b0;"><strong>Action:</strong> Slow-moving stock clear karne ke liye discount promotions try karein. Reorder quantity reduce karein ya in products ko better alternatives se replace karein.</div>
             </div>
             <?php else: ?>
             <div class="text-center py-5 text-muted">
@@ -808,7 +809,7 @@ shopHeader('Dashboard', 'dashboard');
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <span><i class="bi bi-bar-chart-line me-2 text-primary"></i>Sales &amp; Profit — Last 7 Days</span>
-                <a href="/shop/sales.php" class="btn btn-sm btn-outline-primary">Full Report</a>
+                <a href="<?= BASE_URL ?>/shop/sales.php" class="btn btn-sm btn-outline-primary">Full Report</a>
             </div>
             <div class="card-body p-3">
                 <canvas id="salesChart" height="120"></canvas>
@@ -819,7 +820,7 @@ shopHeader('Dashboard', 'dashboard');
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-trophy me-2 text-warning"></i>Top Products (30d)</span>
-                <a href="/shop/products.php" class="btn btn-sm btn-outline-primary">All</a>
+                <a href="<?= BASE_URL ?>/shop/products.php" class="btn btn-sm btn-outline-primary">All</a>
             </div>
             <div class="card-body p-3">
                 <?php if ($topProducts):
@@ -843,7 +844,7 @@ shopHeader('Dashboard', 'dashboard');
                 <div class="text-center py-4 text-muted">
                     <i class="bi bi-bar-chart" style="font-size:2.5rem;display:block;margin-bottom:.5rem;opacity:.3;"></i>
                     No sales yet<br>
-                    <a href="/shop/pos.php" class="btn btn-sm btn-primary mt-2">Start Selling</a>
+                    <a href="<?= BASE_URL ?>/shop/pos.php" class="btn btn-sm btn-primary mt-2">Start Selling</a>
                 </div>
                 <?php endif; ?>
             </div>
@@ -857,7 +858,7 @@ shopHeader('Dashboard', 'dashboard');
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-receipt me-2 text-primary"></i>Recent Sales</span>
-                <a href="/shop/sales.php" class="btn btn-sm btn-outline-primary">View All</a>
+                <a href="<?= BASE_URL ?>/shop/sales.php" class="btn btn-sm btn-outline-primary">View All</a>
             </div>
             <div class="table-responsive">
                 <table class="table">
@@ -871,11 +872,11 @@ shopHeader('Dashboard', 'dashboard');
                             <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= $sale['item_count'] ?></span></td>
                             <td class="fw-bold"><?= formatCurrency($sale['grand_total']) ?></td>
                             <td><small class="text-muted"><?php $sidt=new DateTime($sale['sale_date'],new DateTimeZone('UTC')); $sidt->setTimezone(new DateTimeZone('Asia/Karachi')); echo $sidt->format('h:i A'); ?></small></td>
-                            <td><a href="/shop/invoice.php?id=<?= $sale['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.75rem;"><i class="bi bi-printer"></i></a></td>
+                            <td><a href="<?= BASE_URL ?>/shop/invoice.php?id=<?= $sale['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.75rem;"><i class="bi bi-printer"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                         <?php if (empty($recentSales)): ?>
-                        <tr><td colspan="7" class="text-center py-4 text-muted">No sales yet. <a href="/shop/pos.php">Open POS →</a></td></tr>
+                        <tr><td colspan="7" class="text-center py-4 text-muted">No sales yet. <a href="<?= BASE_URL ?>/shop/pos.php">Open POS →</a></td></tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
@@ -886,7 +887,7 @@ shopHeader('Dashboard', 'dashboard');
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Low Stock Alert</span>
-                <a href="/shop/reorder_alerts.php" class="btn btn-sm btn-outline-warning">Manage</a>
+                <a href="<?= BASE_URL ?>/shop/reorder_alerts.php" class="btn btn-sm btn-outline-warning">Manage</a>
             </div>
             <div class="card-body p-0">
                 <?php if ($lowStockProducts): ?>
@@ -905,7 +906,7 @@ shopHeader('Dashboard', 'dashboard');
                 </div>
                 <?php if (count($lowStockProducts) > 6): ?>
                 <div class="text-center py-2">
-                    <a href="/shop/reorder_alerts.php" class="btn btn-sm btn-outline-danger">+<?= count($lowStockProducts)-6 ?> more</a>
+                    <a href="<?= BASE_URL ?>/shop/reorder_alerts.php" class="btn btn-sm btn-outline-danger">+<?= count($lowStockProducts)-6 ?> more</a>
                 </div>
                 <?php endif; ?>
                 <?php else: ?>

@@ -178,7 +178,7 @@ shopHeader('Export Data', 'export');
             <div class="card-header"><i class="bi bi-clipboard-data me-2 text-primary"></i>Export Stock Report</div>
             <div class="card-body">
                 <p class="text-muted small mb-2">Export current stock levels and values</p>
-                <a href="?type=stock&download=1" class="btn btn-outline-primary btn-sm"><i class="bi bi-download me-1"></i>Download Stock CSV</a>
+                <a href="<?= BASE_URL ?>?type=stock&download=1" class="btn btn-outline-primary btn-sm"><i class="bi bi-download me-1"></i>Download Stock CSV</a>
             </div>
         </div>
 
@@ -187,8 +187,8 @@ shopHeader('Export Data', 'export');
             <div class="card-header"><i class="bi bi-people me-2 text-primary"></i>Export Customers & Buyers</div>
             <div class="card-body">
                 <div class="d-flex gap-2 flex-wrap">
-                    <a href="?type=customers&download=1" class="btn btn-outline-info btn-sm"><i class="bi bi-download me-1"></i>Retail Customers</a>
-                    <a href="?type=buyers&download=1" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Bulk Buyers</a>
+                    <a href="<?= BASE_URL ?>?type=customers&download=1" class="btn btn-outline-info btn-sm"><i class="bi bi-download me-1"></i>Retail Customers</a>
+                    <a href="<?= BASE_URL ?>?type=buyers&download=1" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Bulk Buyers</a>
                 </div>
             </div>
         </div>

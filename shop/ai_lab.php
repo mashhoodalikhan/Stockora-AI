@@ -4,7 +4,9 @@ requireShop();
 require_once '../includes/shop_layout.php';
 
 $shopId = (int)$_SESSION['shop_id'];
+requirePremiumFeature($shopId, 'AI Decision Engine');
 $db     = getDB();
+$db && trackShopFeatureUsage($shopId, 'ai_lab');
 $today  = date('Y-m-d');
 
 // ── All active products with full stats ──────────────────────
@@ -381,7 +383,7 @@ shopHeader('AI Decision Engine', 'ai_lab');
       Intelligent business analysis · product scoring · demand forecasting · profit intelligence
     </p>
   </div>
-  <a href="/shop/index.php" class="btn btn-outline-secondary btn-sm">
+  <a href="<?= BASE_URL ?>/shop/index.php" class="btn btn-outline-secondary btn-sm">
     <i class="bi bi-arrow-left me-1"></i>Dashboard
   </a>
 </div>

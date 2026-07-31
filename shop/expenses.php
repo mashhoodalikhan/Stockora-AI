@@ -163,9 +163,9 @@ shopHeader('Expense Tracker', 'expenses');
                     </div>
                     <div class="col-12">
                         <div class="d-flex gap-1 flex-wrap">
-                            <a href="?from=<?= date('Y-m-d') ?>&to=<?= date('Y-m-d') ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.72rem;padding:0.15rem 0.5rem;">Today</a>
-                            <a href="?from=<?= date('Y-m-01') ?>&to=<?= date('Y-m-d') ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.72rem;padding:0.15rem 0.5rem;">This Month</a>
-                            <a href="?from=<?= date('Y-m-01', strtotime('first day of last month')) ?>&to=<?= date('Y-m-t', strtotime('first day of last month')) ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.72rem;padding:0.15rem 0.5rem;">Last Month</a>
+                            <a href="<?= BASE_URL ?>?from=<?= date('Y-m-d') ?>&to=<?= date('Y-m-d') ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.72rem;padding:0.15rem 0.5rem;">Today</a>
+                            <a href="<?= BASE_URL ?>?from=<?= date('Y-m-01') ?>&to=<?= date('Y-m-d') ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.72rem;padding:0.15rem 0.5rem;">This Month</a>
+                            <a href="<?= BASE_URL ?>?from=<?= date('Y-m-01', strtotime('first day of last month')) ?>&to=<?= date('Y-m-t', strtotime('first day of last month')) ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.72rem;padding:0.15rem 0.5rem;">Last Month</a>
                         </div>
                     </div>
                 </form>

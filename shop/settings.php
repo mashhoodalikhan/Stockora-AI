@@ -87,7 +87,7 @@ shopHeader('Settings', 'settings');
                     <!-- Current Logo -->
                     <?php if (!empty($shop['logo'])): ?>
                     <div class="text-center mb-3">
-                        <img src="/assets/uploads/<?= htmlspecialchars($shop['logo']) ?>" width="80" height="80" style="border-radius:12px;object-fit:cover;" alt="Logo">
+                        <img src="<?= BASE_URL ?>/assets/uploads/<?= htmlspecialchars($shop['logo']) ?>" width="80" height="80" style="border-radius:12px;object-fit:cover;" alt="Logo">
                         <p class="text-muted small mt-1">Current Logo</p>
                     </div>
                     <?php endif; ?>

@@ -49,7 +49,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
         <h1 class="page-title"><i class="bi bi-calendar3 me-2 text-primary"></i>Subscription Calendar</h1>
         <p class="page-subtitle">Track subscription renewals and expirations</p>
     </div>
-    <a href="/admin/subscriptions.php" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Subscription</a>
+    <a href="<?= BASE_URL ?>/admin/subscriptions.php" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Subscription</a>
 </div>
 
 <!-- Expiring Soon Alert -->
@@ -68,7 +68,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <span class="badge bg-warning text-dark"><?= $days ?> day<?= $days!=1?'s':'' ?></span>
-                    <a href="/admin/subscriptions.php?shop_id=<?= $e['shop_id'] ?>" class="btn btn-xs btn-warning" style="padding:.2rem .5rem;font-size:.72rem;white-space:nowrap;">Renew</a>
+                    <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $e['shop_id'] ?>" class="btn btn-xs btn-warning" style="padding:.2rem .5rem;font-size:.72rem;white-space:nowrap;">Renew</a>
                 </div>
             </div>
         </div>
@@ -82,9 +82,9 @@ adminHeader('Subscription Calendar', 'sub_calendar');
     <div class="col-12 col-lg-8">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <a href="?month=<?= $prevMonth ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-left"></i></a>
+                <a href="<?= BASE_URL ?>?month=<?= $prevMonth ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-left"></i></a>
                 <span class="fw-bold"><?= date('F Y', strtotime($monthStart)) ?></span>
-                <a href="?month=<?= $nextMonth ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-right"></i></a>
+                <a href="<?= BASE_URL ?>?month=<?= $nextMonth ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-right"></i></a>
             </div>
             <div class="card-body p-3">
                 <!-- Calendar grid -->
@@ -146,7 +146,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-x-circle me-2 text-danger"></i>Expired Subscriptions</span>
-                <a href="/admin/subscriptions.php" class="btn btn-xs btn-outline-danger" style="padding:.2rem .5rem;font-size:.72rem;">Renew All</a>
+                <a href="<?= BASE_URL ?>/admin/subscriptions.php" class="btn btn-xs btn-outline-danger" style="padding:.2rem .5rem;font-size:.72rem;">Renew All</a>
             </div>
             <div class="card-body p-2" style="overflow-y:auto;max-height:400px;">
                 <?php if (empty($expired)): ?>
@@ -160,7 +160,7 @@ adminHeader('Subscription Calendar', 'sub_calendar');
                         <div class="fw-semibold small"><?= htmlspecialchars($exp['shop_name']) ?></div>
                         <div style="font-size:.7rem;color:var(--text2,#8eb8c4);"><?= date('d M Y', strtotime($exp['end_date'])) ?> (<?= $expiredDays ?>d ago)</div>
                     </div>
-                    <a href="/admin/subscriptions.php?shop_id=<?= $exp['shop_id'] ?>" class="btn btn-xs btn-danger" style="padding:.2rem .5rem;font-size:.7rem;white-space:nowrap;">Renew</a>
+                    <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $exp['shop_id'] ?>" class="btn btn-xs btn-danger" style="padding:.2rem .5rem;font-size:.7rem;white-space:nowrap;">Renew</a>
                 </div>
                 <?php endforeach; ?>
                 <?php endif; ?>
@@ -193,7 +193,7 @@ function showDaySubs(date, subs) {
                 <div class="fw-semibold small">${s.name}</div>
                 <span class="badge ${expired?'bg-danger':'bg-warning text-dark'}" style="font-size:.65rem;">${expired?'Expired':'Active'}</span>
             </div>
-            <a href="/admin/subscriptions.php?shop_id=${s.shop_id}" class="btn btn-xs btn-${expired?'danger':'warning'}" style="padding:.2rem .5rem;font-size:.7rem;">Renew</a>
+            <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=${s.shop_id}" class="btn btn-xs btn-${expired?'danger':'warning'}" style="padding:.2rem .5rem;font-size:.7rem;">Renew</a>
         </div>`;
     });
     document.getElementById('dayModalBody').innerHTML = html;

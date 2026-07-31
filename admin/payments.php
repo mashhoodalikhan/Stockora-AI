@@ -105,7 +105,7 @@ adminHeader('Payments', 'payments');
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span><i class="bi bi-list me-2"></i>Payments (<?= count($payments) ?>)</span>
-        <a href="/admin/revenue.php?export=csv&month=<?= urlencode($filterMonth) ?>&shop=<?= $filterShop ?>" class="btn btn-sm btn-outline-success">
+        <a href="<?= BASE_URL ?>/admin/revenue.php?export=csv&month=<?= urlencode($filterMonth) ?>&shop=<?= $filterShop ?>" class="btn btn-sm btn-outline-success">
             <i class="bi bi-download me-1"></i>Export CSV
         </a>
     </div>

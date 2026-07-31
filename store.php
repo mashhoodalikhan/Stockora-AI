@@ -76,7 +76,7 @@ if ($slug !== '') {
         $shop   = $db->prepare("SELECT * FROM shops WHERE id=? LIMIT 1");
         $shop->execute([$shopId]);
         $shop   = $shop->fetch(PDO::FETCH_ASSOC);
-        $sRows  = $db->prepare("SELECT setting_key,setting_value FROM settings WHERE shop_id=? AND setting_key LIKE 'store_%'");
+        $sRows  = $db->prepare("SELECT setting_key,setting_value FROM settings WHERE shop_id=? AND (setting_key LIKE 'store_%' OR setting_key='sections_config')");
         $sRows->execute([$shopId]);
         foreach ($sRows->fetchAll(PDO::FETCH_ASSOC) as $r) $settings[$r['setting_key']] = $r['setting_value'];
     }
@@ -157,8 +157,23 @@ $storeAnnOn       = !empty($settings['store_announcement_on']) && $settings['sto
 $storeFacebook    = $settings['store_facebook']       ?? '';
 $storeInstagram   = $settings['store_instagram']      ?? '';
 $storeTiktok      = $settings['store_tiktok']         ?? '';
-$shopLogo         = !empty($shop['logo']) ? '/assets/uploads/' . $shop['logo'] : null;
+$shopLogo         = !empty($shop['logo']) ? BASE_URL . '/assets/uploads/' . $shop['logo'] : null;
 $waNumRaw         = preg_replace('/[^0-9]/', '', $storeWa ?: $storePhone);
+
+/* Section visibility is stored by Store Customizer. Stores created before
+   this setting existed retain their current visible sections by default. */
+$sectionStates = [];
+$sectionsConfig = json_decode($settings['sections_config'] ?? '[]', true);
+if (is_array($sectionsConfig)) {
+    foreach ($sectionsConfig as $sectionConfig) {
+        if (!empty($sectionConfig['id'])) {
+            $sectionStates[$sectionConfig['id']] = !empty($sectionConfig['enabled']);
+        }
+    }
+}
+$sectionEnabled = static function (string $id) use ($sectionStates): bool {
+    return !array_key_exists($id, $sectionStates) || $sectionStates[$id];
+};
 
 /* ═══════════════════════════════════════════
    THEME PALETTE SYSTEM — 6 themes
@@ -423,6 +438,15 @@ body {
 }
 a { text-decoration: none; color: inherit; }
 
+/* ═══════════════ STORE HEADER ═══════════════ */
+/* Keep the announcement and navigation in one sticky stack.  Individual
+   sticky elements both using top:0 can otherwise overlap while scrolling. */
+.store-header {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+}
+
 /* ═══════════════ ANNOUNCEMENT BAR ═══════════════ */
 .ann-bar {
   background: linear-gradient(90deg, var(--acc), var(--acc2));
@@ -432,7 +456,8 @@ a { text-decoration: none; color: inherit; }
   font-size: .73rem;
   font-weight: 700;
   letter-spacing: .2px;
-  position: sticky; top: 0; z-index: 300;
+  position: relative;
+  z-index: 1;
 }
 
 /* ═══════════════ NAVBAR ═══════════════ */
@@ -442,7 +467,8 @@ a { text-decoration: none; color: inherit; }
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; z-index: 200;
+  position: relative;
+  z-index: 1;
   display: flex; align-items: center;
   padding: 0 max(1.5rem, env(safe-area-inset-left));
   gap: .75rem;
@@ -1285,7 +1311,7 @@ a { text-decoration: none; color: inherit; }
     <i class="bi bi-shop-window nf-icon"></i>
     <div class="nf-title">Store Not Found</div>
     <p class="nf-text">No store found with this URL. It may have been renamed or not yet launched.</p>
-    <a href="/landing.php" class="nf-btn"><i class="bi bi-arrow-left"></i> Back to Stockora</a>
+    <a href="<?= BASE_URL ?>/landing.php" class="nf-btn"><i class="bi bi-arrow-left"></i> Back to Stockora</a>
   </div>
 </div>
 
@@ -1295,14 +1321,15 @@ a { text-decoration: none; color: inherit; }
     <i class="bi bi-rocket-takeoff nf-icon"></i>
     <div class="nf-title">Coming Soon</div>
     <p class="nf-text"><strong style="color:<?= $isLight?'#0f172a':'#fff' ?>"><?= htmlspecialchars($storeName) ?></strong> is setting up their store. Please check back soon!</p>
-    <a href="/landing.php" class="nf-btn"><i class="bi bi-arrow-left"></i> Back to Stockora</a>
+    <a href="<?= BASE_URL ?>/landing.php" class="nf-btn"><i class="bi bi-arrow-left"></i> Back to Stockora</a>
   </div>
 </div>
 
 <?php else: ?>
 
+<header class="store-header">
 <?php /* ──── ANNOUNCEMENT BAR ──── */
-if ($storeAnnOn && $storeAnn): ?>
+if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
 <div class="ann-bar" role="complementary">
   <i class="bi bi-megaphone-fill" style="margin-right:.45rem;opacity:.8"></i>
   <?= htmlspecialchars($storeAnn) ?>
@@ -1346,9 +1373,10 @@ if ($storeAnnOn && $storeAnn): ?>
     </button>
   </div>
 </nav>
+</header>
 
 <!-- ═══════════════ HERO SECTION ═══════════════ -->
-<?php if ($storeHero !== 'none'): ?>
+<?php if ($sectionEnabled('hero') && $storeHero !== 'none'): ?>
 <?php if ($storeHero === 'minimal'): ?>
 <div class="s-hero-minimal">
   <div>
@@ -1449,7 +1477,7 @@ if ($storeAnnOn && $storeAnn): ?>
 </div>
 
 <!-- ═══════════════ CATEGORIES SHOWCASE ═══════════════ -->
-<?php if ($storeShowCats && count($catList) > 0): ?>
+<?php if ($sectionEnabled('categories') && $storeShowCats && count($catList) > 0): ?>
 <div class="s-section">
   <div class="s-section-head">
     <div class="s-section-title-wrap">
@@ -1482,7 +1510,7 @@ if ($storeAnnOn && $storeAnn): ?>
 <?php endif; ?>
 
 <!-- ═══════════════ FEATURED PRODUCTS ═══════════════ -->
-<?php if ($storeShowFeatured && count($featuredProducts) > 0): ?>
+<?php if ($sectionEnabled('featured') && $storeShowFeatured && count($featuredProducts) > 0): ?>
 <div class="s-section">
   <div class="s-section-head">
     <div class="s-section-title-wrap">
@@ -1496,7 +1524,7 @@ if ($storeAnnOn && $storeAnn): ?>
   <div class="feat-scroll-wrap">
     <div class="feat-scroll">
       <?php foreach ($featuredProducts as $p):
-        $pImg  = !empty($p['image']) ? '/assets/uploads/'.htmlspecialchars($p['image']) : null;
+        $pImg  = !empty($p['image']) ? BASE_URL . '/assets/uploads/'.htmlspecialchars($p['image']) : null;
         $pName = htmlspecialchars($p['name']);
         $pPrice= number_format((float)$p['retail_price'], 0);
         $pCat  = htmlspecialchars($p['cat_name'] ?? '');
@@ -1577,7 +1605,7 @@ if ($storeAnnOn && $storeAnn): ?>
       <?php foreach ($products as $p):
         $pId   = (int)$p['id'];
         $pName = htmlspecialchars($p['name']);
-        $pImg  = !empty($p['image']) ? '/assets/uploads/'.htmlspecialchars($p['image']) : null;
+        $pImg  = !empty($p['image']) ? BASE_URL . '/assets/uploads/'.htmlspecialchars($p['image']) : null;
         $pPrice= number_format((float)$p['retail_price'], 0);
         $pCat  = htmlspecialchars($p['cat_name'] ?? '');
         $pCatId= (int)($p['cat_id'] ?? 0);

@@ -49,7 +49,7 @@ adminHeader('Revenue Reports', 'revenue');
         <h1 class="page-title"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Revenue Reports</h1>
         <p class="page-subtitle">Annual revenue analytics for <?= date('Y') ?></p>
     </div>
-    <a href="?export=csv" class="btn btn-success"><i class="bi bi-download me-1"></i>Export CSV</a>
+    <a href="<?= BASE_URL ?>?export=csv" class="btn btn-success"><i class="bi bi-download me-1"></i>Export CSV</a>
 </div>
 
 <div class="row g-3 mb-4">

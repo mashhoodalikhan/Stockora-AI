@@ -769,7 +769,7 @@ async function loadDateRange(e) {
     document.getElementById('dateRangeResult').innerHTML = '<div class="text-center py-3"><div class="spinner-border spinner-border-sm"></div> Loading...</div>';
 
     try {
-        const resp = await fetch(`/api/shop_report.php?from=${from}&to=${to}&shop_id=<?= $shopId ?>`);
+        const resp = await fetch(`<?= BASE_URL ?>/api/shop_report.php?from=${from}&to=${to}&shop_id=<?= $shopId ?>`);
         const data = await resp.json();
         if (data.error) throw new Error(data.error);
 
@@ -836,7 +836,7 @@ function setRange(type) {
 
 // ── Export CSV
 function exportSalesCSV() {
-    window.location = '/shop/export.php?type=sales&from=<?= date('Y-m-01') ?>&to=<?= $today ?>';
+    window.location = '<?= BASE_URL ?>/shop/export.php?type=sales&from=<?= date('Y-m-01') ?>&to=<?= $today ?>';
 }
 </script>
 <?php shopFooter(); ?>

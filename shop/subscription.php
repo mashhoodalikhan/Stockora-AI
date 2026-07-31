@@ -1,7 +1,7 @@
 <?php
 require_once '../includes/functions.php';
 startSession();
-if (!isShopLoggedIn()) { header('Location: /login.php'); exit; }
+if (!isShopLoggedIn()) { header('Location: ' . BASE_URL . '/login.php'); exit; }
 require_once '../includes/shop_layout.php';
 
 $shopId = (int)$_SESSION['shop_id'];
@@ -9,6 +9,7 @@ $db = getDB();
 
 // Get subscription status
 $subStatus = getSubscriptionStatus($shopId);
+$isTrial = isFreeTrial($shopId);
 
 // Get ALL subscriptions for this shop ordered by end_date
 $allSubs = $db->prepare("SELECT * FROM subscriptions WHERE shop_id=? ORDER BY end_date DESC");
@@ -43,6 +44,27 @@ if (!empty($activeSubs)) {
 
 shopHeader('Subscription', 'subscription');
 ?>
+<style>
+/* Subscription plans intentionally use the shop panel's dark surface.
+   Do not rely on generic light-card Bootstrap utilities here. */
+.subscription-plan-card {
+    height: 100%;
+    background: linear-gradient(145deg, #17283d, #101e30) !important;
+    border: 1px solid rgba(14,206,206,.22) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 8px 20px rgba(0,0,0,.16);
+    transition: transform .2s ease, border-color .2s ease;
+}
+.subscription-plan-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(14,206,206,.55) !important;
+}
+.subscription-plan-price { color: #f4fbff; }
+.subscription-plan-note {
+    background: rgba(14,206,206,.08) !important;
+    border: 1px solid rgba(14,206,206,.16);
+    color: #8eb8c4 !important;
+}
+</style>
 
 <div class="page-header">
     <h1 class="page-title"><i class="bi bi-calendar-check me-2 text-primary"></i>Subscription Status</h1>
@@ -115,6 +137,14 @@ $stackCount = count($activeSubs);
         </div>
     </div>
 </div>
+
+<?php if ($isTrial): ?>
+<div class="alert alert-info mb-4 d-flex align-items-start gap-3" style="border-left:4px solid #0ECECE;">
+    <i class="bi bi-gem fs-4"></i>
+    <div class="flex-grow-1"><strong>Free Trial Mode</strong><br><span class="small">Core POS features are available during your 7-day trial. Commerce Cloud and AI Decision Engine unlock with a paid subscription.</span></div>
+    <a href="https://wa.me/?text=Hello+Admin,+I+want+to+upgrade+my+Stockora+free+trial.+Shop+ID:+<?= $shopId ?>" target="_blank" class="btn btn-sm btn-primary flex-shrink-0">Upgrade</a>
+</div>
+<?php endif; ?>
 
 <?php if ($stackCount > 1): ?>
 <!-- Stacked periods breakdown -->
@@ -232,9 +262,9 @@ $expiredDaysAgo = (int)((time() - strtotime($latestSub['end_date'])) / 86400);
             foreach ($plans as $plan):
             ?>
             <div class="col-6 col-md-3">
-                <div class="text-center p-3 rounded-3 border" style="border-color:#e0e0ff!important;background:#f8f7ff;">
+                <div class="subscription-plan-card text-center p-3 rounded-3">
                     <div class="fw-bold text-<?= $plan['color'] ?> mb-1"><?= $plan['label'] ?></div>
-                    <div class="fs-5 fw-bold">Rs. <?= number_format($plan['price']) ?></div>
+                    <div class="subscription-plan-price fs-5 fw-bold">Rs. <?= number_format($plan['price']) ?></div>
                     <div class="text-muted small"><?= $plan['days'] ?> days</div>
                     <div class="text-muted small"><?= number_format($plan['price']/$plan['months']) ?>/mo</div>
                     <?php if ($plan['saving']): ?>
@@ -244,7 +274,7 @@ $expiredDaysAgo = (int)((time() - strtotime($latestSub['end_date'])) / 86400);
             </div>
             <?php endforeach; ?>
         </div>
-        <div class="mt-3 p-2 rounded-2 bg-light text-muted small text-center">
+        <div class="subscription-plan-note mt-3 p-2 rounded-2 small text-center">
             <i class="bi bi-info-circle me-1"></i>
             Plans: 1 Month = 30 days &nbsp;|&nbsp; 3 Months = 90 days &nbsp;|&nbsp; 6 Months = 180 days &nbsp;|&nbsp; 12 Months = 365 days
         </div>

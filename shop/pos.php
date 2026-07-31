@@ -49,12 +49,24 @@ shopHeader('POS Billing', 'pos');
 #bulkDiscountBanner.show { display: flex !important; align-items: center; gap: .5rem; }
 
 /* ── Receipt modal — always white bg, black text ── */
-#receiptModal .modal-content { background: #fff !important; border-radius: 14px !important; border: none !important; box-shadow: 0 8px 40px rgba(0,0,0,.35) !important; }
+#receiptModal#receiptModal .modal-content { background: #fff !important; border-radius: 14px !important; border: none !important; box-shadow: 0 8px 40px rgba(0,0,0,.35) !important; }
 #receiptModal .modal-header  { background: #10b981 !important; border-radius: 14px 14px 0 0 !important; }
 #receiptModal .modal-header .modal-title,
 #receiptModal .modal-header h5 { color: #fff !important; }
-#receiptModal .modal-footer  { background: #f8f9fa !important; border-top: 1px solid #e9ecef !important; border-radius: 0 0 14px 14px !important; }
-#receiptContent { background: #fff !important; }
+#receiptModal .modal-footer  {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem;
+  background: #f8f9fa !important; border-top: 1px solid #e9ecef !important;
+  border-radius: 0 0 14px 14px !important; padding: .7rem !important;
+}
+#receiptModal .modal-footer .btn {
+  width: 100%; min-width: 0; padding: .48rem .25rem !important;
+  font-size: .72rem; line-height: 1.15; white-space: nowrap;
+}
+#receiptModal .modal-footer .btn-secondary {
+  background: #475569 !important; border-color: #475569 !important; color: #fff !important;
+}
+#receiptModal #receiptContent { background: #fff !important; }
+#receiptModal #receiptContent .pos-receipt-paper { background: #fff !important; color: #000 !important; }
 #receiptContent *,
 #receiptContent .invoice-wrapper,
 #receiptContent .invoice-wrapper *,
@@ -71,8 +83,27 @@ shopHeader('POS Billing', 'pos');
 #receiptContent .invoice-wrapper { background: #fff !important; }
 #receiptContent .invoice-footer { color: #555 !important; -webkit-text-fill-color: #555 !important; }
 
-/* cart item qty input — visible on dark bg */
-.qty-display { background: rgba(255,255,255,.12) !important; color: var(--text,#e8f4f4) !important; border: 1px solid rgba(255,255,255,.2) !important; }
+/* Cart quantity controls — roomy and touch-friendly */
+#cartItems .cart-qty-control { gap: .42rem; flex-shrink: 0; }
+#cartItems .qty-btn {
+  width: 34px; height: 34px; min-width: 34px;
+  border-radius: 9px; font-size: 1.1rem; line-height: 1;
+}
+#cartItems .qty-display {
+  width: 56px !important; min-width: 56px; height: 34px;
+  padding: .25rem .35rem !important; text-align: center;
+  background: rgba(255,255,255,.12) !important;
+  color: var(--text,#e8f4f4) !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  font-weight: 800; font-size: .95rem;
+  appearance: textfield;
+}
+#cartItems .qty-display::-webkit-inner-spin-button,
+#cartItems .qty-display::-webkit-outer-spin-button { appearance: none; margin: 0; }
+@media (max-width: 575.98px) {
+  #cartItems .qty-btn { width: 38px; height: 38px; min-width: 38px; }
+  #cartItems .qty-display { width: 62px !important; min-width: 62px; height: 38px; }
+}
 </style>
 
 <div class="pos-wrapper">
@@ -130,7 +161,7 @@ shopHeader('POS Billing', 'pos');
                  data-barcode="<?= htmlspecialchars($p['barcode'] ?? '') ?>">
                 <div class="product-card-img">
                     <?php if ($p['image']): ?>
-                    <img src="/assets/uploads/<?= htmlspecialchars($p['image']) ?>" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" alt="">
+                    <img src="<?= BASE_URL ?>/assets/uploads/<?= htmlspecialchars($p['image']) ?>" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" alt="">
                     <?php else: ?>
                     <i class="bi bi-box-seam text-primary"></i>
                     <?php endif; ?>
@@ -152,7 +183,7 @@ shopHeader('POS Billing', 'pos');
                 <div class="empty-state-icon"><i class="bi bi-box-seam"></i></div>
                 <h5>No Products Added</h5>
                 <p>Add products to start billing</p>
-                <a href="/shop/products.php?action=create" class="btn btn-primary">Add Products</a>
+                <a href="<?= BASE_URL ?>/shop/products.php?action=create" class="btn btn-primary">Add Products</a>
             </div>
             <?php endif; ?>
         </div>
@@ -194,7 +225,9 @@ shopHeader('POS Billing', 'pos');
             <select class="form-select form-select-sm mt-1 d-none" id="buyerSelect">
                 <option value="">Select Bulk Buyer</option>
                 <?php foreach ($bulkBuyers as $b): ?>
-                <option value="<?= $b['id'] ?>" data-name="<?= htmlspecialchars($b['name']) ?>"><?= htmlspecialchars($b['name']) ?> <?= $b['business_name'] ? '- '.$b['business_name'] : '' ?></option>
+                <option value="<?= $b['id'] ?>" data-name="<?= htmlspecialchars($b['name']) ?>" data-min-qty="<?= (int)$b['min_qty_wholesale'] ?>" data-wholesale-discount="<?= (float)$b['wholesale_discount'] ?>">
+                    <?= htmlspecialchars($b['name']) ?> <?= $b['business_name'] ? '- '.$b['business_name'] : '' ?>
+                </option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -267,12 +300,12 @@ shopHeader('POS Billing', 'pos');
 <!-- Receipt Modal -->
 <div class="modal fade" id="receiptModal" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content" style="background:#ffffff!important;border:none!important;border-radius:14px!important;overflow:hidden;">
-            <div class="modal-header no-print" style="background:#10b981!important;border:none!important;border-radius:0!important;">
+        <div class="modal-content" style="overflow:hidden;">
+            <div class="modal-header no-print">
                 <h5 class="modal-title" style="color:#fff!important;"><i class="bi bi-check-circle me-2"></i>Sale Complete!</h5>
             </div>
-            <div class="modal-body p-0" id="receiptContent" style="background:#ffffff!important;"></div>
-            <div class="modal-footer no-print" style="background:#f1f5f9!important;border-top:1px solid #e2e8f0!important;border-radius:0!important;">
+            <div class="modal-body p-0" id="receiptContent"></div>
+            <div class="modal-footer no-print">
                 <button class="btn btn-success" onclick="printInvoice()"><i class="bi bi-printer me-1"></i>Print</button>
                 <button class="btn btn-outline-success" onclick="shareWhatsApp()" id="waShareBtn"><i class="bi bi-whatsapp me-1"></i>WhatsApp</button>
                 <button class="btn btn-secondary" onclick="newSale()"><i class="bi bi-plus me-1"></i>New Sale</button>
@@ -292,7 +325,7 @@ const SHOP = {
     name: <?= json_encode($shop['name'] ?? '') ?>,
     phone: <?= json_encode($shop['phone'] ?? '') ?>,
     address: <?= json_encode($shop['address'] ?? '') ?>,
-    logo: <?= json_encode(!empty($shop['logo']) ? '/assets/uploads/'.$shop['logo'] : '') ?>
+    logo: <?= json_encode(!empty($shop['logo']) ? BASE_URL . '/assets/uploads/' . $shop['logo'] : '') ?>
 };
 
 let cart = [];
@@ -379,7 +412,35 @@ function clearCart() {
 }
 
 function getItemPrice(item) {
-    return saleType === 'wholesale' ? item.wholesalePrice : item.retailPrice;
+    return wholesalePricingApplies() ? item.wholesalePrice : item.retailPrice;
+}
+
+function getSelectedBulkBuyer() {
+    return document.querySelector('#buyerSelect option:checked');
+}
+
+function getCartQuantity() {
+    return cart.reduce((sum, item) => sum + item.qty, 0);
+}
+
+function wholesalePricingApplies() {
+    if (saleType !== 'wholesale') return false;
+    const buyer = getSelectedBulkBuyer();
+    if (!buyer || !buyer.value) return false;
+    return getCartQuantity() >= (parseInt(buyer.dataset.minQty, 10) || 0);
+}
+
+function getBuyerWholesaleDiscount() {
+    const buyer = getSelectedBulkBuyer();
+    return wholesalePricingApplies() ? (parseFloat(buyer?.dataset.wholesaleDiscount) || 0) : 0;
+}
+
+function refreshProductPrices() {
+    const useWholesale = wholesalePricingApplies();
+    document.querySelectorAll('.product-card').forEach(card => {
+        const priceEl = document.getElementById(`price_${card.dataset.id}`);
+        if (priceEl) priceEl.textContent = 'Rs. ' + fmtNum(useWholesale ? card.dataset.wholesale : card.dataset.retail);
+    });
 }
 
 function renderCart() {
@@ -413,7 +474,7 @@ function renderCart() {
                 <div class="cart-qty-control">
                     <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
                     <input type="number" class="qty-display form-control" value="${item.qty}" min="1" max="${item.stock}"
-                           onchange="setQty(${item.id}, this.value)" style="width:40px;padding:0.25rem;text-align:center;border:1px solid #e9ecef;">
+                           onchange="setQty(${item.id}, this.value)">
                     <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
                 </div>
                 <div class="cart-item-total">${formatCurrency(total)}</div>
@@ -426,18 +487,12 @@ function renderCart() {
 // =====================================================
 // BULK DISCOUNT (min 50 total qty → auto discount)
 // =====================================================
-const BULK_MIN_QTY    = 50;   // minimum total qty to trigger bulk discount
-const BULK_DISC_PCT   = 5;    // % discount applied automatically
-
 function getBulkDiscountAmount(subtotal) {
-    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
-    if (totalQty >= BULK_MIN_QTY) {
-        return (subtotal * BULK_DISC_PCT) / 100;
-    }
-    return 0;
+    return (subtotal * getBuyerWholesaleDiscount()) / 100;
 }
 
 function updateTotals() {
+    refreshProductPrices();
     const subtotal  = cart.reduce((s, i) => s + getItemPrice(i) * i.qty, 0);
     const totalQty  = cart.reduce((s, i) => s + i.qty, 0);
 
@@ -458,11 +513,24 @@ function updateTotals() {
     // Update banner
     const banner = document.getElementById('bulkDiscountBanner');
     const bannerText = document.getElementById('bulkBannerText');
-    if (totalQty >= BULK_MIN_QTY) {
+    if (false) {
         banner.classList.add('show');
         bannerText.textContent = `${BULK_DISC_PCT}% bulk discount applied (${totalQty} items ≥ ${BULK_MIN_QTY})`;
     } else {
         banner.classList.remove('show');
+    }
+
+    const buyer = getSelectedBulkBuyer();
+    const minQty = parseInt(buyer?.dataset.minQty, 10) || 0;
+    const buyerDiscount = getBuyerWholesaleDiscount();
+    if (wholesalePricingApplies()) {
+        banner.classList.add('show');
+        bannerText.textContent = buyerDiscount > 0
+            ? `Wholesale price + ${buyerDiscount}% buyer discount applied (${totalQty} items >= ${minQty})`
+            : `Wholesale price applied (${totalQty} items >= ${minQty})`;
+    } else if (saleType === 'wholesale' && buyer?.value) {
+        banner.classList.add('show');
+        bannerText.textContent = `Retail price: add ${Math.max(0, minQty - totalQty)} more item(s) to unlock wholesale at ${minQty} items`;
     }
 
     document.getElementById('subtotalDisplay').textContent = formatCurrency(subtotal);
@@ -505,20 +573,20 @@ function setSaleType(type) {
     document.getElementById('retailBtn').classList.toggle('active', type === 'retail');
     document.getElementById('wholesaleBtn').classList.toggle('active', type === 'wholesale');
     
-    // Update displayed prices
-    document.querySelectorAll('.product-card').forEach(card => {
-        const price = type === 'wholesale' ? card.dataset.wholesale : card.dataset.retail;
-        const priceEl = document.getElementById(`price_${card.dataset.id}`);
-        if (priceEl) priceEl.textContent = 'Rs. ' + fmtNum(price);
-    });
-    
     // Show/hide customer selects
     document.getElementById('customerSelect').classList.toggle('d-none', type === 'wholesale');
     document.getElementById('buyerSelect').classList.toggle('d-none', type === 'retail');
     
+    refreshProductPrices();
     renderCart();
     updateTotals();
 }
+
+document.getElementById('buyerSelect').addEventListener('change', function() {
+    refreshProductPrices();
+    renderCart();
+    updateTotals();
+});
 
 // =====================================================
 // SEARCH & FILTER
@@ -593,6 +661,7 @@ async function processCheckout() {
         })),
         subtotal: subtotal,
         discount: discountAmount,
+        manual_discount: discountInput,
         discount_type: discountType,
         grand_total: grandTotal,
         amount_paid: amountPaid,
@@ -601,7 +670,7 @@ async function processCheckout() {
         payment_status: amountPaid >= grandTotal ? 'paid' : 'partial'
     };
     
-    const result = await apiCall('/api/sales.php', 'POST', saleData);
+    const result = await apiCall('<?= BASE_URL ?>/api/sales.php', 'POST', saleData);
     setLoading(btn, false);
     
     if (result.success) {
@@ -646,7 +715,7 @@ function showReceipt(sale) {
 
     // Single clean receipt HTML
     const receiptHtml = `
-    <div style="background:#fff;color:#000;font-family:'Courier New',monospace;font-size:13px;max-width:340px;margin:0 auto;padding:1rem;">
+    <div class="pos-receipt-paper" style="font-family:'Courier New',monospace;font-size:13px;max-width:340px;margin:0 auto;padding:1rem;">
 
       <div style="text-align:center;padding-bottom:.75rem;border-bottom:2px dashed #bbb;">
         ${logoHtml}

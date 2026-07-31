@@ -3,11 +3,13 @@ require_once '../includes/functions.php';
 requireShop();
 require_once '../includes/shop_layout.php';
 $shopId   = (int)$_SESSION['shop_id'];
+requirePremiumFeature($shopId, 'Commerce Cloud');
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
 $pageTitle = 'Commerce Cloud';
 
 // ── Load real store settings from DB ──────────────────────────────────────
 $db = getDB();
+$db && trackShopFeatureUsage($shopId, 'commerce_cloud');
 $settingsRows = $db->prepare("SELECT setting_key, setting_value FROM settings WHERE shop_id=? AND setting_key LIKE 'store_%'");
 $settingsRows->execute([$shopId]);
 $storeSettings = [];
@@ -26,12 +28,12 @@ $storeSlug = $storeSlug ?: 'shop-' . $shopId;
 $protocol  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $host      = $_SERVER['HTTP_HOST'] ?? 'localhost';
 // If DB has a stored URL use it, otherwise generate from slug
-$storeUrl  = $storeSettings['store_url'] ?? ($protocol . '://' . $host . '/store.php?s=' . urlencode($storeSlug));
+$storeUrl  = $storeSettings['store_url'] ?? (BASE_URL . '/store.php?s=' . urlencode($storeSlug));
 // Rebuild with current host so it always points to running server
 if ($storeActive && $storeSlug) {
-    $storeUrl = $protocol . '://' . $host . '/store.php?s=' . urlencode($storeSlug);
+    $storeUrl = BASE_URL . '/store.php?s=' . urlencode($storeSlug);
 }
-$storeDomain = $host . '/store.php?s=' . urlencode($storeSlug);
+$storeDomain = preg_replace('#^https?://#', '', BASE_URL) . '/store.php?s=' . urlencode($storeSlug);
 
 $totalOrders  = 0;
 $totalRevenue = 0;
@@ -309,7 +311,7 @@ shopHeader($pageTitle, 'commerce_cloud');
         <i class="bi bi-box-arrow-up-right"></i> View Live Store
       </a>
       <?php else: ?>
-      <a href="/shop/store_wizard.php" class="launch-btn">
+      <a href="<?= BASE_URL ?>/shop/store_wizard.php" class="launch-btn">
         <i class="bi bi-rocket-takeoff-fill"></i> Launch Your Store
       </a>
       <?php endif; ?>
@@ -325,7 +327,7 @@ shopHeader($pageTitle, 'commerce_cloud');
       </div>
       <div style="font-size:.83rem;color:var(--text2)">Your ecommerce store is ready to go live. Complete the 4-step setup wizard to launch.</div>
     </div>
-    <a href="/shop/store_wizard.php" class="btn btn-sm" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;border:none;font-size:.8rem;font-weight:700;padding:.5rem 1.1rem;border-radius:9px;white-space:nowrap">
+    <a href="<?= BASE_URL ?>/shop/store_wizard.php" class="btn btn-sm" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;border:none;font-size:.8rem;font-weight:700;padding:.5rem 1.1rem;border-radius:9px;white-space:nowrap">
       <i class="bi bi-play-fill me-1"></i> Start Setup Wizard
     </a>
   </div>
@@ -346,10 +348,10 @@ shopHeader($pageTitle, 'commerce_cloud');
       <a href="<?= htmlspecialchars($storeUrl) ?>" target="_blank" class="btn btn-sm" style="background:rgba(16,185,129,.15);color:#34D399;border:1px solid rgba(16,185,129,.3);font-size:.78rem">
         <i class="bi bi-box-arrow-up-right me-1"></i> View Store
       </a>
-      <a href="/shop/store_customize.php" class="btn btn-sm" style="background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.2));color:#a5b4fc;border:1px solid rgba(99,102,241,.35);font-size:.78rem;font-weight:700">
+      <a href="<?= BASE_URL ?>/shop/store_customize.php" class="btn btn-sm" style="background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(139,92,246,.2));color:#a5b4fc;border:1px solid rgba(99,102,241,.35);font-size:.78rem;font-weight:700">
         <i class="bi bi-palette-fill me-1"></i> Customize
       </a>
-      <a href="/shop/store_wizard.php" class="btn btn-sm" style="background:rgba(255,255,255,.07);color:var(--text2);border:1px solid rgba(255,255,255,.1);font-size:.78rem">
+      <a href="<?= BASE_URL ?>/shop/store_wizard.php" class="btn btn-sm" style="background:rgba(255,255,255,.07);color:var(--text2);border:1px solid rgba(255,255,255,.1);font-size:.78rem">
         <i class="bi bi-gear me-1"></i> Edit Settings
       </a>
     </div>
@@ -427,7 +429,7 @@ shopHeader($pageTitle, 'commerce_cloud');
       <div class="cc-features-grid">
 
         <!-- Store Wizard -->
-        <a href="/shop/store_wizard.php" class="cc-feat" style="--cc-feat-color:linear-gradient(90deg,#7C3AED,#A78BFA)">
+        <a href="<?= BASE_URL ?>/shop/store_wizard.php" class="cc-feat" style="--cc-feat-color:linear-gradient(90deg,#7C3AED,#A78BFA)">
           <i class="bi bi-chevron-right cc-feat-arrow"></i>
           <div class="cc-feat-icon" style="background:rgba(124,58,237,.18)"><i class="bi bi-rocket-takeoff-fill" style="color:#A78BFA"></i></div>
           <div class="cc-feat-title">Store Launch Wizard</div>
@@ -436,7 +438,7 @@ shopHeader($pageTitle, 'commerce_cloud');
         </a>
 
         <!-- Theme Marketplace -->
-        <a href="/shop/theme_marketplace.php" class="cc-feat" style="--cc-feat-color:linear-gradient(90deg,#EC4899,#F472B6)">
+        <a href="<?= BASE_URL ?>/shop/theme_marketplace.php" class="cc-feat" style="--cc-feat-color:linear-gradient(90deg,#EC4899,#F472B6)">
           <i class="bi bi-chevron-right cc-feat-arrow"></i>
           <div class="cc-feat-icon" style="background:rgba(236,72,153,.15)"><i class="bi bi-palette-fill" style="color:#F472B6"></i></div>
           <div class="cc-feat-title">Theme Marketplace</div>
@@ -445,7 +447,7 @@ shopHeader($pageTitle, 'commerce_cloud');
         </a>
 
         <!-- Online Orders -->
-        <a href="/shop/online_orders.php" class="cc-feat" style="--cc-feat-color:linear-gradient(90deg,#06B6D4,#22D3EE)">
+        <a href="<?= BASE_URL ?>/shop/online_orders.php" class="cc-feat" style="--cc-feat-color:linear-gradient(90deg,#06B6D4,#22D3EE)">
           <i class="bi bi-chevron-right cc-feat-arrow"></i>
           <div class="cc-feat-icon" style="background:rgba(6,182,212,.15)"><i class="bi bi-bag-check-fill" style="color:#22D3EE"></i></div>
           <div class="cc-feat-title">Order Management</div>
@@ -502,7 +504,7 @@ shopHeader($pageTitle, 'commerce_cloud');
           <div>
             <div class="ai-rec-title">Launch Your Store First</div>
             <div class="ai-rec-reason">Complete the 4-step wizard to go live. Once launched, AI will analyze sales patterns and suggest which products to feature online.</div>
-            <button class="ai-rec-action" onclick="window.location='/shop/store_wizard.php'">
+            <button class="ai-rec-action" onclick="window.location='<?= BASE_URL ?>/shop/store_wizard.php'">
               <i class="bi bi-arrow-right-circle-fill"></i> Start Setup Wizard
             </button>
           </div>
@@ -513,7 +515,7 @@ shopHeader($pageTitle, 'commerce_cloud');
           <div>
             <div class="ai-rec-title">Pick Your Perfect Theme</div>
             <div class="ai-rec-reason">AI will analyze your product category and recommend the highest-converting theme for your business type.</div>
-            <button class="ai-rec-action" onclick="window.location='/shop/theme_marketplace.php'">
+            <button class="ai-rec-action" onclick="window.location='<?= BASE_URL ?>/shop/theme_marketplace.php'">
               <i class="bi bi-arrow-right-circle-fill"></i> Browse 20 Themes
             </button>
           </div>
@@ -524,7 +526,7 @@ shopHeader($pageTitle, 'commerce_cloud');
           <div>
             <div class="ai-rec-title">Publish Your Inventory</div>
             <div class="ai-rec-reason">After launch, publish your best-selling products online. AI will continuously optimize which products to show first.</div>
-            <button class="ai-rec-action" onclick="window.location='/shop/inventory.php'">
+            <button class="ai-rec-action" onclick="window.location='<?= BASE_URL ?>/shop/inventory.php'">
               <i class="bi bi-arrow-right-circle-fill"></i> View Inventory
             </button>
           </div>
@@ -535,16 +537,16 @@ shopHeader($pageTitle, 'commerce_cloud');
       <div class="mb-4">
         <div class="cc-section-title"><i class="bi bi-lightning-charge-fill"></i> Quick Actions</div>
         <div class="d-grid gap-2">
-          <a href="/shop/store_wizard.php" class="btn" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
+          <a href="<?= BASE_URL ?>/shop/store_wizard.php" class="btn" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
             <i class="bi bi-rocket-takeoff-fill"></i> Launch Store Wizard
           </a>
-          <a href="/shop/theme_marketplace.php" class="btn" style="background:rgba(236,72,153,.12);color:#F472B6;border:1px solid rgba(236,72,153,.25);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
+          <a href="<?= BASE_URL ?>/shop/theme_marketplace.php" class="btn" style="background:rgba(236,72,153,.12);color:#F472B6;border:1px solid rgba(236,72,153,.25);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
             <i class="bi bi-palette-fill"></i> Browse Themes
           </a>
-          <a href="/shop/online_orders.php" class="btn" style="background:rgba(6,182,212,.1);color:#22D3EE;border:1px solid rgba(6,182,212,.2);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
+          <a href="<?= BASE_URL ?>/shop/online_orders.php" class="btn" style="background:rgba(6,182,212,.1);color:#22D3EE;border:1px solid rgba(6,182,212,.2);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
             <i class="bi bi-bag-check-fill"></i> View Online Orders
           </a>
-          <a href="/shop/inventory.php" class="btn" style="background:#0f1a2e;color:var(--text2);border:1px solid rgba(14,206,206,.14);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
+          <a href="<?= BASE_URL ?>/shop/inventory.php" class="btn" style="background:#0f1a2e;color:var(--text2);border:1px solid rgba(14,206,206,.14);font-size:.82rem;font-weight:700;padding:.65rem;border-radius:10px;text-align:left;display:flex;align-items:center;gap:.6rem">
             <i class="bi bi-box-seam"></i> Manage Products
           </a>
         </div>
@@ -587,10 +589,10 @@ shopHeader($pageTitle, 'commerce_cloud');
         Turn your Stockora inventory into a live ecommerce store in under 5 minutes. No coding. No hosting. No hassle.
       </p>
       <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
-        <a href="/shop/store_wizard.php" class="launch-btn">
+        <a href="<?= BASE_URL ?>/shop/store_wizard.php" class="launch-btn">
           <i class="bi bi-rocket-takeoff-fill"></i> Start 4-Step Setup Wizard
         </a>
-        <a href="/shop/theme_marketplace.php" class="btn" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.15);font-size:.88rem;font-weight:700;padding:.85rem 1.8rem;border-radius:13px;display:inline-flex;align-items:center;gap:.5rem">
+        <a href="<?= BASE_URL ?>/shop/theme_marketplace.php" class="btn" style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.15);font-size:.88rem;font-weight:700;padding:.85rem 1.8rem;border-radius:13px;display:inline-flex;align-items:center;gap:.5rem">
           <i class="bi bi-palette-fill"></i> Preview Themes First
         </a>
       </div>

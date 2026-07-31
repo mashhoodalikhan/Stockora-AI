@@ -7,7 +7,8 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
     $initials = strtoupper(substr($userName, 0, 2));
     $lowStock = count(getLowStockProducts($shopId));
     $subStatus= getSubscriptionStatus($shopId);
-    $logoUrl  = !empty($shop['logo']) ? '/assets/uploads/' . $shop['logo'] : null;
+    $premiumAccess = hasPremiumFeatureAccess($shopId);
+    $logoUrl  = !empty($shop['logo']) ? BASE_URL . '/assets/uploads/' . $shop['logo'] : null;
 
     $subDaysLeft = null;
     $subEndDate  = null;
@@ -32,7 +33,8 @@ function shopHeader(string $pageTitle = 'Dashboard', string $activePage = ''): v
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="/assets/css/style.css" rel="stylesheet">
+<link href="<?= BASE_URL ?>/assets/css/style.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 /* ══════════════════════════════════════════
    SHOP OWNER PANEL — DEEP DARK THEME v2.0
@@ -245,7 +247,7 @@ textarea.form-control { min-height: 90px !important; resize: vertical !important
 .invalid-feedback { color: #FCA5A5 !important; }
 
 .card { background: #162236 !important; border: 1px solid rgba(20,220,200,.15) !important; border-radius: 14px !important; }
-.card-header { background: rgba(255,255,255,.04) !important; border-bottom: 1px solid rgba(20,220,200,.12) !important; color: #e8f4f4 !important; font-weight: 700 !important; border-radius: 14px 14px 0 0 !important; }
+.card-header { background: rgba(255,255,255,.04) !important; border-bottom: 1px solid rgba(20,220,200,.12) !important; color: #fff !important; font-weight: 700 !important; border-radius: 14px 14px 0 0 !important; }
 .card-body   { background: transparent !important; }
 
 h1,h2,h3,h4,h5,h6 { color: #e8f4f4 !important; }
@@ -307,6 +309,13 @@ td, th          { color: #e8f4f4 !important; }
 .alert-warning{background:rgba(245,158,11,.12)!important;border-left-color:#F59E0B!important;color:#FDE68A!important}
 .alert-info   {background:rgba(6,182,212,.12)!important;border-left-color:#06B6D4!important;color:#67E8F9!important}
 
+/* Keep metric labels readable on every page. */
+.app-wrapper .stat-card-label { color: #fff !important; opacity: 1 !important; }
+
+/* Force all global floating notifications to the dark shop theme. */
+#globalToast { background: #162236 !important; color: #fff !important; }
+#globalToast span { color: #fff !important; }
+
 hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
 </style>
 </head>
@@ -316,7 +325,10 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
 
 <!-- ════════════ SIDEBAR ════════════ -->
 <nav class="sidebar" id="sidebar">
-  <a href="/shop/index.php" class="sidebar-logo">
+  <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">
+    <i class="bi bi-x-lg"></i>
+  </button>
+  <a href="<?= BASE_URL ?>/shop/index.php" class="sidebar-logo">
     <div class="sidebar-logo-icon">
       <?php if ($logoUrl): ?>
       <img src="<?= htmlspecialchars($logoUrl) ?>" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">
@@ -330,101 +342,107 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
   <div class="sidebar-nav">
 
     <div class="nav-section-label">Main</div>
-    <a href="/shop/index.php"       class="nav-item-link <?= $activePage==='dashboard'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/index.php"       class="nav-item-link <?= $activePage==='dashboard'?'active':'' ?>">
       <i class="bi bi-speedometer2 nav-icon"></i>Dashboard
     </a>
-    <a href="/shop/analytics.php"   class="nav-item-link <?= $activePage==='analytics'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/analytics.php"   class="nav-item-link <?= $activePage==='analytics'?'active':'' ?>">
       <i class="bi bi-bar-chart-line nav-icon"></i>Analytics &amp; Tools
     </a>
-    <a href="/shop/daily_target.php" class="nav-item-link <?= in_array($activePage,['target','daily_target'])?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/daily_target.php" class="nav-item-link <?= in_array($activePage,['target','daily_target'])?'active':'' ?>">
       <i class="bi bi-bullseye nav-icon"></i>Daily Target
     </a>
-    <a href="/shop/pos.php"         class="nav-item-link <?= $activePage==='pos'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/pos.php"         class="nav-item-link <?= $activePage==='pos'?'active':'' ?>">
       <i class="bi bi-cart3 nav-icon"></i>POS Billing
     </a>
 
     <div class="nav-section-label">Inventory</div>
-    <a href="/shop/products.php"    class="nav-item-link <?= $activePage==='products'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/products.php"    class="nav-item-link <?= $activePage==='products'?'active':'' ?>">
       <i class="bi bi-box-seam nav-icon"></i>Products
       <?php if ($lowStock > 0): ?>
       <span class="nav-badge low-stock-badge"><?= $lowStock ?></span>
       <?php endif; ?>
     </a>
-    <a href="/shop/categories.php"  class="nav-item-link <?= $activePage==='categories'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/categories.php"  class="nav-item-link <?= $activePage==='categories'?'active':'' ?>">
       <i class="bi bi-tags nav-icon"></i>Categories
     </a>
-    <a href="/shop/purchases.php"   class="nav-item-link <?= $activePage==='purchases'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/purchases.php"   class="nav-item-link <?= $activePage==='purchases'?'active':'' ?>">
       <i class="bi bi-truck nav-icon"></i>Purchase Entry
     </a>
-    <a href="/shop/stock.php"       class="nav-item-link <?= $activePage==='stock'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/suppliers.php"   class="nav-item-link <?= $activePage==='suppliers'?'active':'' ?>">
+      <i class="bi bi-person-vcard nav-icon"></i>Suppliers &amp; Dues
+    </a>
+    <a href="<?= BASE_URL ?>/shop/stock.php"       class="nav-item-link <?= $activePage==='stock'?'active':'' ?>">
       <i class="bi bi-clipboard-data nav-icon"></i>Stock Report
     </a>
 
     <div class="nav-section-label">Sales</div>
-    <a href="/shop/sales.php"       class="nav-item-link <?= $activePage==='sales'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/sales.php"       class="nav-item-link <?= $activePage==='sales'?'active':'' ?>">
       <i class="bi bi-receipt nav-icon"></i>Sales History
     </a>
-    <a href="/shop/customers.php"   class="nav-item-link <?= $activePage==='customers'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/customer_returns.php" class="nav-item-link <?= $activePage==='customer_returns'?'active':'' ?>">
+      <i class="bi bi-arrow-return-left nav-icon"></i>Customer Returns
+    </a>
+    <a href="<?= BASE_URL ?>/shop/customers.php"   class="nav-item-link <?= $activePage==='customers'?'active':'' ?>">
       <i class="bi bi-people nav-icon"></i>Customers
     </a>
-    <a href="/shop/bulk_buyers.php" class="nav-item-link <?= $activePage==='buyers'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/bulk_buyers.php" class="nav-item-link <?= $activePage==='buyers'?'active':'' ?>">
       <i class="bi bi-building nav-icon"></i>Bulk Buyers
     </a>
-    <a href="/shop/credit_dues.php" class="nav-item-link <?= $activePage==='credit_dues'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/credit_dues.php" class="nav-item-link <?= $activePage==='credit_dues'?'active':'' ?>">
       <i class="bi bi-person-badge nav-icon"></i>Credit &amp; Dues
     </a>
 
     <div class="nav-section-label">Finance</div>
-    <a href="/shop/expenses.php"          class="nav-item-link <?= $activePage==='expenses'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/expenses.php"          class="nav-item-link <?= $activePage==='expenses'?'active':'' ?>">
       <i class="bi bi-wallet2 nav-icon"></i>Expenses
     </a>
-    <a href="/shop/zreport.php"           class="nav-item-link <?= $activePage==='zreport'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/zreport.php"           class="nav-item-link <?= $activePage==='zreport'?'active':'' ?>">
       <i class="bi bi-journal-check nav-icon"></i>Z-Report (EOD)
     </a>
-    <a href="/shop/profit_calculator.php" class="nav-item-link <?= $activePage==='profit_calc'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/profit_calculator.php" class="nav-item-link <?= $activePage==='profit_calc'?'active':'' ?>">
       <i class="bi bi-calculator nav-icon"></i>Profit &amp; Prices
     </a>
 
     <div class="nav-section-label">AI Features</div>
-    <a href="/shop/ai_lab.php" class="nav-item-link <?= $activePage==='ai_lab'?'active':'' ?>">
+    <a href="<?= $premiumAccess ? BASE_URL . '/shop/ai_lab.php' : BASE_URL . '/shop/subscription.php?msg=AI+Engine+is+available+on+paid+plans.&type=warning' ?>" class="nav-item-link <?= $activePage==='ai_lab'?'active':'' ?>">
       <i class="bi bi-robot nav-icon" style="color:#a78bfa;"></i>AI Smart Lab
-      <span class="nav-badge" style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);font-size:.55rem;padding:.1rem .38rem;border-radius:20px;">AI</span>
+      <span class="nav-badge" style="background:linear-gradient(135deg,#6C63FF,#3ECFCF);font-size:.55rem;padding:.1rem .38rem;border-radius:20px;"><?= $premiumAccess ? 'AI' : 'LOCKED' ?></span>
     </a>
 
     <div class="nav-section-label" style="color:rgba(167,139,250,.5)!important">Commerce Cloud</div>
-    <a href="/shop/commerce_cloud.php" class="nav-item-link <?= $activePage==='commerce_cloud'?'active':'' ?>" style="<?= $activePage==='commerce_cloud'?'':'background:rgba(124,58,237,.04)!important;' ?>">
+    <a href="<?= $premiumAccess ? BASE_URL . '/shop/commerce_cloud.php' : BASE_URL . '/shop/subscription.php?msg=Commerce+Cloud+is+available+on+paid+plans.&type=warning' ?>" class="nav-item-link <?= $activePage==='commerce_cloud'?'active':'' ?>" style="<?= $activePage==='commerce_cloud'?'':'background:rgba(124,58,237,.04)!important;' ?>">
       <i class="bi bi-cloud-fill nav-icon" style="color:#A78BFA;"></i>Commerce Cloud
-      <span class="nav-badge" style="background:linear-gradient(135deg,#7C3AED,#06B6D4);font-size:.5rem;padding:.1rem .38rem;border-radius:20px;letter-spacing:.3px">NEW</span>
+      <span class="nav-badge" style="background:linear-gradient(135deg,#7C3AED,#06B6D4);font-size:.5rem;padding:.1rem .38rem;border-radius:20px;letter-spacing:.3px"><?= $premiumAccess ? 'NEW' : 'LOCKED' ?></span>
     </a>
-    <a href="/shop/store_wizard.php" class="nav-item-link <?= $activePage==='store_wizard'?'active':'' ?>">
+    <a href="<?= $premiumAccess ? BASE_URL . '/shop/store_wizard.php' : BASE_URL . '/shop/subscription.php' ?>" class="nav-item-link <?= $activePage==='store_wizard'?'active':'' ?>">
       <i class="bi bi-rocket-takeoff-fill nav-icon" style="color:#8B5CF6;"></i>Store Wizard
     </a>
-    <a href="/shop/theme_marketplace.php" class="nav-item-link <?= $activePage==='theme_marketplace'?'active':'' ?>">
+    <a href="<?= $premiumAccess ? BASE_URL . '/shop/theme_marketplace.php' : BASE_URL . '/shop/subscription.php' ?>" class="nav-item-link <?= $activePage==='theme_marketplace'?'active':'' ?>">
       <i class="bi bi-palette-fill nav-icon" style="color:#EC4899;"></i>Theme Marketplace
     </a>
-    <a href="/shop/store_customize.php" class="nav-item-link <?= $activePage==='store_customize'?'active':'' ?>">
+    <a href="<?= $premiumAccess ? BASE_URL . '/shop/store_customize.php' : BASE_URL . '/shop/subscription.php' ?>" class="nav-item-link <?= $activePage==='store_customize'?'active':'' ?>">
       <i class="bi bi-sliders nav-icon" style="color:#6366f1;"></i>Store Customizer
     </a>
-    <a href="/shop/online_orders.php" class="nav-item-link <?= $activePage==='online_orders'?'active':'' ?>">
+    <a href="<?= $premiumAccess ? BASE_URL . '/shop/online_orders.php' : BASE_URL . '/shop/subscription.php' ?>" class="nav-item-link <?= $activePage==='online_orders'?'active':'' ?>">
       <i class="bi bi-bag-check-fill nav-icon" style="color:#22D3EE;"></i>Online Orders
     </a>
 
     <div class="nav-section-label">Alerts &amp; Data</div>
-    <a href="/shop/reorder_alerts.php" class="nav-item-link <?= $activePage==='reorder_alerts'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/reorder_alerts.php" class="nav-item-link <?= $activePage==='reorder_alerts'?'active':'' ?>">
       <i class="bi bi-bell-fill nav-icon"></i>Reorder Alerts
       <?php if ($lowStock > 0): ?>
       <span class="nav-badge" style="background:#ea5455;"><?= $lowStock ?></span>
       <?php endif; ?>
     </a>
-    <a href="/shop/import.php" class="nav-item-link <?= $activePage==='import'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/import.php" class="nav-item-link <?= $activePage==='import'?'active':'' ?>">
       <i class="bi bi-upload nav-icon"></i>Import Data
     </a>
-    <a href="/shop/export.php" class="nav-item-link <?= $activePage==='export'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/export.php" class="nav-item-link <?= $activePage==='export'?'active':'' ?>">
       <i class="bi bi-download nav-icon"></i>Export Data
     </a>
 
     <div class="nav-section-label">Account</div>
-    <a href="/shop/subscription.php" class="nav-item-link <?= $activePage==='subscription'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/subscription.php" class="nav-item-link <?= $activePage==='subscription'?'active':'' ?>">
       <i class="bi bi-calendar-check nav-icon"></i>Subscription
       <?php if ($subStatus==='expired'): ?>
       <span class="nav-badge">!</span>
@@ -432,10 +450,10 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
       <span class="nav-badge" style="background:#ff9f43;"><?= $subDaysLeft ?>d</span>
       <?php endif; ?>
     </a>
-    <a href="/shop/settings.php" class="nav-item-link <?= $activePage==='settings'?'active':'' ?>">
+    <a href="<?= BASE_URL ?>/shop/settings.php" class="nav-item-link <?= $activePage==='settings'?'active':'' ?>">
       <i class="bi bi-gear nav-icon"></i>Settings
     </a>
-    <a href="/logout.php" class="nav-item-link" style="color:rgba(234,84,85,.75)!important;">
+    <a href="<?= BASE_URL ?>/logout.php" class="nav-item-link" style="color:rgba(234,84,85,.75)!important;">
       <i class="bi bi-box-arrow-right nav-icon"></i>Logout
     </a>
 
@@ -470,7 +488,7 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
 
       <!-- Subscription days pill (md+) -->
       <?php if ($subDaysLeft !== null): ?>
-      <a href="/shop/subscription.php"
+      <a href="<?= BASE_URL ?>/shop/subscription.php"
          class="days-pill d-none d-md-inline-flex <?= $subDaysLeft<=3?'urgent':($subDaysLeft<=7?'warn':'ok') ?>">
         <i class="bi bi-calendar-check"></i>
         <?= $subDaysLeft ?>d left
@@ -479,14 +497,14 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
 
       <!-- Low stock alert -->
       <?php if ($lowStock > 0): ?>
-      <a href="/shop/reorder_alerts.php" class="topbar-btn" title="<?= $lowStock ?> low stock" style="position:relative;">
+      <a href="<?= BASE_URL ?>/shop/reorder_alerts.php" class="topbar-btn" title="<?= $lowStock ?> low stock" style="position:relative;">
         <i class="bi bi-exclamation-triangle-fill" style="color:#ff9f43;"></i>
         <span style="position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:8px;background:#ea5455;color:#fff;font-size:.52rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 2px;"><?= $lowStock ?></span>
       </a>
       <?php endif; ?>
 
       <!-- POS quick link -->
-      <a href="/shop/pos.php" class="topbar-btn" title="Open POS">
+      <a href="<?= BASE_URL ?>/shop/pos.php" class="topbar-btn" title="Open POS">
         <i class="bi bi-cart3"></i>
       </a>
 
@@ -500,7 +518,7 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
       </div>
 
       <!-- Logout -->
-      <a href="/logout.php" class="topbar-btn" title="Logout" style="color:#ea5455;">
+      <a href="<?= BASE_URL ?>/logout.php" class="topbar-btn" title="Logout" style="color:#ea5455;">
         <i class="bi bi-box-arrow-right"></i>
       </a>
     </div>
@@ -516,7 +534,7 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
       <strong>Subscription Expired!</strong>
       <span class="d-none d-md-inline"> Contact admin to renew.</span>
     </div>
-    <a href="/shop/subscription.php" class="btn btn-sm btn-danger flex-shrink-0">Renew</a>
+    <a href="<?= BASE_URL ?>/shop/subscription.php" class="btn btn-sm btn-danger flex-shrink-0">Renew</a>
   </div>
   <?php elseif ($subDaysLeft !== null && $subDaysLeft <= 7): ?>
   <div class="alert alert-warning mx-3 mt-3 mb-0 rounded-3 d-flex align-items-center gap-2 py-2 pe-2" style="border-left:4px solid #ff9f43;">
@@ -525,7 +543,7 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
       <strong><?= $subDaysLeft ?>d left!</strong>
       <span class="d-none d-md-inline"> Expires <?= date('d M Y', strtotime($subEndDate)) ?>.</span>
     </div>
-    <a href="/shop/subscription.php" class="btn btn-sm btn-warning flex-shrink-0">View</a>
+    <a href="<?= BASE_URL ?>/shop/subscription.php" class="btn btn-sm btn-warning flex-shrink-0">View</a>
   </div>
   <?php endif; ?>
 
@@ -538,27 +556,28 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
 
 <!-- ════════════ MOBILE BOTTOM NAV (Shop) ════════════ -->
 <nav class="mobile-bottom-nav" id="mobileBottomNav">
-  <a href="/shop/index.php"    id="mbn-home">  <i class="bi bi-speedometer2"></i><span>Home</span></a>
-  <a href="/shop/pos.php"      id="mbn-pos">   <i class="bi bi-cart3"></i><span>POS</span></a>
-  <a href="/shop/products.php" id="mbn-prod">  <i class="bi bi-box-seam"></i><span>Products</span>
+  <a href="<?= BASE_URL ?>/shop/index.php"    id="mbn-home">  <i class="bi bi-speedometer2"></i><span>Home</span></a>
+  <a href="<?= BASE_URL ?>/shop/pos.php"      id="mbn-pos">   <i class="bi bi-cart3"></i><span>POS</span></a>
+  <a href="<?= BASE_URL ?>/shop/products.php" id="mbn-prod">  <i class="bi bi-box-seam"></i><span>Products</span>
     <?php
     $ls = count(getLowStockProducts((int)($_SESSION['shop_id']??0)));
     if ($ls > 0): ?>
     <span class="mnav-badge"><?= $ls ?></span>
     <?php endif; ?>
   </a>
-  <a href="/shop/sales.php"    id="mbn-sales"> <i class="bi bi-receipt"></i><span>Sales</span></a>
+  <a href="<?= BASE_URL ?>/shop/sales.php"    id="mbn-sales"> <i class="bi bi-receipt"></i><span>Sales</span></a>
   <a href="#" onclick="toggleSidebar();return false;" id="mbn-more"><i class="bi bi-grid-3x3-gap"></i><span>More</span></a>
 </nav>
 
 </div><!-- /app-wrapper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/app.js?v=3"></script>
 <script>
+var BASE_URL = '<?= BASE_URL ?>';
 // Highlight active bottom nav item
 (function(){
   const path = window.location.pathname;
+  const base_url = document.querySelector('script[src*="app.js"]') ? BASE_URL || '' : '';
   const map = {
     '/shop/index.php':    'mbn-home',
     '/shop/pos.php':      'mbn-pos',
@@ -566,7 +585,7 @@ hr { border-color: rgba(20,220,200,.12) !important; opacity: 1 !important; }
     '/shop/sales.php':    'mbn-sales',
   };
   for (const [p, id] of Object.entries(map)) {
-    if (path === p || path.startsWith(p.replace('.php',''))) {
+    if (path === p || path.endsWith(p)) {
       const el = document.getElementById(id);
       if (el) el.classList.add('active');
     }

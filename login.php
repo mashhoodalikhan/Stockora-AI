@@ -2,8 +2,8 @@
 require_once 'includes/functions.php';
 startSession();
 
-if (isAdminLoggedIn()) { header('Location: /admin/index.php'); exit; }
-if (isShopLoggedIn())  { header('Location: /shop/index.php');  exit; }
+if (isAdminLoggedIn()) { header('Location:' . BASE_URL .'/admin/index.php'); exit; }
+if (isShopLoggedIn())  { header('Location:' . BASE_URL .'/shop/index.php');  exit; }
 
 $role  = $_GET['role'] ?? 'shop';
 $error = '';
@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['admin_name']  = $admin['name'];
                 $_SESSION['admin_role']  = $admin['role'];
                 $_SESSION['admin_email'] = $admin['email'];
-                header('Location: /admin/index.php'); exit;
+                header('Location: ' . BASE_URL . '/admin/index.php'); exit;
             } else { $error = 'Invalid admin credentials.'; }
         } else {
             $stmt = $db->prepare("SELECT u.*,s.name as shop_name,s.status as shop_status FROM users u JOIN shops s ON u.shop_id=s.id WHERE u.email=? AND u.status='active' LIMIT 1");
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['user_role'] = $user['role'];
                     $_SESSION['shop_name'] = $user['shop_name'];
                     $db->prepare("UPDATE users SET last_login=CURRENT_TIMESTAMP WHERE id=?")->execute([$user['id']]);
-                    header('Location: /shop/index.php'); exit;
+                    header('Location: ' . BASE_URL . '/shop/index.php'); exit;
                 }
             } else { $error = 'Invalid credentials or account inactive.'; }
         }
@@ -419,7 +419,7 @@ body{background:var(--dk);display:flex;align-items:stretch;min-height:100vh}
 <body>
 
 <!-- Background -->
-<a href="/landing.php" class="back-home"><i class="bi bi-arrow-left"></i> Back to Home</a>
+<a href="<?= BASE_URL ?>/landing.php" class="back-home"><i class="bi bi-arrow-left"></i> Back to Home</a>
 <div class="bg-canvas">
   <div class="orb orb-a"></div>
   <div class="orb orb-b"></div>

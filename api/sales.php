@@ -26,24 +26,66 @@ if ($method === 'POST') {
     
     // Validate items
     $items = $data['items'];
+    $saleType = in_array($data['sale_type'] ?? 'retail', ['retail','wholesale']) ? $data['sale_type'] : 'retail';
+    $buyerId = safeInt($data['buyer_id'] ?? 0);
+    $totalQty = array_sum(array_map(fn($item) => (int)($item['quantity'] ?? 0), $items));
+    $wholesaleApplies = false;
+    $buyerDiscount = 0.0;
+
+    if ($saleType === 'wholesale' && $buyerId) {
+        $buyerStmt = $db->prepare("SELECT min_qty_wholesale, wholesale_discount FROM bulk_buyers WHERE id=? AND shop_id=? AND status='active'");
+        $buyerStmt->execute([$buyerId, $shopId]);
+        $buyer = $buyerStmt->fetch();
+        if (!$buyer) {
+            jsonResponse(['success' => false, 'error' => 'Selected bulk buyer is not valid']);
+        }
+        $wholesaleApplies = $totalQty >= (int)$buyer['min_qty_wholesale'];
+        $buyerDiscount = $wholesaleApplies ? (float)$buyer['wholesale_discount'] : 0.0;
+    }
+
+    $productsById = [];
     foreach ($items as $item) {
         if (empty($item['product_id']) || empty($item['quantity']) || $item['quantity'] <= 0) {
             jsonResponse(['success' => false, 'error' => 'Invalid item data']);
         }
         // Check stock
-        $stmt = $db->prepare("SELECT stock_quantity FROM products WHERE id=? AND shop_id=?");
+        $stmt = $db->prepare("SELECT stock_quantity, retail_price, wholesale_price, company_price FROM products WHERE id=? AND shop_id=?");
         $stmt->execute([$item['product_id'], $shopId]);
         $product = $stmt->fetch();
         if (!$product || $product['stock_quantity'] < $item['quantity']) {
             jsonResponse(['success' => false, 'error' => "Insufficient stock for: {$item['product_name']}"]);
         }
+        $productsById[(int)$item['product_id']] = $product;
     }
+
+    // Always calculate prices on the server. Wholesale rates only apply when this
+    // buyer's configured minimum total cart quantity has been reached.
+    $subtotal = 0.0;
+    foreach ($items as &$item) {
+        $product = $productsById[(int)$item['product_id']];
+        $unitPrice = $wholesaleApplies ? (float)$product['wholesale_price'] : (float)$product['retail_price'];
+        $item['unit_price'] = $unitPrice;
+        $item['company_price'] = (float)$product['company_price'];
+        $item['total_price'] = $unitPrice * (int)$item['quantity'];
+        $subtotal += $item['total_price'];
+    }
+    unset($item);
+    // Record the actual applied rate, not merely the POS toggle selection.
+    $saleType = $wholesaleApplies ? 'wholesale' : 'retail';
+
+    $discountType = ($data['discount_type'] ?? 'amount') === 'percent' ? 'percent' : 'amount';
+    $manualInput = max(0, (float)($data['manual_discount'] ?? 0));
+    $manualDiscount = $discountType === 'percent' ? ($subtotal * $manualInput / 100) : min($manualInput, $subtotal);
+    $buyerDiscountAmount = $subtotal * $buyerDiscount / 100;
+    $discountAmount = min($subtotal, $manualDiscount + $buyerDiscountAmount);
+    $grandTotal = max(0, $subtotal - $discountAmount);
+    $amountPaid = max(0, (float)($data['amount_paid'] ?? 0));
+    $changeAmount = max(0, $amountPaid - $grandTotal);
     
     $db->beginTransaction();
     try {
         $invoiceNo = generateInvoiceNo($shopId);
-        $saleType = in_array($data['sale_type'], ['retail','wholesale']) ? $data['sale_type'] : 'retail';
-        $payStatus = in_array($data['payment_status'] ?? 'paid', ['paid','partial','credit']) ? $data['payment_status'] : 'paid';
+        $payStatus = $amountPaid >= $grandTotal ? 'paid' : 'partial';
         $payMethod = in_array($data['payment_method'] ?? 'cash', ['cash','card','online','credit']) ? $data['payment_method'] : 'cash';
         
         // Insert sale
@@ -51,14 +93,14 @@ if ($method === 'POST') {
         $stmt->execute([
             $shopId, $invoiceNo, $saleType,
             $data['customer_id'] ?: null,
-            $data['buyer_id'] ?: null,
+            $buyerId ?: null,
             $data['customer_name'] ?? 'Walk-in',
-            $data['subtotal'] ?? 0,
-            $data['discount'] ?? 0,
-            $data['discount_type'] ?? 'amount',
-            $data['grand_total'] ?? 0,
-            $data['amount_paid'] ?? 0,
-            $data['change_amount'] ?? 0,
+            $subtotal,
+            $discountAmount,
+            $discountType,
+            $grandTotal,
+            $amountPaid,
+            $changeAmount,
             $payMethod, $payStatus,
             $_SESSION['user_id']
         ]);
@@ -91,10 +133,10 @@ if ($method === 'POST') {
         
         // Update customer stats
         if (!empty($data['customer_id'])) {
-            $db->prepare("UPDATE customers SET total_purchases = total_purchases + ?, visit_count = visit_count + 1 WHERE id=? AND shop_id=?")->execute([$data['grand_total'], $data['customer_id'], $shopId]);
+            $db->prepare("UPDATE customers SET total_purchases = total_purchases + ?, visit_count = visit_count + 1 WHERE id=? AND shop_id=?")->execute([$grandTotal, $data['customer_id'], $shopId]);
         }
         if (!empty($data['buyer_id'])) {
-            $db->prepare("UPDATE bulk_buyers SET total_purchases = total_purchases + ? WHERE id=? AND shop_id=?")->execute([$data['grand_total'], $data['buyer_id'], $shopId]);
+            $db->prepare("UPDATE bulk_buyers SET total_purchases = total_purchases + ? WHERE id=? AND shop_id=?")->execute([$grandTotal, $buyerId, $shopId]);
         }
         
         $db->commit();
@@ -108,11 +150,11 @@ if ($method === 'POST') {
                 'customer_name' => $data['customer_name'] ?? 'Walk-in',
                 'sale_date' => date('Y-m-d H:i:s'),
                 'items' => $savedItems,
-                'subtotal' => $data['subtotal'],
-                'discount' => $data['discount'],
-                'grand_total' => $data['grand_total'],
-                'amount_paid' => $data['amount_paid'],
-                'change_amount' => $data['change_amount'],
+                'subtotal' => $subtotal,
+                'discount' => $discountAmount,
+                'grand_total' => $grandTotal,
+                'amount_paid' => $amountPaid,
+                'change_amount' => $changeAmount,
                 'payment_method' => $payMethod
             ]
         ]);

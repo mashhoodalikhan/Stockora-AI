@@ -62,7 +62,7 @@ adminHeader('Platform Analytics', 'analytics');
     </div>
     <div class="d-flex gap-1 flex-wrap">
         <?php foreach ([7=>'7d',30=>'30d',90=>'90d',365=>'1yr'] as $d => $lbl): ?>
-        <a href="?period=<?= $d ?>" class="btn btn-sm btn-<?= $period==$d?'primary':'outline-secondary' ?>"><?= $lbl ?></a>
+        <a href="<?= BASE_URL ?>?period=<?= $d ?>" class="btn btn-sm btn-<?= $period==$d?'primary':'outline-secondary' ?>"><?= $lbl ?></a>
         <?php endforeach; ?>
     </div>
 </div>
@@ -158,10 +158,10 @@ adminHeader('Platform Analytics', 'analytics');
 new Chart(document.getElementById('gmvChart'), {
     type: 'line',
     data: {
-        labels: <?= json_encode(array_map(fn($d) => $d['date'], array_filter($gmvTrend, fn($d,$i) => $i % max(1, intdiv($period,15)) === 0 || $i === count($gmvTrend)-1, ARRAY_FILTER_USE_BOTH))) ?>,
+        labels: <?= json_encode(array_values(array_map(fn($d) => $d['date'], array_filter($gmvTrend, fn($d,$i) => $i % max(1, intdiv($period,15)) === 0 || $i === count($gmvTrend)-1, ARRAY_FILTER_USE_BOTH)))) ?>,
         datasets: [{
             label: 'GMV (Rs)',
-            data: <?= json_encode(array_map(fn($d) => $d['total'], array_filter($gmvTrend, fn($d,$i) => $i % max(1, intdiv($period,15)) === 0 || $i === count($gmvTrend)-1, ARRAY_FILTER_USE_BOTH))) ?>,
+            data: <?= json_encode(array_values(array_map(fn($d) => $d['total'], array_filter($gmvTrend, fn($d,$i) => $i % max(1, intdiv($period,15)) === 0 || $i === count($gmvTrend)-1, ARRAY_FILTER_USE_BOTH)))) ?>,
             borderColor: '#6C63FF', backgroundColor: 'rgba(108,99,255,0.1)',
             fill: true, tension: 0.4, pointRadius: 3
         }]

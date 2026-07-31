@@ -229,7 +229,7 @@ adminHeader('Manage Shops', 'shops');
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             <?php if ($shop['logo']): ?>
-                            <img src="/assets/uploads/<?= htmlspecialchars($shop['logo']) ?>" width="36" height="36" style="border-radius:8px;object-fit:cover;" alt="">
+                            <img src="<?= BASE_URL ?>/assets/uploads/<?= htmlspecialchars($shop['logo']) ?>" width="36" height="36" style="border-radius:8px;object-fit:cover;" alt="">
                             <?php else: ?>
                             <div style="width:36px;height:36px;background:linear-gradient(135deg,#6C63FF,#3ECFCF);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">
                                 <?= strtoupper(substr($shop['name'],0,2)) ?>
@@ -265,7 +265,7 @@ adminHeader('Manage Shops', 'shops');
                             <button onclick="editShop(<?= htmlspecialchars(json_encode($shop)) ?>)" class="btn btn-xs btn-outline-primary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Edit Shop">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <a href="/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Manage Subscription">
+                            <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Manage Subscription">
                                 <i class="bi bi-calendar-plus"></i>
                             </a>
                             <button onclick="quickPayment(<?= $shop['id'] ?>, '<?= htmlspecialchars(addslashes($shop['name'])) ?>')" class="btn btn-xs btn-outline-info" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Quick Payment">

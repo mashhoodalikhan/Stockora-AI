@@ -149,9 +149,9 @@ shopHeader('Customer Credit & Dues', 'credit_dues');
             </div>
             <div class="col-md-4">
                 <div class="d-flex gap-1">
-                    <a href="?" class="btn btn-sm <?= $filter==='all' ? 'btn-primary' : 'btn-outline-secondary' ?>">All</a>
-                    <a href="?filter=dues" class="btn btn-sm <?= $filter==='dues' ? 'btn-danger' : 'btn-outline-danger' ?>">Has Dues</a>
-                    <a href="?filter=clear" class="btn btn-sm <?= $filter==='clear' ? 'btn-success' : 'btn-outline-success' ?>">Clear</a>
+                    <a href="<?= BASE_URL ?>?" class="btn btn-sm <?= $filter==='all' ? 'btn-primary' : 'btn-outline-secondary' ?>">All</a>
+                    <a href="<?= BASE_URL ?>?filter=dues" class="btn btn-sm <?= $filter==='dues' ? 'btn-danger' : 'btn-outline-danger' ?>">Has Dues</a>
+                    <a href="<?= BASE_URL ?>?filter=clear" class="btn btn-sm <?= $filter==='clear' ? 'btn-success' : 'btn-outline-success' ?>">Clear</a>
                 </div>
             </div>
         </div>

@@ -4,10 +4,10 @@ require_once 'includes/functions.php';
 startSession();
 
 if (isAdminLoggedIn()) {
-    header('Location: /admin/index.php');
+    header('Location: ' . BASE_URL . '/admin/index.php');
 } elseif (isShopLoggedIn()) {
-    header('Location: /shop/index.php');
+    header('Location: ' . BASE_URL . '/shop/index.php');
 } else {
-    header('Location: /landing.php');
+    header('Location: ' . BASE_URL . '/landing.php');
 }
 exit;

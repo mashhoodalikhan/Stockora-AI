@@ -101,10 +101,10 @@ adminHeader('Announcements', 'announcements');
     <?php else: ?>
     <div class="card-body p-3">
         <?php foreach ($announcements as $ann):
-            $typeColors = ['info'=>['bg'=>'#e8f4ff','border'=>'#007bff','text'=>'#007bff','icon'=>'info-circle'],
-                           'warning'=>['bg'=>'#fff8e8','border'=>'#ff9f43','text'=>'#ff9f43','icon'=>'exclamation-triangle'],
-                           'success'=>['bg'=>'#eafff0','border'=>'#28c76f','text'=>'#28c76f','icon'=>'check-circle'],
-                           'danger'=>['bg'=>'#fff0f0','border'=>'#ea5455','text'=>'#ea5455','icon'=>'x-circle']];
+            $typeColors = ['info'=>['bg'=>'rgba(59,130,246,.12)','border'=>'#60a5fa','text'=>'#93c5fd','icon'=>'info-circle'],
+                           'warning'=>['bg'=>'rgba(245,158,11,.12)','border'=>'#f59e0b','text'=>'#fcd34d','icon'=>'exclamation-triangle'],
+                           'success'=>['bg'=>'rgba(16,185,129,.12)','border'=>'#34d399','text'=>'#6ee7b7','icon'=>'check-circle'],
+                           'danger'=>['bg'=>'rgba(239,68,68,.12)','border'=>'#f87171','text'=>'#fca5a5','icon'=>'x-circle']];
             $tc = $typeColors[$ann['type']] ?? $typeColors['info'];
             $isExpired = $ann['expires_at'] && $ann['expires_at'] < date('Y-m-d H:i:s');
         ?>
@@ -123,7 +123,7 @@ adminHeader('Announcements', 'announcements');
                         <span class="badge bg-secondary">Inactive</span>
                         <?php endif; ?>
                     </div>
-                    <p class="mb-1 text-dark small"><?= nl2br(htmlspecialchars($ann['message'])) ?></p>
+                    <p class="mb-1 small" style="color:#f0ecff!important;"><?= nl2br(htmlspecialchars($ann['message'])) ?></p>
                     <div class="d-flex gap-3 flex-wrap" style="font-size:0.75rem;color:var(--text2,#8eb8c4);">
                         <span><i class="bi bi-calendar3 me-1"></i><?= date('d M Y H:i', strtotime($ann['created_at'])) ?></span>
                         <span><i class="bi bi-people me-1"></i>Target: <?= htmlspecialchars($ann['target']) ?></span>

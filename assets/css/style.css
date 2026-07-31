@@ -120,6 +120,15 @@ body {
 }
 .sidebar::-webkit-scrollbar { width: 3px; }
 .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 4px; }
+.sidebar-close {
+  display: none;
+  position: absolute; top: .7rem; right: .7rem; z-index: 1;
+  width: 34px; height: 34px; border: 0; border-radius: 9px;
+  background: rgba(255,255,255,.1); color: #fff;
+  align-items: center; justify-content: center;
+  cursor: pointer; font-size: .9rem;
+}
+.sidebar-close:hover { background: rgba(255,255,255,.18); }
 
 /* Logo */
 .sidebar-logo {
@@ -899,6 +908,7 @@ hr { border-color: var(--border2); opacity: 1; }
 
   .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-lg); }
   .sidebar.open { transform: translateX(0); }
+  .sidebar-close { display: inline-flex; }
   .sidebar-overlay.open { display: block; }
   .main-content { margin-left: 0; }
   .topbar-toggle { display: flex; }
@@ -1271,12 +1281,19 @@ body:has(.app-wrapper) {
 .app-wrapper .card-header {
   background: rgba(255,255,255,.045) !important;
   border-bottom: 1px solid var(--border, rgba(20,220,200,.12)) !important;
-  color: var(--text, #e8f4f4) !important;
+  color: #fff !important;
   font-weight: 700 !important;
   font-size: .9rem !important;
   border-radius: 14px 14px 0 0 !important;
   padding: .95rem 1.25rem !important;
 }
+.app-wrapper .card-header .card-title,
+.app-wrapper .card-header h1,
+.app-wrapper .card-header h2,
+.app-wrapper .card-header h3,
+.app-wrapper .card-header h4,
+.app-wrapper .card-header h5,
+.app-wrapper .card-header h6 { color: #fff !important; }
 .app-wrapper .card-body {
   background: transparent !important;
   padding: 1.25rem !important;
@@ -1768,7 +1785,7 @@ body:has(.app-wrapper) {
 
 /* ── Stat card values always bright ── */
 .app-wrapper .stat-card-value { color: var(--text, #e8f4f4) !important; }
-.app-wrapper .stat-card-label { color: var(--text2, #8eb8c4) !important; }
+.app-wrapper .stat-card-label { color: #fff !important; }
 
 /* ── Page header ── */
 .app-wrapper .page-title    { color: var(--text, #e8f4f4) !important; }

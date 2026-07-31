@@ -44,8 +44,8 @@ shopHeader('Stock Report', 'stock');
 <div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
     <h1 class="page-title"><i class="bi bi-clipboard-data me-2 text-primary"></i>Stock Report</h1>
     <div class="d-flex gap-2">
-        <a href="/shop/export.php?type=stock&download=1" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Export</a>
-        <a href="/shop/purchases.php" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>Add Stock</a>
+        <a href="<?= BASE_URL ?>/shop/export.php?type=stock&download=1" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Export</a>
+        <a href="<?= BASE_URL ?>/shop/purchases.php" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>Add Stock</a>
     </div>
 </div>
 
@@ -151,7 +151,7 @@ shopHeader('Stock Report', 'stock');
                             <td><?= $p['min_stock_alert'] ?></td>
                             <td><?= htmlspecialchars($p['unit']) ?></td>
                             <td><?= formatCurrency($p['retail_price'] * $p['stock_quantity']) ?></td>
-                            <td><a href="/shop/purchases.php?product_id=<?= $p['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Add Stock"><i class="bi bi-plus-circle"></i></a></td>
+                            <td><a href="<?= BASE_URL ?>/shop/purchases.php?product_id=<?= $p['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:0.2rem 0.5rem;font-size:0.75rem;" title="Add Stock"><i class="bi bi-plus-circle"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                         <?php if (empty($products)): ?><tr><td colspan="7" class="text-center py-4 text-muted">No products match filter</td></tr><?php endif; ?>

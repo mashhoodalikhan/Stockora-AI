@@ -17,11 +17,19 @@ function toggleSidebar() {
 function closeSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
-    if (!sidebar) return;
-    sidebar.classList.remove('open');
-    overlay.classList.remove('open');
+    if (sidebar) sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
     document.body.style.overflow = '';
 }
+
+// Use delegated handling as a fallback for sidebar close buttons. This also
+// works if an inline click handler is blocked by another page script.
+document.addEventListener('click', (event) => {
+    if (!event.target.closest('.sidebar-close')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeSidebar();
+});
 
 // Close sidebar on Escape
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
@@ -104,7 +112,7 @@ function showToast(message, type = 'success', duration = 3500) {
         position: fixed;
         ${isMobile ? 'bottom: 80px; left: .75rem; right: .75rem;' : 'top: 1rem; right: 1rem; min-width: 280px; max-width: 360px;'}
         z-index: 9999;
-        background: white; border-radius: 12px; padding: .85rem 1.1rem;
+        background: #162236; color: #e8f4f4; border-radius: 12px; padding: .85rem 1.1rem;
         box-shadow: 0 8px 32px rgba(0,0,0,.22);
         display: flex; align-items: center; gap: .7rem;
         border-left: 4px solid ${colors[type] || colors.success};

@@ -54,9 +54,9 @@ adminHeader('Dashboard', 'dashboard');
         <p class="page-subtitle">Welcome back, <?= htmlspecialchars($_SESSION['admin_name'] ?? 'Admin') ?>! Platform overview for <?= date('d M Y') ?></p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="/admin/shops.php" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>New Shop</a>
-        <a href="/admin/announcements.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-megaphone me-1"></i>Announce</a>
-        <a href="/admin/shops_export.php" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Export</a>
+        <a href="<?= BASE_URL ?>/admin/shops.php" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>New Shop</a>
+        <a href="<?= BASE_URL ?>/admin/announcements.php" class="btn btn-outline-secondary btn-sm"><i class="bi bi-megaphone me-1"></i>Announce</a>
+        <a href="<?= BASE_URL ?>/admin/shops_export.php" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Export</a>
     </div>
 </div>
 
@@ -68,7 +68,7 @@ adminHeader('Dashboard', 'dashboard');
         <strong><?= $expiringSoon ?> shop<?= $expiringSoon > 1 ? 's' : '' ?> expiring within 7 days!</strong>
         <span class="d-none d-md-inline"> Renew subscriptions to avoid service interruption.</span>
     </div>
-    <a href="/admin/subscriptions.php?filter=expiring" class="btn btn-sm btn-warning">View Now</a>
+    <a href="<?= BASE_URL ?>/admin/subscriptions.php?filter=expiring" class="btn btn-sm btn-warning">View Now</a>
 </div>
 <?php endif; ?>
 
@@ -120,7 +120,7 @@ adminHeader('Dashboard', 'dashboard');
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-bar-chart-line me-2 text-primary"></i>Monthly Revenue (Last 6 Months)</span>
-                <a href="/admin/payments.php" class="btn btn-sm btn-outline-primary">View All</a>
+                <a href="<?= BASE_URL ?>/admin/payments.php" class="btn btn-sm btn-outline-primary">View All</a>
             </div>
             <div class="card-body p-3"><canvas id="revenueChart" height="110"></canvas></div>
         </div>
@@ -156,7 +156,7 @@ adminHeader('Dashboard', 'dashboard');
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-megaphone me-2 text-primary"></i>Active Announcements</span>
-                <a href="/admin/announcements.php" class="btn btn-sm btn-outline-primary">Manage</a>
+                <a href="<?= BASE_URL ?>/admin/announcements.php" class="btn btn-sm btn-outline-primary">Manage</a>
             </div>
             <div class="card-body p-3">
                 <?php if (empty($announcements)): ?>
@@ -187,32 +187,32 @@ adminHeader('Dashboard', 'dashboard');
             <div class="card-body p-3">
                 <div class="row g-2">
                     <div class="col-6">
-                        <a href="/admin/shops.php" class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center gap-1">
+                        <a href="<?= BASE_URL ?>/admin/shops.php" class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center gap-1">
                             <i class="bi bi-shop fs-4"></i><span style="font-size:0.78rem;">New Shop</span>
                         </a>
                     </div>
                     <div class="col-6">
-                        <a href="/admin/subscriptions.php" class="btn btn-outline-success w-100 py-3 d-flex flex-column align-items-center gap-1">
+                        <a href="<?= BASE_URL ?>/admin/subscriptions.php" class="btn btn-outline-success w-100 py-3 d-flex flex-column align-items-center gap-1">
                             <i class="bi bi-calendar-plus fs-4"></i><span style="font-size:0.78rem;">Add Subscription</span>
                         </a>
                     </div>
                     <div class="col-6">
-                        <a href="/admin/announcements.php" class="btn btn-outline-warning w-100 py-3 d-flex flex-column align-items-center gap-1">
+                        <a href="<?= BASE_URL ?>/admin/announcements.php" class="btn btn-outline-warning w-100 py-3 d-flex flex-column align-items-center gap-1">
                             <i class="bi bi-megaphone fs-4"></i><span style="font-size:0.78rem;">Broadcast</span>
                         </a>
                     </div>
                     <div class="col-6">
-                        <a href="/admin/top_shops.php" class="btn btn-outline-info w-100 py-3 d-flex flex-column align-items-center gap-1">
+                        <a href="<?= BASE_URL ?>/admin/top_shops.php" class="btn btn-outline-info w-100 py-3 d-flex flex-column align-items-center gap-1">
                             <i class="bi bi-trophy fs-4"></i><span style="font-size:0.78rem;">Top Shops</span>
                         </a>
                     </div>
                     <div class="col-6">
-                        <a href="/admin/shops_export.php" class="btn btn-outline-secondary w-100 py-3 d-flex flex-column align-items-center gap-1">
+                        <a href="<?= BASE_URL ?>/admin/shops_export.php" class="btn btn-outline-secondary w-100 py-3 d-flex flex-column align-items-center gap-1">
                             <i class="bi bi-file-earmark-spreadsheet fs-4"></i><span style="font-size:0.78rem;">Export Data</span>
                         </a>
                     </div>
                     <div class="col-6">
-                        <a href="/admin/subscription_calendar.php" class="btn btn-outline-danger w-100 py-3 d-flex flex-column align-items-center gap-1">
+                        <a href="<?= BASE_URL ?>/admin/subscription_calendar.php" class="btn btn-outline-danger w-100 py-3 d-flex flex-column align-items-center gap-1">
                             <i class="bi bi-calendar3 fs-4"></i><span style="font-size:0.78rem;">Sub Calendar</span>
                         </a>
                     </div>
@@ -226,7 +226,7 @@ adminHeader('Dashboard', 'dashboard');
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span><i class="bi bi-shop me-2 text-primary"></i>Recent Shops</span>
-        <a href="/admin/shops.php" class="btn btn-sm btn-outline-primary">View All</a>
+        <a href="<?= BASE_URL ?>/admin/shops.php" class="btn btn-sm btn-outline-primary">View All</a>
     </div>
     <div class="table-responsive">
         <table class="table">
@@ -259,14 +259,14 @@ adminHeader('Dashboard', 'dashboard');
                     <td><span class="badge <?= $shop['status']==='active'?'status-active':'status-inactive' ?>"><?= ucfirst($shop['status']) ?></span></td>
                     <td>
                         <div class="d-flex gap-1">
-                            <a href="/admin/shops.php?action=edit&id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.72rem;"><i class="bi bi-pencil"></i></a>
-                            <a href="/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:.2rem .5rem;font-size:.72rem;"><i class="bi bi-calendar-plus"></i></a>
+                            <a href="<?= BASE_URL ?>/admin/shops.php?action=edit&id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.72rem;"><i class="bi bi-pencil"></i></a>
+                            <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-success" style="padding:.2rem .5rem;font-size:.72rem;"><i class="bi bi-calendar-plus"></i></a>
                         </div>
                     </td>
                 </tr>
                 <?php endforeach; ?>
                 <?php if (empty($recentShops)): ?>
-                <tr><td colspan="8" class="text-center py-4 text-muted">No shops yet. <a href="/admin/shops.php">Create first shop</a></td></tr>
+                <tr><td colspan="8" class="text-center py-4 text-muted">No shops yet. <a href="<?= BASE_URL ?>/admin/shops.php">Create first shop</a></td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

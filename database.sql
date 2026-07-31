@@ -75,7 +75,30 @@ CREATE TABLE IF NOT EXISTS `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
--- 4. SUBSCRIPTIONS
+-- 4. SUBSCRIPTION PLANS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `subscription_plans` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `monthly_price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `original_price` DECIMAL(10,2) DEFAULT NULL,
+  `description` VARCHAR(255) DEFAULT NULL,
+  `features` TEXT DEFAULT NULL,
+  `trial_days` INT(11) NOT NULL DEFAULT 0,
+  `offer_valid_months` INT(11) DEFAULT NULL,
+  `badge_text` VARCHAR(100) DEFAULT NULL,
+  `is_featured` TINYINT(1) NOT NULL DEFAULT 0,
+  `status` ENUM('active','inactive') NOT NULL DEFAULT 'active',
+  `sort_order` INT(11) NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_subscription_plans_name` (`name`),
+  KEY `idx_subscription_plans_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 5. SUBSCRIPTIONS
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `subscriptions` (
   `id`             INT(11)       NOT NULL AUTO_INCREMENT,
@@ -253,6 +276,8 @@ CREATE TABLE IF NOT EXISTS `bulk_buyers` (
   `address`             TEXT          DEFAULT NULL,
   `city`                VARCHAR(100)  DEFAULT NULL,
   `credit_limit`        DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `min_qty_wholesale`   INT(11)       NOT NULL DEFAULT 0,
+  `wholesale_discount`  DECIMAL(5,2)  NOT NULL DEFAULT 0.00,
   `outstanding_balance` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   `total_purchases`     DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   `notes`               TEXT          DEFAULT NULL,
@@ -346,16 +371,69 @@ CREATE TABLE IF NOT EXISTS `stock_movements` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
+-- FEATURE USAGE + CUSTOMER RETURNS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `shop_feature_usage` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `shop_id` INT(11) NOT NULL,
+  `feature_key` VARCHAR(50) NOT NULL,
+  `first_used_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_used_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `use_count` INT(11) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_feature_shop` (`shop_id`,`feature_key`),
+  KEY `idx_feature_key` (`feature_key`),
+  CONSTRAINT `fk_feature_usage_shop` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `customer_returns` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `shop_id` INT(11) NOT NULL,
+  `sale_id` INT(11) NOT NULL,
+  `customer_name` VARCHAR(255) DEFAULT NULL,
+  `reason` TEXT DEFAULT NULL,
+  `refund_method` VARCHAR(30) NOT NULL DEFAULT 'cash',
+  `refund_amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'completed',
+  `created_by` INT(11) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_returns_shop` (`shop_id`),
+  KEY `idx_returns_sale` (`sale_id`),
+  CONSTRAINT `fk_returns_shop` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_returns_sale` FOREIGN KEY (`sale_id`) REFERENCES `sales` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `customer_return_items` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `return_id` INT(11) NOT NULL,
+  `sale_item_id` INT(11) NOT NULL,
+  `product_id` INT(11) NOT NULL,
+  `product_name` VARCHAR(255) NOT NULL,
+  `quantity` INT(11) NOT NULL,
+  `unit_price` DECIMAL(10,2) NOT NULL,
+  `refund_amount` DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_return_items_return` (`return_id`),
+  CONSTRAINT `fk_return_items_return` FOREIGN KEY (`return_id`) REFERENCES `customer_returns` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_return_items_sale_item` FOREIGN KEY (`sale_item_id`) REFERENCES `sale_items` (`id`),
+  CONSTRAINT `fk_return_items_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
 -- 15. PURCHASES  (stock purchase / supplier invoices)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `purchases` (
   `id`            INT(11)       NOT NULL AUTO_INCREMENT,
+  `purchase_invoice_id` INT(11) DEFAULT NULL,
   `shop_id`       INT(11)       NOT NULL,
   `product_id`    INT(11)       NOT NULL,
+  `supplier_id`   INT(11)       DEFAULT NULL,
   `supplier_name` VARCHAR(255)  DEFAULT NULL,
   `quantity`      INT(11)       NOT NULL,
   `unit_price`    DECIMAL(10,2) NOT NULL,
   `total_amount`  DECIMAL(10,2) NOT NULL,
+  `amount_paid`   DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   `purchase_date` DATE          NOT NULL,
   `invoice_no`    VARCHAR(100)  DEFAULT NULL,
   `notes`         TEXT          DEFAULT NULL,
@@ -364,9 +442,50 @@ CREATE TABLE IF NOT EXISTS `purchases` (
   PRIMARY KEY (`id`),
   KEY `idx_pur_shop`    (`shop_id`),
   KEY `idx_pur_product` (`product_id`),
+  KEY `idx_pur_invoice` (`purchase_invoice_id`),
+  KEY `idx_pur_supplier` (`supplier_id`),
   KEY `idx_pur_date`    (`purchase_date`),
   CONSTRAINT `fk_pur_shop`    FOREIGN KEY (`shop_id`)    REFERENCES `shops`    (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_pur_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 15A. SUPPLIERS & SUPPLIER PAYMENTS
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `suppliers` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT, `shop_id` INT(11) NOT NULL,
+  `name` VARCHAR(255) NOT NULL, `phone` VARCHAR(50) DEFAULT NULL,
+  `email` VARCHAR(150) DEFAULT NULL, `address` TEXT DEFAULT NULL,
+  `opening_balance` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `status` ENUM('active','inactive') NOT NULL DEFAULT 'active',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`), UNIQUE KEY `uq_supplier_shop_name` (`shop_id`,`name`),
+  KEY `idx_supplier_shop` (`shop_id`),
+  CONSTRAINT `fk_supplier_shop` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_invoices` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT, `shop_id` INT(11) NOT NULL, `supplier_id` INT(11) NOT NULL,
+  `supplier_name` VARCHAR(255) NOT NULL, `invoice_no` VARCHAR(100) NOT NULL,
+  `total_amount` DECIMAL(10,2) NOT NULL, `amount_paid` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `purchase_date` DATE NOT NULL, `notes` TEXT DEFAULT NULL, `created_by` INT(11) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`), UNIQUE KEY `uq_purchase_invoice_shop_no` (`shop_id`,`invoice_no`),
+  KEY `idx_purchase_invoice_supplier` (`supplier_id`), KEY `idx_purchase_invoice_date` (`purchase_date`),
+  CONSTRAINT `fk_purchase_invoice_shop` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_purchase_invoice_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `supplier_payments` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT, `shop_id` INT(11) NOT NULL, `supplier_id` INT(11) NOT NULL,
+  `amount` DECIMAL(10,2) NOT NULL, `payment_date` DATE NOT NULL,
+  `payment_method` VARCHAR(50) NOT NULL DEFAULT 'cash', `reference_no` VARCHAR(100) DEFAULT NULL,
+  `notes` TEXT DEFAULT NULL, `created_by` INT(11) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`), KEY `idx_supplier_payment_shop` (`shop_id`), KEY `idx_supplier_payment_supplier` (`supplier_id`),
+  CONSTRAINT `fk_supplier_payment_shop` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_supplier_payment_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
@@ -442,7 +561,34 @@ CREATE TABLE IF NOT EXISTS `settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
--- 20. IMPORT LOGS
+-- 20. ONLINE ORDERS  (orders submitted from public storefront)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS `online_orders` (
+  `id`               INT(11)       NOT NULL AUTO_INCREMENT,
+  `shop_id`          INT(11)       NOT NULL,
+  `order_number`     VARCHAR(100)  NOT NULL,
+  `customer_name`    VARCHAR(255)  NOT NULL,
+  `customer_phone`   VARCHAR(50)   DEFAULT NULL,
+  `customer_address` TEXT          DEFAULT NULL,
+  `customer_note`    TEXT          DEFAULT NULL,
+  `items`            LONGTEXT      NOT NULL,
+  `subtotal`         DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `total`            DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `payment_method`   VARCHAR(50)   NOT NULL DEFAULT 'cod',
+  `source`           VARCHAR(50)   NOT NULL DEFAULT 'store',
+  `status`           VARCHAR(30)   NOT NULL DEFAULT 'pending',
+  `created_at`       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_online_orders_number` (`order_number`),
+  KEY `idx_online_orders_shop` (`shop_id`),
+  KEY `idx_online_orders_status` (`status`),
+  KEY `idx_online_orders_created` (`created_at`),
+  CONSTRAINT `fk_online_orders_shop` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 21. IMPORT LOGS
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `import_logs` (
   `id`            INT(11)      NOT NULL AUTO_INCREMENT,
@@ -461,7 +607,7 @@ CREATE TABLE IF NOT EXISTS `import_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
--- 21. EXPORT LOGS
+-- 22. EXPORT LOGS
 -- ============================================================
 CREATE TABLE IF NOT EXISTS `export_logs` (
   `id`           INT(11)      NOT NULL AUTO_INCREMENT,

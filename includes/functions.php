@@ -29,14 +29,14 @@ function isShopLoggedIn(): bool {
 
 function requireAdmin(): void {
     if (!isAdminLoggedIn()) {
-        header('Location: /login.php?role=admin&msg=unauthorized');
+        header('Location: ' . BASE_URL . '/login.php?role=admin&msg=unauthorized');
         exit;
     }
 }
 
 function requireShop(): void {
     if (!isShopLoggedIn()) {
-        header('Location: /login.php?role=shop&msg=unauthorized');
+        header('Location: ' . BASE_URL . '/login.php?role=shop&msg=unauthorized');
         exit;
     }
     // Check subscription — allow access to subscription page and logout always
@@ -45,7 +45,7 @@ function requireShop(): void {
     if (!in_array(basename($_SERVER['PHP_SELF']), $allowed)) {
         $status = getSubscriptionStatus($shopId);
         if ($status === 'expired' || $status === 'no_subscription') {
-            header('Location: /shop/subscription.php?msg=expired');
+            header('Location: ' . BASE_URL . '/shop/subscription.php?msg=expired');
             exit;
         }
     }
@@ -63,6 +63,36 @@ function getSubscriptionStatus(int $shopId): string {
     $stmt2->execute([$shopId]);
     if (!$stmt2->fetch()) return 'no_subscription';
     return 'expired';
+}
+
+/** A free trial has normal core-POS access but excludes premium features. */
+function isFreeTrial(int $shopId): bool {
+    $db = getDB();
+    $stmt = $db->prepare("SELECT id FROM subscriptions
+        WHERE shop_id=? AND status='active' AND start_date<=? AND end_date>=? AND plan_name='Free Trial'
+        AND NOT EXISTS (
+            SELECT 1 FROM subscriptions paid
+            WHERE paid.shop_id=subscriptions.shop_id AND paid.status='active'
+              AND paid.start_date<=? AND paid.end_date>=? AND paid.plan_name<>'Free Trial'
+        )
+        LIMIT 1");
+    $today = date('Y-m-d');
+    $stmt->execute([$shopId, $today, $today, $today, $today]);
+    return (bool)$stmt->fetchColumn();
+}
+
+function hasPremiumFeatureAccess(int $shopId): bool {
+    return getSubscriptionStatus($shopId) === 'active' && !isFreeTrial($shopId);
+}
+
+/** Block direct access to a premium page; navigation-only locks are not sufficient. */
+function requirePremiumFeature(int $shopId, string $featureName): void {
+    if (hasPremiumFeatureAccess($shopId)) return;
+    $message = isFreeTrial($shopId)
+        ? $featureName . ' is available on paid plans. Upgrade after your free trial to unlock it.'
+        : 'An active paid subscription is required to use ' . $featureName . '.';
+    header('Location: ' . BASE_URL . '/shop/subscription.php?msg=' . urlencode($message) . '&type=warning');
+    exit;
 }
 
 // Password Hashing
@@ -117,6 +147,52 @@ function safeFloat($val): float {
     return (float) filter_var($val, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 }
 
+/** Create the supplier module tables/columns for installations upgraded from v2.0. */
+function ensureSupplierSchema(PDO $db): void {
+    static $ready = false;
+    if ($ready) return;
+    $db->exec("CREATE TABLE IF NOT EXISTS suppliers (
+        id INT(11) NOT NULL AUTO_INCREMENT, shop_id INT(11) NOT NULL,
+        name VARCHAR(255) NOT NULL, phone VARCHAR(50) DEFAULT NULL,
+        email VARCHAR(150) DEFAULT NULL, address TEXT DEFAULT NULL,
+        opening_balance DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+        status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (id), UNIQUE KEY uq_supplier_shop_name (shop_id,name),
+        KEY idx_supplier_shop (shop_id),
+        CONSTRAINT fk_supplier_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->exec("CREATE TABLE IF NOT EXISTS supplier_payments (
+        id INT(11) NOT NULL AUTO_INCREMENT, shop_id INT(11) NOT NULL, supplier_id INT(11) NOT NULL,
+        amount DECIMAL(10,2) NOT NULL, payment_date DATE NOT NULL,
+        payment_method VARCHAR(50) NOT NULL DEFAULT 'cash', reference_no VARCHAR(100) DEFAULT NULL,
+        notes TEXT DEFAULT NULL, created_by INT(11) DEFAULT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id), KEY idx_supplier_payment_shop (shop_id), KEY idx_supplier_payment_supplier (supplier_id),
+        CONSTRAINT fk_supplier_payment_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+        CONSTRAINT fk_supplier_payment_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->exec("CREATE TABLE IF NOT EXISTS purchase_invoices (
+        id INT(11) NOT NULL AUTO_INCREMENT, shop_id INT(11) NOT NULL, supplier_id INT(11) NOT NULL,
+        supplier_name VARCHAR(255) NOT NULL, invoice_no VARCHAR(100) NOT NULL,
+        total_amount DECIMAL(10,2) NOT NULL, amount_paid DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+        purchase_date DATE NOT NULL, notes TEXT DEFAULT NULL, created_by INT(11) DEFAULT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id), UNIQUE KEY uq_purchase_invoice_shop_no (shop_id,invoice_no),
+        KEY idx_purchase_invoice_supplier (supplier_id), KEY idx_purchase_invoice_date (purchase_date),
+        CONSTRAINT fk_purchase_invoice_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+        CONSTRAINT fk_purchase_invoice_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $column = $db->query("SHOW COLUMNS FROM purchases LIKE 'supplier_id'")->fetch();
+    if (!$column) $db->exec("ALTER TABLE purchases ADD COLUMN supplier_id INT(11) DEFAULT NULL AFTER product_id");
+    $column = $db->query("SHOW COLUMNS FROM purchases LIKE 'amount_paid'")->fetch();
+    if (!$column) $db->exec("ALTER TABLE purchases ADD COLUMN amount_paid DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER total_amount");
+    $column = $db->query("SHOW COLUMNS FROM purchases LIKE 'purchase_invoice_id'")->fetch();
+    if (!$column) $db->exec("ALTER TABLE purchases ADD COLUMN purchase_invoice_id INT(11) DEFAULT NULL AFTER id");
+    $ready = true;
+}
+
 // JSON Response
 function jsonResponse(array $data, int $code = 200): void {
     http_response_code($code);
@@ -145,6 +221,16 @@ function getShopSetting(int $shopId, string $key, string $default = ''): string 
     $stmt->execute([$shopId, $key]);
     $row = $stmt->fetch();
     return $row ? $row['setting_value'] : $default;
+}
+
+/** Record that a shop has opened a premium platform feature. */
+function trackShopFeatureUsage(int $shopId, string $feature): void {
+    if ($shopId <= 0 || !in_array($feature, ['commerce_cloud', 'ai_lab'], true)) return;
+    $db = getDB();
+    $stmt = $db->prepare("INSERT INTO shop_feature_usage (shop_id, feature_key, first_used_at, last_used_at, use_count)
+        VALUES (?, ?, NOW(), NOW(), 1)
+        ON DUPLICATE KEY UPDATE last_used_at=NOW(), use_count=use_count+1");
+    $stmt->execute([$shopId, $feature]);
 }
 
 // Set shop settings
@@ -253,6 +339,10 @@ function getAdminDashboardStats(): array {
 function redirect(string $url, string $msg = '', string $type = 'success'): void {
     $sep = strpos($url, '?') !== false ? '&' : '?';
     if ($msg) $url .= $sep . 'msg=' . urlencode($msg) . '&type=' . $type;
+    // Prepend BASE_URL if path starts with /
+    if (str_starts_with($url, '/')) {
+        $url = BASE_URL . $url;
+    }
     header('Location: ' . $url);
     exit;
 }

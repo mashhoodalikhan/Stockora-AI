@@ -38,7 +38,7 @@ $topBySales = $topBySales->fetchAll();
 $topByProducts = $db->prepare("
     SELECT s.id, s.name,
            COUNT(p.id) as product_count,
-           SUM(p.stock_quantity) as total_stock,
+           COALESCE(SUM(p.stock_quantity), 0) as total_stock,
            COALESCE(SUM(p.retail_price * p.stock_quantity),0) as stock_value
     FROM shops s LEFT JOIN products p ON p.shop_id=s.id AND p.status='active'
     GROUP BY s.id ORDER BY product_count DESC LIMIT 10
@@ -59,7 +59,7 @@ adminHeader('Top Shops', 'top_shops');
     </div>
     <div class="d-flex gap-2">
         <?php foreach (['7'=>'7 Days','30'=>'30 Days','90'=>'90 Days','365'=>'1 Year'] as $d => $label): ?>
-        <a href="?period=<?= $d ?>" class="btn btn-sm btn-<?= $period==$d?'primary':'outline-secondary' ?>"><?= $label ?></a>
+        <a href="<?= BASE_URL ?>?period=<?= $d ?>" class="btn btn-sm btn-<?= $period==$d?'primary':'outline-secondary' ?>"><?= $label ?></a>
         <?php endforeach; ?>
     </div>
 </div>
@@ -136,10 +136,10 @@ adminHeader('Top Shops', 'top_shops');
                     </td>
                     <td class="fw-semibold"><?= htmlspecialchars($shop['name']) ?></td>
                     <td><span class="badge bg-primary"><?= $shop['product_count'] ?></span></td>
-                    <td><?= number_format($shop['total_stock'],0) ?> units</td>
+                    <td><?= number_format((float) ($shop['total_stock'] ?? 0), 0) ?> units</td>
                     <td class="fw-bold text-success">Rs. <?= number_format($shop['stock_value'],0) ?></td>
                     <td>
-                        <a href="/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.72rem;">View Sub</a>
+                        <a href="<?= BASE_URL ?>/admin/subscriptions.php?shop_id=<?= $shop['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:.2rem .5rem;font-size:.72rem;">View Sub</a>
                     </td>
                 </tr>
                 <?php endforeach; ?>

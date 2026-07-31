@@ -144,7 +144,7 @@ adminHeader('Subscription Invoices', 'invoice_gen');
                 </tr>
             </tbody>
             <tfoot>
-                <tr class="table-light">
+                <tr class="invoice-subtotal-row">
                     <td colspan="4" class="text-end fw-bold">Subtotal:</td>
                     <td class="text-end fw-bold"><?= formatCurrency($payment['amount']) ?></td>
                 </tr>
@@ -169,8 +169,8 @@ adminHeader('Subscription Invoices', 'invoice_gen');
 </div>
 <div class="d-flex gap-2 mb-4 no-print">
     <button onclick="window.print()" class="btn btn-primary"><i class="bi bi-printer me-1"></i>Print Invoice</button>
-    <a href="/admin/invoice_generator.php" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to All</a>
-    <a href="/admin/payments.php" class="btn btn-outline-secondary"><i class="bi bi-cash-coin me-1"></i>All Payments</a>
+    <a href="<?= BASE_URL ?>/admin/invoice_generator.php" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to All</a>
+    <a href="<?= BASE_URL ?>/admin/payments.php" class="btn btn-outline-secondary"><i class="bi bi-cash-coin me-1"></i>All Payments</a>
 </div>
 <?php endif; ?>
 
@@ -217,11 +217,29 @@ adminHeader('Subscription Invoices', 'invoice_gen');
 </div>
 
 <style>
+#invoicePrintArea .invoice-subtotal-row > td {
+    background: rgba(255,255,255,.06) !important;
+    color: #f0ecff !important;
+    border-color: rgba(167,139,250,.16) !important;
+}
 @media print {
-    .no-print, nav.sidebar, .topbar, .sidebar-overlay { display: none !important; }
-    .main-content { margin: 0 !important; padding: 0 !important; }
-    .page-content { padding: 0 !important; }
-    #invoicePrintArea { box-shadow: none !important; border: none !important; }
+    @page { margin: 12mm; }
+    body * { visibility: hidden; }
+    #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
+    #invoicePrintArea {
+        position: absolute; left: 0; top: 0; width: 100%; margin: 0;
+        background: #fff !important; color: #000 !important;
+        box-shadow: none !important; border: none !important;
+    }
+    #invoicePrintArea .card-body { background: #fff !important; }
+    #invoicePrintArea h4, #invoicePrintArea h5, #invoicePrintArea h6,
+    #invoicePrintArea p, #invoicePrintArea small, #invoicePrintArea td,
+    #invoicePrintArea th, #invoicePrintArea div, #invoicePrintArea span {
+        color: #000 !important; -webkit-text-fill-color: #000 !important;
+    }
+    #invoicePrintArea .invoice-subtotal-row > td,
+    #invoicePrintArea .table-success > td { background: #fff !important; }
+    #invoicePrintArea .badge { border: 1px solid #555 !important; }
 }
 </style>
 

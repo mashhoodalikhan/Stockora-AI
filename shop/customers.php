@@ -133,7 +133,7 @@ shopHeader('Customers', 'customers');
                 <input type="text" class="form-control" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Search customers...">
             </div>
             <button type="submit" class="btn btn-primary">Search</button>
-            <a href="customers.php" class="btn btn-outline-secondary">Clear</a>
+            <a href="<?= BASE_URL ?>customers.php" class="btn btn-outline-secondary">Clear</a>
         </form>
     </div>
 </div>

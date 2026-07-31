@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/functions.php';
 requireShop();
+requirePremiumFeature((int)$_SESSION['shop_id'], 'Commerce Cloud');
 require_once '../includes/shop_layout.php';
 $shopId    = (int)$_SESSION['shop_id'];
 $shopName  = $_SESSION['shop_name'] ?? 'My Shop';
@@ -14,7 +15,7 @@ $slugRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND 
 $slugRow->execute([$shopId]);
 $storeSlug = $slugRow->fetchColumn() ?: '';
 $host = (isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']==='on'?'https':'http').'://'.$_SERVER['HTTP_HOST'];
-$storeUrl = $host.'/store.php?s='.urlencode($storeSlug);
+$storeUrl = BASE_URL . '/store.php?s=' . urlencode($storeSlug);
 
 /* ══════════════════════════════════════════════════════
    AJAX HANDLERS
@@ -910,7 +911,7 @@ shopHeader($pageTitle, 'theme_marketplace');
   <!-- HERO -->
   <div class="tm-hero">
     <div style="position:relative;z-index:1">
-      <a href="/shop/commerce_cloud.php" style="color:var(--tm-text2);text-decoration:none;font-size:.76rem;display:inline-flex;align-items:center;gap:.3rem;margin-bottom:.8rem"><i class="bi bi-arrow-left"></i> Commerce Cloud</a>
+      <a href="<?= BASE_URL ?>/shop/commerce_cloud.php" style="color:var(--tm-text2);text-decoration:none;font-size:.76rem;display:inline-flex;align-items:center;gap:.3rem;margin-bottom:.8rem"><i class="bi bi-arrow-left"></i> Commerce Cloud</a>
       <div class="tm-hero-label"><i class="bi bi-palette-fill"></i> Enterprise Theme Marketplace</div>
       <h1><?= count($themes) ?> Professionally Designed Store Themes</h1>
       <p class="tm-hero-sub">Covers 15+ industries · Unique design language per theme · Live Preview · One-click install · Theme rollback</p>
@@ -927,8 +928,8 @@ shopHeader($pageTitle, 'theme_marketplace');
         <i class="bi bi-check-circle-fill"></i> Active: <?= htmlspecialchars($savedTheme) ?>
       </span>
       <?php endif; ?>
-      <a href="/shop/store_customize.php" class="tm-hero-btn primary"><i class="bi bi-sliders"></i> Customizer</a>
-      <a href="/shop/store_wizard.php" class="tm-hero-btn outline"><i class="bi bi-rocket-takeoff-fill"></i> Wizard</a>
+      <a href="<?= BASE_URL ?>/shop/store_customize.php" class="tm-hero-btn primary"><i class="bi bi-sliders"></i> Customizer</a>
+      <a href="<?= BASE_URL ?>/shop/store_wizard.php" class="tm-hero-btn outline"><i class="bi bi-rocket-takeoff-fill"></i> Wizard</a>
     </div>
   </div>
 
@@ -1229,7 +1230,7 @@ function installTheme(name,id) {
   .then(function(r){return r.json()})
   .then(function(d){
     if(d.success){
-      tmToast('✓ Theme "'+name+'" installed!','#34D399','/shop/store_customize.php');
+      tmToast('✓ Theme "'+name+'" installed!','#34D399','<?= BASE_URL ?>/shop/store_customize.php');
       /* update LP install btn */
       var lbi=document.getElementById('tmLpInstallBtn');
       if(lbi){lbi.innerHTML='<i class="bi bi-check-circle-fill"></i> Active Theme';lbi.style.background='rgba(16,185,129,.15)';lbi.style.color='#34D399';}
@@ -1387,7 +1388,7 @@ function buildDModalBody(t) {
   html+='<div class="tm-dm-cta">';
   html+='<button class="'+iBtnClass+'" onclick="installTheme(\''+t.name.replace(/'/g,"\\'")+'\',\''+t.id+'\')">'+iLabel+'</button>';
   html+='<button class="tm-dm-btn outline" onclick="closeDModal();setTimeout(function(){openLpModal(\''+t.id+'\')},150)"><i class="bi bi-play-circle-fill"></i> Live Preview</button>';
-  html+='<a href="/shop/store_customize.php" class="tm-dm-btn outline"><i class="bi bi-sliders"></i> Customizer</a>';
+  html+='<a href="<?= BASE_URL ?>/shop/store_customize.php" class="tm-dm-btn outline"><i class="bi bi-sliders"></i> Customizer</a>';
   html+='</div>';
   document.getElementById('tmDmBody').innerHTML=html;
 }

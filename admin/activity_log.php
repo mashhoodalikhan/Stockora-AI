@@ -84,7 +84,7 @@ adminHeader('Shop Activity Log', 'activity_log');
         <p class="page-subtitle">Real-time activity tracking across all shops</p>
     </div>
     <?php if ($shopData): ?>
-    <a href="?shop_id=0" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>All Shops</a>
+    <a href="<?= BASE_URL ?>?shop_id=0" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>All Shops</a>
     <?php endif; ?>
 </div>
 

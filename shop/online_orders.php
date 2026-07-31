@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/functions.php';
 requireShop();
+requirePremiumFeature((int)$_SESSION['shop_id'], 'Commerce Cloud');
 require_once '../includes/shop_layout.php';
 $shopId   = (int)$_SESSION['shop_id'];
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
@@ -178,6 +179,10 @@ shopHeader($pageTitle, 'online_orders');
 .order-dot {
   width: 7px; height: 7px; border-radius: 50%; display: inline-block;
 }
+
+/* Native select menu: keep the status picker dark on Windows/Chrome too. */
+.status-sel { color-scheme: dark; }
+.status-sel option { background: #0d1526; color: #fff; }
 .dot-pending    { background: #FCD34D; }
 .dot-confirmed  { background: #38BDF8; }
 .dot-processing { background: #A78BFA; animation: pulseOO 2s ease-in-out infinite; }
@@ -277,7 +282,7 @@ shopHeader($pageTitle, 'online_orders');
   <div class="oo-header">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem">
       <div>
-        <a href="/shop/commerce_cloud.php" style="color:var(--text2);text-decoration:none;font-size:.78rem;display:inline-flex;align-items:center;gap:.35rem;margin-bottom:.6rem">
+        <a href="<?= BASE_URL ?>/shop/commerce_cloud.php" style="color:var(--text2);text-decoration:none;font-size:.78rem;display:inline-flex;align-items:center;gap:.35rem;margin-bottom:.6rem">
           <i class="bi bi-arrow-left"></i> Commerce Cloud
         </a>
         <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.2);border-radius:30px;padding:.25rem .8rem;font-size:.67rem;font-weight:700;color:#22D3EE;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.5rem">
@@ -331,12 +336,12 @@ shopHeader($pageTitle, 'online_orders');
 
   <!-- ══ STATUS TABS ══ -->
   <div class="order-status-tabs">
-    <a href="?status=all"        class="ost-tab <?= $statusFilter==='all'       ?'active':'' ?>">All Orders <span class="ost-count"><?= (int)($m['total']??0) ?></span></a>
-    <a href="?status=pending"    class="ost-tab <?= $statusFilter==='pending'   ?'active':'' ?>"><span class="order-dot dot-pending"></span> Pending <span class="ost-count"><?= (int)($m['pending_count']??0) ?></span></a>
-    <a href="?status=confirmed"  class="ost-tab <?= $statusFilter==='confirmed' ?'active':'' ?>"><span class="order-dot dot-confirmed"></span> Confirmed</a>
-    <a href="?status=processing" class="ost-tab <?= $statusFilter==='processing'?'active':'' ?>"><span class="order-dot dot-processing"></span> Processing</a>
-    <a href="?status=delivered"  class="ost-tab <?= $statusFilter==='delivered' ?'active':'' ?>"><span class="order-dot dot-delivered"></span> Delivered <span class="ost-count"><?= (int)($m['delivered_count']??0) ?></span></a>
-    <a href="?status=cancelled"  class="ost-tab <?= $statusFilter==='cancelled' ?'active':'' ?>"><span class="order-dot dot-cancelled"></span> Cancelled</a>
+    <a href="<?= BASE_URL ?>?status=all"        class="ost-tab <?= $statusFilter==='all'       ?'active':'' ?>">All Orders <span class="ost-count"><?= (int)($m['total']??0) ?></span></a>
+    <a href="<?= BASE_URL ?>?status=pending"    class="ost-tab <?= $statusFilter==='pending'   ?'active':'' ?>"><span class="order-dot dot-pending"></span> Pending <span class="ost-count"><?= (int)($m['pending_count']??0) ?></span></a>
+    <a href="<?= BASE_URL ?>?status=confirmed"  class="ost-tab <?= $statusFilter==='confirmed' ?'active':'' ?>"><span class="order-dot dot-confirmed"></span> Confirmed</a>
+    <a href="<?= BASE_URL ?>?status=processing" class="ost-tab <?= $statusFilter==='processing'?'active':'' ?>"><span class="order-dot dot-processing"></span> Processing</a>
+    <a href="<?= BASE_URL ?>?status=delivered"  class="ost-tab <?= $statusFilter==='delivered' ?'active':'' ?>"><span class="order-dot dot-delivered"></span> Delivered <span class="ost-count"><?= (int)($m['delivered_count']??0) ?></span></a>
+    <a href="<?= BASE_URL ?>?status=cancelled"  class="ost-tab <?= $statusFilter==='cancelled' ?'active':'' ?>"><span class="order-dot dot-cancelled"></span> Cancelled</a>
   </div>
 
   <!-- ══ ACTION BAR ══ -->
@@ -360,7 +365,7 @@ shopHeader($pageTitle, 'online_orders');
         Your ecommerce store hasn't received any orders yet. Share your store link with customers!
       </p>
       <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
-        <a href="/shop/commerce_cloud.php" class="btn" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.85rem;font-weight:700;padding:.7rem 1.5rem;border-radius:12px;border:none;display:inline-flex;align-items:center;gap:.5rem">
+        <a href="<?= BASE_URL ?>/shop/commerce_cloud.php" class="btn" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.85rem;font-weight:700;padding:.7rem 1.5rem;border-radius:12px;border:none;display:inline-flex;align-items:center;gap:.5rem">
           <i class="bi bi-cloud-fill"></i> Go to Commerce Cloud
         </a>
       </div>
@@ -418,7 +423,7 @@ shopHeader($pageTitle, 'online_orders');
             <div style="display:flex;gap:.3rem">
               <button class="tbl-action primary" onclick="viewOrder(<?= $ord['id'] ?>)" title="View"><i class="bi bi-eye"></i></button>
               <?php if ($ord['customer_phone']): ?>
-              <a href="tel:<?= preg_replace('/[^0-9+]/','',$ord['customer_phone']) ?>" class="tbl-action" title="Call" style="text-decoration:none"><i class="bi bi-telephone"></i></a>
+              <a href=tel:<?= preg_replace('/[^0-9+]/','',$ord['customer_phone']) ?>" class="tbl-action" title="Call" style="text-decoration:none"><i class="bi bi-telephone"></i></a>
               <?php endif; ?>
             </div>
           </td>

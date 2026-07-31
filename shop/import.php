@@ -174,7 +174,7 @@ shopHeader('Import Data', 'import');
                         </tbody>
                     </table>
                 </div>
-                <a href="/shop/download_template.php" class="btn btn-outline-primary btn-sm">
+                <a href="<?= BASE_URL ?>/shop/download_template.php" class="btn btn-outline-primary btn-sm">
                     <i class="bi bi-file-earmark-spreadsheet me-1"></i>Download CSV Template
                 </a>
                 <small class="text-muted d-block mt-2">💡 Tip: Open in Excel, fill data, then Save As → CSV (Comma Separated Values)</small>

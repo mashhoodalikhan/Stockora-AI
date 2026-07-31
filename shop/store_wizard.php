@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/functions.php';
 requireShop();
+requirePremiumFeature((int)$_SESSION['shop_id'], 'Commerce Cloud');
 require_once '../includes/shop_layout.php';
 $shopId   = (int)$_SESSION['shop_id'];
 $shopName = $_SESSION['shop_name'] ?? 'My Shop';
@@ -47,9 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['wizard_action'])) {
             $slug = strtolower(preg_replace('/[^a-z0-9-]/', '', str_replace(' ', '-', strtolower($storeName))));
             $slug = $slug ?: 'shop-' . $shopId;
             // Save slug separately for the /store.php route
-            $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
-            $storeUrl = $protocol . '://' . $host . '/store.php?s=' . urlencode($slug);
+            $storeUrl = BASE_URL . '/store.php?s=' . urlencode($slug);
         }
         $upsertSlug = strtolower(preg_replace('/[^a-z0-9-]/', '', str_replace(' ', '-', strtolower($storeName))));
         $upsertSlug = $upsertSlug ?: 'shop-' . $shopId;
@@ -368,10 +367,10 @@ shopHeader($pageTitle, 'store_wizard');
     </a>
   </div>
   <div style="display:flex;flex-direction:column;gap:.75rem;width:100%;max-width:320px">
-    <a href="/shop/commerce_cloud.php" class="launch-final-btn" style="text-decoration:none">
+    <a href="<?= BASE_URL ?>/shop/commerce_cloud.php" class="launch-final-btn" style="text-decoration:none">
       <i class="bi bi-cloud-fill"></i> Go to Commerce Cloud
     </a>
-    <a href="/shop/theme_marketplace.php" style="color:#A78BFA;text-decoration:none;font-size:.85rem">
+    <a href="<?= BASE_URL ?>/shop/theme_marketplace.php" style="color:#A78BFA;text-decoration:none;font-size:.85rem">
       <i class="bi bi-palette-fill me-1"></i> Customize Theme
     </a>
   </div>
@@ -382,7 +381,7 @@ shopHeader($pageTitle, 'store_wizard');
 
   <!-- Page Header -->
   <div class="mb-3">
-    <a href="/shop/commerce_cloud.php" style="color:var(--text2);text-decoration:none;font-size:.82rem;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:.75rem">
+    <a href="<?= BASE_URL ?>/shop/commerce_cloud.php" style="color:var(--text2);text-decoration:none;font-size:.82rem;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:.75rem">
       <i class="bi bi-arrow-left"></i> Back to Commerce Cloud
     </a>
     <h1 style="font-size:1.6rem;font-weight:900;color:#fff;letter-spacing:-.6px;margin:0">Store Launch Wizard</h1>
@@ -552,7 +551,7 @@ shopHeader($pageTitle, 'store_wizard');
       </div>
 
       <div style="margin-top:1rem;text-align:center">
-        <a href="/shop/theme_marketplace.php" target="_blank" style="font-size:.8rem;color:#A78BFA;text-decoration:none">
+        <a href="<?= BASE_URL ?>/shop/theme_marketplace.php" target="_blank" style="font-size:.8rem;color:#A78BFA;text-decoration:none">
           <i class="bi bi-grid-3x3-gap-fill me-1"></i> View all 20 themes in full detail <i class="bi bi-arrow-right"></i>
         </a>
       </div>

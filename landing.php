@@ -2,8 +2,15 @@
 require_once 'includes/functions.php';
 startSession();
 // If already logged in, redirect to appropriate dashboard
-if (isAdminLoggedIn()) { header('Location: /admin/index.php'); exit; }
-if (isShopLoggedIn())  { header('Location: /shop/index.php');  exit; }
+if (isAdminLoggedIn()) { header('Location: ' . BASE_URL . '/admin/index.php'); exit; }
+if (isShopLoggedIn())  { header('Location: ' . BASE_URL . '/shop/index.php');  exit; }
+$landingPlans = [];
+try {
+    $landingDb = getDB();
+    if ($landingDb->query("SHOW TABLES LIKE 'subscription_plans'")->fetchColumn()) {
+        $landingPlans = $landingDb->query("SELECT * FROM subscription_plans WHERE status='active' ORDER BY sort_order, id")->fetchAll();
+    }
+} catch (Exception $e) { $landingPlans = []; }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -161,11 +168,11 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
 .btn-hero-sec:hover{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.22)}
 
 .hero-stats{
-  display:flex;flex-wrap:wrap;gap:2rem;margin-top:3.5rem;
+  display:flex;justify-content:center;flex-wrap:wrap;gap:2.5rem;margin-top:3.5rem;width:100%;
   animation:fadeUp .6s ease .65s both;
 }
-.hstat{text-align:left}
-.hstat-num{font-size:2rem;font-weight:900;color:#fff;line-height:1;letter-spacing:-1px}
+.hstat{text-align:center}
+.hstat-num{font-size:2.45rem;font-weight:900;color:#fff;line-height:1;letter-spacing:-1.2px}
 .hstat-lbl{font-size:.75rem;color:var(--text-dim);font-weight:500;margin-top:.2rem}
 .hstat-num .gr{background:linear-gradient(135deg,var(--pr3),var(--sc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
@@ -382,6 +389,9 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
   color:#fff;font-size:.65rem;font-weight:800;
   padding:.25rem .7rem;border-radius:20px;letter-spacing:.5px;
 }
+.price-trial{background:linear-gradient(135deg,#059669,#10B981);box-shadow:0 4px 14px rgba(16,185,129,.28)}
+.price-original{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#F87171;opacity:.7}
+.price-offer-note{display:inline-flex;align-items:center;gap:.35rem;margin:.75rem 0 -.2rem;padding:.32rem .65rem;border-radius:8px;background:rgba(16,185,129,.12);color:#6EE7B7;font-size:.72rem;font-weight:700}
 .price-name{font-size:.85rem;font-weight:700;color:var(--pr3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.75rem}
 .price-amount{font-size:2.6rem;font-weight:900;color:#fff;line-height:1;letter-spacing:-1px}
 .price-amount sup{font-size:1rem;font-weight:700;vertical-align:super}
@@ -561,10 +571,13 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
 
   /* Hero */
   .hero{padding:6.5rem 0 4rem;min-height:auto;align-items:flex-start}
+  .hero .col-lg-6:first-child{text-align:center}
+  .hero-badge{margin-left:auto;margin-right:auto}
   .hero-visual{margin-top:2.5rem}
   .float-card{display:none}
   .hero-title{font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:-1.5px}
-  .hero-sub{font-size:1rem;max-width:100%}
+  .hero-sub{font-size:1rem;max-width:100%;margin-left:auto;margin-right:auto}
+  .hero-btns{justify-content:center}
   .hero-stats{gap:1.5rem;margin-top:2.5rem}
   .hstat-num{font-size:1.7rem}
 
@@ -610,7 +623,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
   .btn-hero-primary,.btn-hero-sec{justify-content:center;width:100%;font-size:.9rem;padding:.8rem 1.5rem}
   .hero-stats{gap:1rem;flex-wrap:wrap}
   .hstat{min-width:calc(50% - .5rem)}
-  .hstat-num{font-size:1.5rem}
+  .hstat-num{font-size:1.7rem}
   .hstat-lbl{font-size:.7rem}
 
   /* Browser mock */
@@ -676,7 +689,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
   .hero-badge{font-size:.65rem;padding:.28rem .8rem}
   .hero-stats{gap:.85rem;margin-top:2rem}
   .hstat{min-width:calc(50% - .45rem)}
-  .hstat-num{font-size:1.4rem}
+  .hstat-num{font-size:1.6rem}
 
   /* Sections */
   .section{padding:3.5rem 0}
@@ -762,7 +775,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
   .hero-sub{font-size:.85rem}
   .btn-hero-primary,.btn-hero-sec{font-size:.85rem;padding:.75rem 1.2rem}
   .hstat{min-width:calc(50% - .4rem)}
-  .hstat-num{font-size:1.3rem;letter-spacing:-.5px}
+  .hstat-num{font-size:1.5rem;letter-spacing:-.5px}
 
   /* Stat cards in video section */
   .col-6 .stat-mini{padding:.6rem!important}
@@ -793,7 +806,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
   <a href="#pricing"         onclick="closeMobileMenu()"><i class="bi bi-tag-fill"></i> Pricing</a>
   <a href="#testimonials"    onclick="closeMobileMenu()"><i class="bi bi-star-fill"></i> Reviews</a>
   <a href="#faq"             onclick="closeMobileMenu()"><i class="bi bi-question-circle-fill"></i> FAQ</a>
-  <a href="/login.php"    class="mobile-menu-cta"><i class="bi bi-rocket-takeoff-fill"></i> Start Free Trial</a>
+  <a href="<?= BASE_URL ?>/register.php" class="mobile-menu-cta"><i class="bi bi-rocket-takeoff-fill"></i> Start Free Trial</a>
 </div>
 
 <!-- Background -->
@@ -809,7 +822,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
 <nav class="navbar-land" id="navbar">
   <div class="container">
     <div class="d-flex align-items-center justify-content-between">
-      <a href="/landing.php" class="nav-brand">
+      <a href="<?= BASE_URL ?>/landing.php" class="nav-brand">
         <div class="nav-brand-icon"><i class="bi bi-cpu-fill"></i></div>
         <span class="nav-brand-name">Stockora&nbsp;<span class="ai">AI</span></span>
       </a>
@@ -821,14 +834,15 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
         <a href="#testimonials"    class="nav-link-item">Reviews</a>
         <a href="#faq"             class="nav-link-item">FAQ</a>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <a href="/login.php" class="nav-cta d-none d-sm-inline-flex">
-          <i class="bi bi-arrow-right-circle-fill me-1"></i> Get Started Free
+      <div class="d-flex align-items-center gap-1">
+        <a href="<?= BASE_URL ?>/login.php" class="nav-cta d-none d-sm-inline-flex">
+          <i class="bi bi-arrow-right-circle-fill me-2"></i> Sign In
         </a>
+        
         <button class="nav-hamburger d-md-none" id="hamburgerBtn" aria-label="Menu">
           <span></span><span></span><span></span>
         </button>
-      </div>
+      </div>  
     </div>
   </div>
 </nav>
@@ -852,30 +866,12 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
           Billing, stock alerts, customer credit, and AI-powered insights — all in one place.
         </p>
         <div class="hero-btns">
-          <a href="/login.php" class="btn-hero-primary">
+          <a href="<?= BASE_URL ?>/register.php" class="btn-hero-primary">
             <i class="bi bi-play-circle-fill"></i> Start Free Trial
           </a>
           <a href="#demo" class="btn-hero-sec">
             <i class="bi bi-play-fill"></i> Watch Demo
           </a>
-        </div>
-        <div class="hero-stats">
-          <div class="hstat">
-            <div class="hstat-num"><span class="gr">500+</span></div>
-            <div class="hstat-lbl">Active Shops</div>
-          </div>
-          <div class="hstat">
-            <div class="hstat-num"><span class="gr">2M+</span></div>
-            <div class="hstat-lbl">Transactions</div>
-          </div>
-          <div class="hstat">
-            <div class="hstat-num"><span class="gr">99.9%</span></div>
-            <div class="hstat-lbl">Uptime</div>
-          </div>
-          <div class="hstat">
-            <div class="hstat-num"><span class="gr">4.9★</span></div>
-            <div class="hstat-lbl">User Rating</div>
-          </div>
         </div>
       </div>
 
@@ -928,6 +924,24 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
       </div>
 
     </div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-num"><span class="gr" data-counter-target="500" data-counter-suffix="+">500+</span></div>
+        <div class="hstat-lbl">Active Shops</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num"><span class="gr" data-counter-target="2000000" data-counter-suffix="M+" data-counter-format="millions">2M+</span></div>
+        <div class="hstat-lbl">Transactions</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num"><span class="gr" data-counter-target="99.9" data-counter-suffix="%" data-counter-decimals="1">99.9%</span></div>
+        <div class="hstat-lbl">Uptime</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num"><span class="gr" data-counter-target="4.9" data-counter-suffix="★" data-counter-decimals="1">4.9★</span></div>
+        <div class="hstat-lbl">User Rating</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -953,7 +967,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
             id="demoVideo"
             width="100%"
             style="aspect-ratio:16/9;border:none;display:block;"
-            src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&showinfo=0&color=white&autoplay=0"
+            src="assets/images/demo.mp4"
             title="Stockora AI — Shop Owner Dashboard Walkthrough"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen>
@@ -1152,7 +1166,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
           </div>
           <?php endforeach; ?>
           <div style="margin-top:1.75rem;display:flex;gap:.85rem;flex-wrap:wrap">
-            <a href="/login.php" style="display:inline-flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.9rem;font-weight:800;padding:.8rem 1.75rem;border-radius:13px;text-decoration:none;box-shadow:0 6px 24px rgba(124,58,237,.45);transition:all .3s">
+            <a href="<?= BASE_URL ?>/register.php" style="display:inline-flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,#7C3AED,#8B5CF6);color:#fff;font-size:.9rem;font-weight:800;padding:.8rem 1.75rem;border-radius:13px;text-decoration:none;box-shadow:0 6px 24px rgba(124,58,237,.45);transition:all .3s">
               <i class="bi bi-rocket-takeoff-fill"></i> Launch Your Store
             </a>
             <a href="#demo" style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);font-size:.9rem;font-weight:600;padding:.8rem 1.5rem;border-radius:13px;text-decoration:none;border:1px solid rgba(255,255,255,.15)">
@@ -1221,28 +1235,28 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
       <div class="row g-4 align-items-center">
         <div class="col-6 col-md-3">
           <div class="stat-showcase">
-            <div class="ss-num">500+</div>
+            <div class="ss-num" data-counter-target="500" data-counter-suffix="+">500+</div>
             <div class="ss-lbl">Active Shop Owners</div>
           </div>
         </div>
         <div class="col-md-1 d-none d-md-block"><div class="ss-divider" style="height:80px;margin:auto"></div></div>
         <div class="col-6 col-md-2">
           <div class="stat-showcase">
-            <div class="ss-num">2M+</div>
+            <div class="ss-num" data-counter-target="2000000" data-counter-suffix="M+" data-counter-format="millions">2M+</div>
             <div class="ss-lbl">Transactions Processed</div>
           </div>
         </div>
         <div class="col-md-1 d-none d-md-block"><div class="ss-divider" style="height:80px;margin:auto"></div></div>
         <div class="col-6 col-md-2">
           <div class="stat-showcase">
-            <div class="ss-num">15+</div>
+            <div class="ss-num" data-counter-target="15" data-counter-suffix="+">15+</div>
             <div class="ss-lbl">Powerful Modules</div>
           </div>
         </div>
         <div class="col-md-1 d-none d-md-block"><div class="ss-divider" style="height:80px;margin:auto"></div></div>
         <div class="col-6 col-md-2">
           <div class="stat-showcase">
-            <div class="ss-num">99.9%</div>
+            <div class="ss-num" data-counter-target="99.9" data-counter-suffix="%" data-counter-decimals="1">99.9%</div>
             <div class="ss-lbl">System Uptime</div>
           </div>
         </div>
@@ -1260,11 +1274,29 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
       <p class="section-sub mx-auto">All plans include unlimited POS billing, inventory management, and 24/7 support.</p>
     </div>
     <div class="row g-4 justify-content-center mt-3">
+      <?php if ($landingPlans): foreach ($landingPlans as $plan):
+          $features = array_filter(array_map('trim', preg_split('/\R/', $plan['features'] ?? '')));
+          $isCustom = (float)$plan['monthly_price'] <= 0;
+      ?>
+      <div class="col-md-4 col-lg-4 reveal">
+        <div class="price-card <?= $plan['is_featured'] ? 'featured' : '' ?> h-100">
+          <?php if ($plan['badge_text']): ?><span class="price-badge <?= $plan['trial_days'] ? 'price-trial' : '' ?>"><?= htmlspecialchars($plan['badge_text']) ?></span><?php endif; ?>
+          <div class="price-name"><?= htmlspecialchars($plan['name']) ?></div>
+          <?php if ($isCustom): ?><div class="price-amount" style="font-size:1.8rem">Custom</div><?php else: ?><div class="price-amount"><sup>Rs.</sup><?php if ($plan['original_price']): ?><span class="price-original"><?= number_format($plan['original_price']) ?></span><?php else: ?><?= number_format($plan['monthly_price']) ?><?php endif; ?><sub>/mo</sub></div><?php endif; ?>
+          <?php if ($plan['trial_days']): ?><div class="price-offer-note"><i class="bi bi-calendar-check-fill"></i> <?= (int)$plan['trial_days'] ?> days free trial<?= $plan['offer_valid_months'] ? ' — offer valid for '.(int)$plan['offer_valid_months'].' months' : '' ?></div><?php endif; ?>
+          <div class="price-desc"><?= htmlspecialchars($plan['description'] ?? '') ?></div>
+          <?php foreach ($features as $feature): ?><div class="price-feature"><i class="bi bi-check-circle-fill ok"></i><?= htmlspecialchars($feature) ?></div><?php endforeach; ?>
+          <a href="<?= $isCustom ? 'mailto:support@stockora.ai' : BASE_URL.'/register.php' ?>" class="price-btn <?= $plan['is_featured'] ? 'price-btn-primary' : 'price-btn-sec' ?>"><?= $isCustom ? 'Contact Sales' : ($plan['trial_days'] ? 'Start Free Trial' : 'Get Started Now') ?></a>
+        </div>
+      </div>
+      <?php endforeach; else: ?>
       <!-- Basic -->
       <div class="col-md-4 col-lg-4 reveal">
         <div class="price-card h-100">
+          <span class="price-badge price-trial"><i class="bi bi-gift-fill me-1"></i>7 Days Free Trial</span>
           <div class="price-name">Basic</div>
-          <div class="price-amount"><sup>Rs.</sup>5,000<sub>/mo</sub></div>
+          <div class="price-amount"><sup>Rs.</sup><span class="price-original">8,000</span><sub>/mo</sub></div>
+          <div class="price-offer-note"><i class="bi bi-calendar-check-fill"></i> 7 days free trial — offer valid for 3 months</div>
           <div class="price-desc">Perfect for small shops just getting started with digital POS.</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>POS Billing (Unlimited)</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Inventory Management</div>
@@ -1272,7 +1304,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Customer Management</div>
           <div class="price-feature faded"><i class="bi bi-dash-circle no"></i>AI Smart Lab</div>
           <div class="price-feature faded"><i class="bi bi-dash-circle no"></i>Advanced Analytics</div>
-          <a href="/login.php" class="price-btn price-btn-sec">Start Free Trial</a>
+          <a href="<?= BASE_URL ?>/register.php" class="price-btn price-btn-sec">Start Free Trial</a>
         </div>
       </div>
       <!-- Pro (Featured) -->
@@ -1280,7 +1312,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
         <div class="price-card featured h-100">
           <span class="price-badge">⭐ Most Popular</span>
           <div class="price-name">Professional</div>
-          <div class="price-amount"><sup>Rs.</sup>10,000<sub>/mo</sub></div>
+          <div class="price-amount"><sup>Rs.</sup>15,000<sub>/mo</sub></div>
           <div class="price-desc">Full-featured plan for growing businesses who need every tool.</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Everything in Basic</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>AI Smart Lab Access</div>
@@ -1289,7 +1321,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Daily Target Monitoring</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i><span style="color:#A78BFA;font-weight:700">Commerce Cloud</span> Store</div>
           <div class="price-feature"><i class="bi bi-check-circle-fill ok"></i>Priority Support</div>
-          <a href="/login.php" class="price-btn price-btn-primary">Get Started Now</a>
+          <a href="<?= BASE_URL ?>/register.php" class="price-btn price-btn-primary">Get Started Now</a>
         </div>
       </div>
       <!-- Enterprise -->
@@ -1307,6 +1339,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
           <a href="mailto:support@stockora.ai" class="price-btn price-btn-sec">Contact Sales</a>
         </div>
       </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>
@@ -1415,7 +1448,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
         <h2 style="font-size:clamp(2rem,4vw,3.2rem);font-weight:900;color:#fff;letter-spacing:-1.5px;margin-bottom:1rem">Ready to Transform Your Business?</h2>
         <p style="font-size:1rem;color:rgba(226,232,240,.6);max-width:500px;margin:0 auto 2rem;line-height:1.7">Join 500+ shop owners who already use Stockora AI to run smarter, sell more, and grow faster.</p>
         <div class="cta-banner-btns" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
-          <a href="/login.php" class="btn-hero-primary" style="font-size:1rem;padding:1rem 2.2rem">
+          <a href="<?= BASE_URL ?>/register.php" class="btn-hero-primary" style="font-size:1rem;padding:1rem 2.2rem">
             <i class="bi bi-rocket-takeoff-fill"></i> Start Free Trial — 7 Days
           </a>
           <a href="#demo" class="btn-hero-sec" style="font-size:1rem;padding:1rem 2.2rem">
@@ -1449,7 +1482,7 @@ body{background:var(--dk);color:var(--text);overflow-x:hidden}
         <a href="#features"  class="footer-link">Features</a>
         <a href="#pricing"   class="footer-link">Pricing</a>
         <a href="#demo"      class="footer-link">Demo</a>
-        <a href="/login.php" class="footer-link">Login</a>
+        <a href="<?= BASE_URL ?>/login.php" class="footer-link">Login</a>
       </div>
       <div class="col-6 col-md-2">
         <div class="footer-col-title">Company</div>
@@ -1529,27 +1562,41 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
   });
 });
 
-/* Counter animation */
-function animateCounter(el, target, suffix) {
-  var start = 0;
-  var duration = 1800;
-  var step = (timestamp) => {
-    if (!start) start = timestamp;
+/* Stats counter animation */
+function animateCounter(el) {
+  var target = Number(el.dataset.counterTarget);
+  var suffix = el.dataset.counterSuffix || '';
+  var decimals = Number(el.dataset.counterDecimals || 0);
+  var format = el.dataset.counterFormat || '';
+  var start = null;
+  var duration = 1700;
+
+  function formatValue(value) {
+    if (format === 'millions') return (value / 1000000).toFixed(1).replace(/\.0$/, '') + suffix;
+    return value.toFixed(decimals) + suffix;
+  }
+
+  function step(timestamp) {
+    if (start === null) start = timestamp;
     var progress = Math.min((timestamp - start) / duration, 1);
-    var val = Math.floor(progress * target);
-    el.textContent = val + suffix;
+    var eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = formatValue(target * eased);
     if (progress < 1) requestAnimationFrame(step);
-  };
+  }
   requestAnimationFrame(step);
 }
 var statsObserver = new IntersectionObserver(function(entries) {
   entries.forEach(function(e) {
     if (e.isIntersecting) {
+      animateCounter(e.target);
       statsObserver.unobserve(e.target);
     }
   });
 }, {threshold: 0.5});
-document.querySelectorAll('.ss-num').forEach(function(el) { statsObserver.observe(el); });
+document.querySelectorAll('[data-counter-target]').forEach(function(el) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  statsObserver.observe(el);
+});
 </script>
 </body>
 </html>

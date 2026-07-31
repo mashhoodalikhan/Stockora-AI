@@ -58,10 +58,10 @@ shopHeader('Sales History', 'sales');
         <p class="page-subtitle"><?= number_format($totalRecords) ?> sales records</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="/shop/export.php?type=sales&from=<?= $dateFrom ?>&to=<?= $dateTo ?>" class="btn btn-outline-success btn-sm">
+        <a href="<?= BASE_URL ?>/shop/export.php?type=sales&from=<?= $dateFrom ?>&to=<?= $dateTo ?>" class="btn btn-outline-success btn-sm">
             <i class="bi bi-download me-1"></i>Export
         </a>
-        <a href="/shop/pos.php" class="btn btn-primary btn-sm">
+        <a href="<?= BASE_URL ?>/shop/pos.php" class="btn btn-primary btn-sm">
             <i class="bi bi-cart3 me-1"></i>New Sale
         </a>
     </div>
@@ -127,7 +127,7 @@ shopHeader('Sales History', 'sales');
             </div>
             <div class="col-auto d-flex align-items-end gap-1">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
-                <a href="sales.php" class="btn btn-outline-secondary">Clear</a>
+                <a href="<?= BASE_URL ?>/shop/sales.php" class="btn btn-outline-secondary">Clear</a>
             </div>
             <!-- Quick Date Buttons -->
             <div class="col-12">
@@ -141,16 +141,16 @@ shopHeader('Sales History', 'sales');
                     $q_lmE   = min(date('Y-m-t', strtotime('first day of last month')), $todayDate);
                     $q_yrS   = max(date('Y-01-01'), $shopCreatedDate);
                     ?>
-                    <a href="?from=<?= $q_today ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Today</a>
+                    <a href="<?= BASE_URL ?>?from=<?= $q_today ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Today</a>
                     <?php if ($q_yest >= $shopCreatedDate): ?>
-                    <a href="?from=<?= $q_yest ?>&to=<?= $q_yest ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Yesterday</a>
+                    <a href="<?= BASE_URL ?>?from=<?= $q_yest ?>&to=<?= $q_yest ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Yesterday</a>
                     <?php endif; ?>
-                    <a href="?from=<?= $q_mStart ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Month</a>
+                    <a href="<?= BASE_URL ?>?from=<?= $q_mStart ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Month</a>
                     <?php if ($q_lmS <= $q_lmE): ?>
-                    <a href="?from=<?= $q_lmS ?>&to=<?= $q_lmE ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Last Month</a>
+                    <a href="<?= BASE_URL ?>?from=<?= $q_lmS ?>&to=<?= $q_lmE ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">Last Month</a>
                     <?php endif; ?>
-                    <a href="?from=<?= $q_yrS ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Year</a>
-                    <a href="?from=<?= $shopCreatedDate ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;"><i class="bi bi-shop me-1"></i>All Time</a>
+                    <a href="<?= BASE_URL ?>?from=<?= $q_yrS ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;">This Year</a>
+                    <a href="<?= BASE_URL ?>?from=<?= $shopCreatedDate ?>&to=<?= $q_today ?>" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:0.2rem 0.6rem;"><i class="bi bi-shop me-1"></i>All Time</a>
                 </div>
             </div>
         </form>
@@ -182,7 +182,7 @@ shopHeader('Sales History', 'sales');
                     </td>
                     <td><small><?php $dt=new DateTime($sale['sale_date'],new DateTimeZone('UTC')); $dt->setTimezone(new DateTimeZone('Asia/Karachi')); echo $dt->format('d M Y, h:i A'); ?></small></td>
                     <td>
-                        <a href="/shop/invoice.php?id=<?= $sale['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" target="_blank">
+                        <a href="<?= BASE_URL ?>/shop/invoice.php?id=<?= $sale['id'] ?>" class="btn btn-xs btn-outline-primary" style="padding:0.2rem 0.5rem;font-size:0.75rem;" target="_blank">
                             <i class="bi bi-printer"></i>
                         </a>
                     </td>
@@ -208,7 +208,7 @@ shopHeader('Sales History', 'sales');
             <ul class="pagination pagination-sm justify-content-center mb-0 flex-wrap gap-1">
                 <?php for ($p = 1; $p <= $totalPages; $p++): ?>
                 <li class="page-item <?= $p==$page?'active':'' ?>">
-                    <a class="page-link" href="?from=<?= $dateFrom ?>&to=<?= $dateTo ?>&type=<?= $typeFilter ?>&page=<?= $p ?>"><?= $p ?></a>
+                    <a class="page-link" href="<?= BASE_URL ?>?from=<?= $dateFrom ?>&to=<?= $dateTo ?>&type=<?= $typeFilter ?>&page=<?= $p ?>"><?= $p ?></a>
                 </li>
                 <?php endfor; ?>
             </ul>

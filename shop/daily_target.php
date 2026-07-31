@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'set_t
     $db->prepare("INSERT INTO daily_targets (shop_id,target_date,target_amount) VALUES (?,?,?)
                   ON DUPLICATE KEY UPDATE target_amount=VALUES(target_amount)")
        ->execute([$shopId, $date, $amount]);
-    header('Location: /shop/daily_target.php?msg=Target+set+successfully&type=success');
+    header('Location: ' . BASE_URL . '/shop/daily_target.php?msg=Target+set+successfully&type=success');
     exit;
 }
 

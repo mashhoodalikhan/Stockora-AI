@@ -90,28 +90,28 @@ shopHeader('Profit Calculator & Price Manager', 'profit_calc');
         <div class="stat-card stat-primary">
             <div class="stat-card-icon"><i class="bi bi-box-seam"></i></div>
             <div class="stat-card-value"><?= $totalProducts ?></div>
-            <div class="stat-card-label">Products</div>
+            <div class="stat-card-label" style="color:#fff!important;">Products</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="stat-card stat-success">
             <div class="stat-card-icon"><i class="bi bi-percent"></i></div>
             <div class="stat-card-value"><?= round($avgMargin, 1) ?>%</div>
-            <div class="stat-card-label">Avg Margin</div>
+            <div class="stat-card-label" style="color:#fff!important;">Avg Margin</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="stat-card stat-warning">
             <div class="stat-card-icon"><i class="bi bi-trophy"></i></div>
             <div class="stat-card-value"><?= round($bestMargin, 1) ?>%</div>
-            <div class="stat-card-label">Best Margin</div>
+            <div class="stat-card-label" style="color:#fff!important;">Best Margin</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="stat-card stat-info">
             <div class="stat-card-icon"><i class="bi bi-currency-rupee"></i></div>
             <div class="stat-card-value"><?= $totalValue >= 1000 ? number_format($totalValue/1000,1).'K' : number_format($totalValue) ?></div>
-            <div class="stat-card-label">Stock Value</div>
+            <div class="stat-card-label" style="color:#fff!important;">Stock Value</div>
         </div>
     </div>
 </div>
@@ -190,7 +190,7 @@ shopHeader('Profit Calculator & Price Manager', 'profit_calc');
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i></button>
-                <a href="profit_calculator.php" class="btn btn-outline-secondary">Clear</a>
+                <a href="<?= BASE_URL ?>/shop/profit_calculator.php" class="btn btn-outline-secondary">Clear</a>
             </div>
         </form>
     </div>
@@ -338,7 +338,7 @@ async function savePrice() {
         wholesale_price: document.getElementById('epWholesale').value
     };
     try {
-        const resp = await apiCall('/shop/profit_calculator.php', 'POST', data);
+        const resp = await apiCall('<?= BASE_URL ?>/shop/profit_calculator.php', 'POST', data);
         if (resp.success) {
             showToast('Price updated!', 'success');
             setTimeout(() => location.reload(), 800);
