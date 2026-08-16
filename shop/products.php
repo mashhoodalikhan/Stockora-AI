@@ -5,6 +5,7 @@ require_once '../includes/shop_layout.php';
 
 $shopId = (int)$_SESSION['shop_id'];
 $db = getDB();
+ensureSalePriceSchema($db);
 $msg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -18,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $sku = sanitize($_POST['sku'] ?? '');
         $companyPrice = safeFloat($_POST['company_price'] ?? 0);
         $retailPrice = safeFloat($_POST['retail_price'] ?? 0);
+        $salePrice = safeFloat($_POST['sale_price'] ?? 0);
         $wholesalePrice = safeFloat($_POST['wholesale_price'] ?? 0);
         $stockQty = safeInt($_POST['stock_quantity'] ?? 0);
         $minAlert = safeInt($_POST['min_stock_alert'] ?? 5);
@@ -34,8 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         if ($action === 'create') {
-            $stmt = $db->prepare("INSERT INTO products (shop_id, category_id, name, barcode, sku, company_price, retail_price, wholesale_price, stock_quantity, min_stock_alert, unit, description, image, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-            $stmt->execute([$shopId, $catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $image, $status]);
+            $stmt = $db->prepare("INSERT INTO products (shop_id, category_id, name, barcode, sku, company_price, retail_price, sale_price, wholesale_price, stock_quantity, min_stock_alert, unit, description, image, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+            $stmt->execute([$shopId, $catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $salePrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $image, $status]);
             
             $newId = $db->lastInsertId();
             if ($stockQty > 0) {
@@ -43,11 +45,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             redirect('products.php', "Product '{$name}' created!");
         } else {
-            $params = [$catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $status];
+            $params = [$catId, $name, $barcode, $sku, $companyPrice, $retailPrice, $salePrice, $wholesalePrice, $stockQty, $minAlert, $unit, $desc, $status];
             if ($image) {
-                $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,image=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $image, $id, $shopId]);
+                $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,sale_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,image=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $image, $id, $shopId]);
             } else {
-                $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $id, $shopId]);
+                $db->prepare("UPDATE products SET category_id=?,name=?,barcode=?,sku=?,company_price=?,retail_price=?,sale_price=?,wholesale_price=?,stock_quantity=?,min_stock_alert=?,unit=?,description=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND shop_id=?")->execute([...$params, $id, $shopId]);
             }
             redirect('products.php', 'Product updated!');
         }
@@ -213,7 +215,15 @@ shopHeader('Products', 'products');
                         </div>
                     </td>
                     <td><span class="badge" style="background:rgba(255,255,255,.1);color:#e0d8ff;"><?= htmlspecialchars($p['cat_name'] ?? 'Uncategorized') ?></span></td>
-                    <td class="fw-bold text-primary"><?= formatCurrency($p['retail_price']) ?></td>
+                    <?php $rowSale = effectiveSalePrice((float)$p['retail_price'], (float)($p['sale_price'] ?? 0)); ?>
+                    <td class="fw-bold text-primary">
+                        <?php if ($rowSale > 0): ?>
+                            <?= formatCurrency($rowSale) ?>
+                            <small class="text-muted text-decoration-line-through ms-1"><?= formatCurrency((float)$p['retail_price']) ?></small>
+                        <?php else: ?>
+                            <?= formatCurrency($p['retail_price']) ?>
+                        <?php endif; ?>
+                    </td>
                     <td class="text-success"><?= formatCurrency($p['wholesale_price']) ?></td>
                     <td>
                         <span class="fw-bold <?= $p['stock_quantity'] <= 0 ? 'text-danger' : ($p['stock_quantity'] <= $p['min_stock_alert'] ? 'text-warning' : 'text-success') ?>">
@@ -346,6 +356,13 @@ shopHeader('Products', 'products');
                             </div>
                         </div>
                         <div class="col-md-4">
+                            <label class="form-label">Sale Price <small class="text-muted">(store shows it with retail struck through)</small></label>
+                            <div class="input-group">
+                                <span class="input-group-text">Rs.</span>
+                                <input type="number" class="form-control" name="sale_price" id="pSalePrice" min="0" step="0.01" placeholder="e.g. 15000">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label">Wholesale Price</label>
                             <div class="input-group">
                                 <span class="input-group-text">Rs.</span>
@@ -419,6 +436,7 @@ function editProduct(p) {
     document.getElementById('pBarcode').value = p.barcode || '';
     document.getElementById('pCompanyPrice').value = p.company_price;
     document.getElementById('pRetailPrice').value = p.retail_price;
+    document.getElementById('pSalePrice').value = p.sale_price || '';
     document.getElementById('pWholesalePrice').value = p.wholesale_price;
     document.getElementById('pStock').value = p.stock_quantity;
     document.getElementById('pMinAlert').value = p.min_stock_alert;

@@ -193,6 +193,35 @@ function ensureSupplierSchema(PDO $db): void {
     $ready = true;
 }
 
+/** Add the optional products.sale_price column for installations upgraded from v3.0. */
+function ensureSalePriceSchema(PDO $db): void {
+    static $ready = false;
+    if ($ready) return;
+    $column = $db->query("SHOW COLUMNS FROM products LIKE 'sale_price'")->fetch();
+    if (!$column) {
+        $db->exec("ALTER TABLE products ADD COLUMN sale_price DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER retail_price");
+    }
+    $ready = true;
+}
+
+/** True when the products table exposes a sale_price column (read-only check for public pages). */
+function hasSalePriceColumn(PDO $db): bool {
+    static $has = null;
+    if ($has === null) {
+        try {
+            $has = (bool)$db->query("SHOW COLUMNS FROM products LIKE 'sale_price'")->fetch();
+        } catch (PDOException $e) {
+            $has = false;
+        }
+    }
+    return $has;
+}
+
+/** Sale price when it is a real discount on the retail price, otherwise 0. */
+function effectiveSalePrice(float $retailPrice, float $salePrice): float {
+    return ($salePrice > 0 && $salePrice < $retailPrice) ? $salePrice : 0.0;
+}
+
 // JSON Response
 function jsonResponse(array $data, int $code = 200): void {
     http_response_code($code);

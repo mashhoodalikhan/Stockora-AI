@@ -16,6 +16,8 @@ $slugRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND 
 $slugRow->execute([$shopId]);
 $slug = $slugRow->fetchColumn() ?: '';
 $previewUrl = BASE_URL . '/store.php?s=' . urlencode($slug);
+/* Canvas URL: preview=1 unlocks unlaunched stores, editor=1 draws the layout guide lines. */
+$previewFrameUrl = $previewUrl . '&preview=1&editor=1';
 
 /* ══════════════════════════════════════════════════════
    LOAD ALL SETTINGS
@@ -47,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             'store_hero_style','store_hero_height','store_hero_overlay',
             'store_grid_columns','store_card_style','store_card_radius','store_card_shadow',
             'store_show_search','store_show_categories','store_show_featured','store_show_reviews',
-            'store_currency','store_free_delivery_min','store_footer_text',
+            'store_currency','store_free_delivery_min','store_footer_text','store_testimonials',
             'store_facebook','store_instagram','store_tiktok','store_youtube','store_twitter',
             'store_header_layout','store_nav_style','store_footer_columns',
             'store_btn_style','store_btn_radius','store_spacing',
@@ -118,6 +120,7 @@ $defaultSections = [
     ['id'=>'countdown',      'label'=>'Countdown Timer',    'icon'=>'bi-alarm-fill',          'enabled'=>false, 'bg'=>'','padding'=>'md','animation'=>'none'],
     ['id'=>'best_sellers',   'label'=>'Best Sellers',       'icon'=>'bi-trophy-fill',         'enabled'=>true,  'bg'=>'','padding'=>'lg','animation'=>'fade'],
     ['id'=>'new_arrivals',   'label'=>'New Arrivals',       'icon'=>'bi-bag-plus-fill',       'enabled'=>true,  'bg'=>'','padding'=>'lg','animation'=>'fade'],
+    ['id'=>'comparison',     'label'=>'Comparison Table',   'icon'=>'bi-table',               'enabled'=>true,  'bg'=>'','padding'=>'lg','animation'=>'fade'],
     ['id'=>'testimonials',   'label'=>'Testimonials',       'icon'=>'bi-chat-quote-fill',     'enabled'=>false, 'bg'=>'','padding'=>'lg','animation'=>'fade'],
     ['id'=>'newsletter',     'label'=>'Newsletter',         'icon'=>'bi-envelope-fill',       'enabled'=>true,  'bg'=>'','padding'=>'md','animation'=>'none'],
     ['id'=>'brands',         'label'=>'Brand Logos',        'icon'=>'bi-patch-check-fill',    'enabled'=>false, 'bg'=>'','padding'=>'sm','animation'=>'none'],
@@ -136,6 +139,11 @@ $existingIds = array_column($sections, 'id');
 foreach ($defaultSections as $ds) {
     if (!in_array($ds['id'], $existingIds)) $sections[] = $ds;
 }
+
+/* Testimonial items, edited in the sections panel and rendered by store.php */
+$testimonials = json_decode($cfg['store_testimonials'] ?? '[]', true);
+if (!is_array($testimonials)) $testimonials = [];
+$testimonialsJson = json_encode(array_values($testimonials));
 
 shopHeader($pageTitle, 'store_customize');
 ?>
@@ -312,6 +320,24 @@ shopHeader($pageTitle, 'store_customize');
 }
 .sec-action-btn:hover { background:rgba(99,102,241,.15);color:#818cf8; }
 .sec-action-btn.del:hover { background:rgba(239,68,68,.12);color:#f87171; }
+.sec-action-btn:disabled { opacity:.25;cursor:default;background:rgba(255,255,255,.04); }
+.sec-action-btn:disabled:hover { background:rgba(255,255,255,.04);color:rgba(255,255,255,.4); }
+
+/* ══ Testimonial Inspector ══ */
+.tm-item {
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:11px;padding:.7rem .75rem;margin-bottom:.5rem;
+}
+.tm-item-head { display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem; }
+.tm-item-num { font-size:.62rem;font-weight:800;color:#818cf8;text-transform:uppercase;letter-spacing:.5px;flex:1; }
+.tm-add-btn {
+  width:100%;padding:.5rem;border-radius:9px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.18);
+  color:rgba(255,255,255,.6);font-size:.72rem;font-weight:700;font-family:'Inter',sans-serif;
+  transition:all .18s;
+}
+.tm-add-btn:hover { background:rgba(99,102,241,.12);border-color:rgba(99,102,241,.35);color:#a5b4fc; }
+.tm-empty { font-size:.68rem;color:rgba(255,255,255,.3);padding:.4rem 0 .6rem; }
 
 /* ══ CodeMirror overrides ══ */
 .CodeMirror {
@@ -857,7 +883,7 @@ shopHeader($pageTitle, 'store_customize');
       <div class="cz-panel" id="panel-sections">
         <div class="cz-sec">
           <div class="cz-sec-label"><i class="bi bi-stack"></i> Homepage Sections
-            <span style="font-size:.58rem;color:rgba(255,255,255,.2);font-weight:500;text-transform:none;letter-spacing:0;margin-left:.35rem">Drag to reorder</span>
+            <span style="font-size:.58rem;color:rgba(255,255,255,.2);font-weight:500;text-transform:none;letter-spacing:0;margin-left:.35rem">Drag or use ↑ ↓ to reorder</span>
           </div>
           <div class="sec-list" id="secSortable">
             <?php foreach($sections as $sec):
@@ -876,6 +902,12 @@ shopHeader($pageTitle, 'store_customize');
                 <div class="sec-status"><?= $isEnabled ? '✓ Visible' : '— Hidden' ?></div>
               </div>
               <div class="sec-actions">
+                <button class="sec-action-btn" onclick="secMove(this,-1)" title="Move up">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+                <button class="sec-action-btn" onclick="secMove(this,1)" title="Move down">
+                  <i class="bi bi-chevron-down"></i>
+                </button>
                 <button class="sec-action-btn" onclick="secToggle(this)" title="Toggle visibility">
                   <i class="bi <?= $isEnabled?'bi-eye-fill':'bi-eye-slash' ?>"></i>
                 </button>
@@ -889,6 +921,16 @@ shopHeader($pageTitle, 'store_customize');
           <button onclick="saveSections()" style="width:100%;margin-top:.85rem;padding:.55rem;border-radius:9px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);color:#818cf8;font-size:.76rem;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif;transition:all .18s" onmouseover="this.style.background='rgba(99,102,241,.18)'" onmouseout="this.style.background='rgba(99,102,241,.1)'">
             <i class="bi bi-cloud-check-fill me-1"></i> Save Section Order
           </button>
+        </div>
+
+        <div class="cz-sec">
+          <div class="cz-sec-label"><i class="bi bi-chat-quote-fill"></i> Testimonials
+            <span style="font-size:.58rem;color:rgba(255,255,255,.2);font-weight:500;text-transform:none;letter-spacing:0;margin-left:.35rem">Shown by the Testimonials section</span>
+          </div>
+          <div id="tmList"></div>
+          <div class="tm-empty" id="tmEmpty" style="display:none">No reviews yet — add one below.</div>
+          <button class="tm-add-btn" onclick="tmAdd()"><i class="bi bi-plus-lg"></i> Add Testimonial</button>
+          <input type="hidden" id="f_testimonials" value="<?= htmlspecialchars($testimonialsJson) ?>">
         </div>
       </div><!-- /panel-sections -->
 
@@ -1093,7 +1135,7 @@ shopHeader($pageTitle, 'store_customize');
     <!-- Iframe wrapper -->
     <div class="cz-preview-wrapper">
       <iframe class="cz-preview-frame" id="czPreviewFrame"
-              src="<?= htmlspecialchars($previewUrl) ?>"
+              src="<?= htmlspecialchars($previewFrameUrl) ?>"
               loading="lazy"></iframe>
     </div>
 
@@ -1209,7 +1251,7 @@ function czSetDevice(dev, btn) {
 /* ── Reload preview ── */
 function czReloadPreview() {
   var frame = document.getElementById('czPreviewFrame');
-  var base  = '<?= htmlspecialchars($previewUrl) ?>';
+  var base  = '<?= htmlspecialchars($previewFrameUrl) ?>';
 
   /* Collect all values */
   var params = {
@@ -1222,6 +1264,7 @@ function czReloadPreview() {
     ann:      (document.getElementById('f_announcement')   || {}).value || '',
     ann_on:   (document.getElementById('f_announcement_on') || {}).checked ? '1' : '0',
     grid:     (document.getElementById('f_grid_cols')      || {}).value || '4',
+    editor:   '1',
     t:        Date.now()
   };
 
@@ -1304,6 +1347,7 @@ function czSaveAll() {
     'analytics_fb_pixel':   document.getElementById('f_fb_pixel').value,
     'analytics_header_scripts': document.getElementById('f_header_scripts').value,
     'analytics_footer_scripts': document.getElementById('f_footer_scripts').value,
+    'store_testimonials':   tmSerialize(),
   };
 
   /* Include CodeMirror values if inited */
@@ -1351,7 +1395,7 @@ function czSaveAll() {
     handle: '.sec-drag-handle',
     ghostClass: 'sortable-ghost',
     chosenClass: 'sortable-chosen',
-    onEnd: function() { CZ.dirty = true; }
+    onEnd: function() { CZ.dirty = true; secSyncArrows(); }
   });
 })();
 
@@ -1369,12 +1413,35 @@ function secToggle(btn) {
   saveSections(true);
 }
 
+function secMove(btn, dir) {
+  var item = btn.closest('.sec-item');
+  var sibling = dir < 0 ? item.previousElementSibling : item.nextElementSibling;
+  if (!sibling) return;
+  if (dir < 0) item.parentNode.insertBefore(item, sibling);
+  else         item.parentNode.insertBefore(sibling, item);
+  secSyncArrows();
+  CZ.dirty = true;
+  saveSections(true);
+}
+
+/* Grey out the arrows that would run off the ends of the list. */
+function secSyncArrows() {
+  var items = document.querySelectorAll('#secSortable .sec-item');
+  items.forEach(function(item, i) {
+    var btns = item.querySelectorAll('.sec-actions .sec-action-btn');
+    if (btns.length < 2) return;
+    btns[0].disabled = (i === 0);
+    btns[1].disabled = (i === items.length - 1);
+  });
+}
+secSyncArrows();
+
 function secRemove(btn) {
   var item = btn.closest('.sec-item');
   item.style.opacity = '0';item.style.height = item.offsetHeight+'px';
   item.style.transition = 'all .2s';
   setTimeout(function(){ item.style.height = '0';item.style.padding = '0';item.style.margin = '0'; }, 10);
-  setTimeout(function(){ item.remove(); }, 220);
+  setTimeout(function(){ item.remove(); secSyncArrows(); }, 220);
   CZ.dirty = true;
 }
 
@@ -1411,6 +1478,90 @@ function saveSections(silent) {
     else           { czToast('Could not save sections', '#ef4444'); }
   });
 }
+
+/* ── Testimonial inspector ── */
+CZ.testimonials = (function(){
+  try { return JSON.parse(document.getElementById('f_testimonials').value || '[]') || []; }
+  catch (e) { return []; }
+})();
+
+function tmEscape(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function tmRender() {
+  var list = document.getElementById('tmList');
+  if (!list) return;
+  list.innerHTML = CZ.testimonials.map(function(t, i) {
+    var stars = [5,4,3,2,1].map(function(n){
+      return '<option value="'+n+'"'+(Number(t.rating||5)===n?' selected':'')+'>'+n+' star'+(n>1?'s':'')+'</option>';
+    }).join('');
+    return ''
+      + '<div class="tm-item" data-index="'+i+'">'
+      +   '<div class="tm-item-head">'
+      +     '<span class="tm-item-num">Review '+(i+1)+'</span>'
+      +     '<button class="sec-action-btn del" onclick="tmRemove('+i+')" title="Remove review"><i class="bi bi-x-lg"></i></button>'
+      +   '</div>'
+      +   '<div class="cz-row">'
+      +     '<label class="cz-lbl">Customer Name</label>'
+      +     '<input class="cz-inp tm-f" data-field="name" value="'+tmEscape(t.name)+'" placeholder="Ayesha K.">'
+      +   '</div>'
+      +   '<div class="cz-row">'
+      +     '<label class="cz-lbl">Role / City</label>'
+      +     '<input class="cz-inp tm-f" data-field="role" value="'+tmEscape(t.role)+'" placeholder="Verified buyer, Lahore">'
+      +   '</div>'
+      +   '<div class="cz-row">'
+      +     '<label class="cz-lbl">Rating</label>'
+      +     '<select class="cz-inp tm-f" data-field="rating">'+stars+'</select>'
+      +   '</div>'
+      +   '<div class="cz-row">'
+      +     '<label class="cz-lbl">Comment / Review Text</label>'
+      +     '<textarea class="cz-ta tm-f" data-field="comment" placeholder="Great quality and fast delivery...">'+tmEscape(t.comment)+'</textarea>'
+      +   '</div>'
+      + '</div>';
+  }).join('');
+
+  var empty = document.getElementById('tmEmpty');
+  if (empty) empty.style.display = CZ.testimonials.length ? 'none' : 'block';
+
+  list.querySelectorAll('.tm-f').forEach(function(el) {
+    el.addEventListener('input', tmSync);
+    el.addEventListener('change', tmSync);
+  });
+}
+
+/* Pull the field values back into CZ.testimonials + the hidden input. */
+function tmSync() {
+  document.querySelectorAll('#tmList .tm-item').forEach(function(item) {
+    var t = CZ.testimonials[parseInt(item.dataset.index, 10)];
+    if (!t) return;
+    item.querySelectorAll('.tm-f').forEach(function(el) {
+      t[el.dataset.field] = el.dataset.field === 'rating' ? parseInt(el.value, 10) : el.value;
+    });
+  });
+  document.getElementById('f_testimonials').value = JSON.stringify(CZ.testimonials);
+  CZ.dirty = true;
+}
+
+function tmSerialize() {
+  tmSync();
+  return JSON.stringify(CZ.testimonials);
+}
+
+function tmAdd() {
+  CZ.testimonials.push({ name:'', role:'', rating:5, comment:'' });
+  tmRender();
+  tmSync();
+}
+
+function tmRemove(i) {
+  CZ.testimonials.splice(i, 1);
+  tmRender();
+  tmSync();
+}
+
+tmRender();
 
 /* ── Code Editor ── */
 CZ.cm_css = null; CZ.cm_js = null; CZ.cm_head = null; CZ.cm_bs = null; CZ.cm_be = null;
