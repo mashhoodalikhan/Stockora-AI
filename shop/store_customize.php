@@ -16,6 +16,8 @@ $slugRow = $db->prepare("SELECT setting_value FROM settings WHERE shop_id=? AND 
 $slugRow->execute([$shopId]);
 $slug = $slugRow->fetchColumn() ?: '';
 $previewUrl = BASE_URL . '/store.php?s=' . urlencode($slug);
+/* Canvas URL: preview=1 unlocks unlaunched stores, editor=1 draws the layout guide lines. */
+$previewFrameUrl = $previewUrl . '&preview=1&editor=1';
 
 /* ══════════════════════════════════════════════════════
    LOAD ALL SETTINGS
@@ -118,6 +120,7 @@ $defaultSections = [
     ['id'=>'countdown',      'label'=>'Countdown Timer',    'icon'=>'bi-alarm-fill',          'enabled'=>false, 'bg'=>'','padding'=>'md','animation'=>'none'],
     ['id'=>'best_sellers',   'label'=>'Best Sellers',       'icon'=>'bi-trophy-fill',         'enabled'=>true,  'bg'=>'','padding'=>'lg','animation'=>'fade'],
     ['id'=>'new_arrivals',   'label'=>'New Arrivals',       'icon'=>'bi-bag-plus-fill',       'enabled'=>true,  'bg'=>'','padding'=>'lg','animation'=>'fade'],
+    ['id'=>'comparison',     'label'=>'Comparison Table',   'icon'=>'bi-table',               'enabled'=>true,  'bg'=>'','padding'=>'lg','animation'=>'fade'],
     ['id'=>'testimonials',   'label'=>'Testimonials',       'icon'=>'bi-chat-quote-fill',     'enabled'=>false, 'bg'=>'','padding'=>'lg','animation'=>'fade'],
     ['id'=>'newsletter',     'label'=>'Newsletter',         'icon'=>'bi-envelope-fill',       'enabled'=>true,  'bg'=>'','padding'=>'md','animation'=>'none'],
     ['id'=>'brands',         'label'=>'Brand Logos',        'icon'=>'bi-patch-check-fill',    'enabled'=>false, 'bg'=>'','padding'=>'sm','animation'=>'none'],
@@ -1093,7 +1096,7 @@ shopHeader($pageTitle, 'store_customize');
     <!-- Iframe wrapper -->
     <div class="cz-preview-wrapper">
       <iframe class="cz-preview-frame" id="czPreviewFrame"
-              src="<?= htmlspecialchars($previewUrl) ?>"
+              src="<?= htmlspecialchars($previewFrameUrl) ?>"
               loading="lazy"></iframe>
     </div>
 
@@ -1209,7 +1212,7 @@ function czSetDevice(dev, btn) {
 /* ── Reload preview ── */
 function czReloadPreview() {
   var frame = document.getElementById('czPreviewFrame');
-  var base  = '<?= htmlspecialchars($previewUrl) ?>';
+  var base  = '<?= htmlspecialchars($previewFrameUrl) ?>';
 
   /* Collect all values */
   var params = {
@@ -1222,6 +1225,7 @@ function czReloadPreview() {
     ann:      (document.getElementById('f_announcement')   || {}).value || '',
     ann_on:   (document.getElementById('f_announcement_on') || {}).checked ? '1' : '0',
     grid:     (document.getElementById('f_grid_cols')      || {}).value || '4',
+    editor:   '1',
     t:        Date.now()
   };
 

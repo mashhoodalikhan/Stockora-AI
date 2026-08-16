@@ -41,13 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? '') === 'place_
     foreach ($items as $it) {
         $pid  = (int)($it['id']  ?? 0);
         $qty  = max(1,(int)($it['qty'] ?? 1));
-        $pRow = $db->prepare("SELECT name,retail_price,stock_quantity FROM products WHERE id=? AND shop_id=?");
+        $priceCols = hasSalePriceColumn($db) ? 'retail_price,sale_price' : 'retail_price';
+        $pRow = $db->prepare("SELECT name,{$priceCols},stock_quantity FROM products WHERE id=? AND shop_id=?");
         $pRow->execute([$pid, $shopId]);
         $pRow = $pRow->fetch(PDO::FETCH_ASSOC);
         if (!$pRow) continue;
-        $lineTotal   = $pRow['retail_price'] * $qty;
+        $unitPrice   = effectiveSalePrice((float)$pRow['retail_price'], (float)($pRow['sale_price'] ?? 0))
+                       ?: (float)$pRow['retail_price'];
+        $lineTotal   = $unitPrice * $qty;
         $subtotal   += $lineTotal;
-        $itemsClean[] = ['id'=>$pid,'name'=>$pRow['name'],'price'=>(float)$pRow['retail_price'],'qty'=>$qty,'line_total'=>$lineTotal];
+        $itemsClean[] = ['id'=>$pid,'name'=>$pRow['name'],'price'=>$unitPrice,'qty'=>$qty,'line_total'=>$lineTotal];
     }
 
     $orderNum = 'ORD-'.strtoupper($ajaxSlug[0] ?? 'S').date('ymd').'-'.strtoupper(substr(md5(uniqid()),0,5));
@@ -85,6 +88,10 @@ if ($slug !== '') {
 $notFound    = !$shop;
 $notLaunched = $shop && empty($settings['store_launched']);
 $isPreview   = !empty($_GET['preview']);
+/* Layout guide lines belong to the customizer canvas only. They are drawn when
+   store.php is embedded in the store_customize.php editor (?preview=1&editor=1)
+   and never on the public storefront. */
+$isEditor    = $isPreview && !empty($_GET['editor']);
 
 /* ── Preview mode: override settings from query params ── */
 if ($isPreview) {
@@ -113,8 +120,9 @@ if (!empty($_GET['preview_theme'])) {
 $products   = [];
 $categories = [];
 if ($shop && !$notLaunched) {
+    $saleCol  = hasSalePriceColumn($db) ? 'p.sale_price' : '0 AS sale_price';
     $prodRows = $db->prepare("
-        SELECT p.id, p.name, p.retail_price, p.stock_quantity, p.image, p.description, p.unit,
+        SELECT p.id, p.name, p.retail_price, {$saleCol}, p.stock_quantity, p.image, p.description, p.unit,
                c.id AS cat_id, c.name AS cat_name
         FROM products p
         LEFT JOIN categories c ON c.id = p.category_id
@@ -762,6 +770,49 @@ a { text-decoration: none; color: inherit; }
 }
 .feat-add-btn:hover { background: var(--acc2); transform: scale(1.1); }
 
+/* ═══════════════ COMPARISON TABLE ═══════════════ */
+.s-compare-card {
+  background: #1a1d24;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,.28);
+}
+.s-compare-table { width: 100%; border-collapse: collapse; }
+.s-compare-table th,
+.s-compare-table td {
+  padding: .85rem 1.1rem;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+  font-size: .82rem;
+  text-align: center;
+  vertical-align: middle;
+}
+.s-compare-table tr:last-child th,
+.s-compare-table tr:last-child td { border-bottom: none; }
+.s-compare-table thead th {
+  background: rgba(255,255,255,.03);
+  color: #fff; font-weight: 800;
+  font-size: .74rem; text-transform: uppercase; letter-spacing: .6px;
+}
+.s-compare-table thead th.is-store { color: var(--acc2); }
+.s-compare-feature {
+  text-align: left; font-weight: 700; color: #e6e9ef;
+  border-right: 1px solid rgba(255,255,255,.09);
+  min-width: 180px;
+}
+.s-compare-table td { color: rgba(230,233,239,.62); }
+.s-compare-table td.is-store { border-left: 1px solid rgba(255,255,255,.09); }
+.s-compare-check { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
+.s-compare-check path { stroke: #22c55e; }
+.s-compare-cross { width: 18px; height: 18px; display: inline-block; vertical-align: middle; }
+.s-compare-cross path { stroke: rgba(255,255,255,.28); }
+.s-compare-note {
+  padding: .75rem 1.1rem; font-size: .7rem; color: rgba(230,233,239,.45);
+  background: rgba(255,255,255,.02);
+  border-top: 1px solid rgba(255,255,255,.09);
+  text-align: left;
+}
+
 /* ═══════════════ PRODUCT GRID ═══════════════ */
 .s-shop-bar {
   background: color-mix(in srgb, var(--bg) 95%, transparent);
@@ -834,11 +885,12 @@ a { text-decoration: none; color: inherit; }
   box-shadow: <?= $isLight ? '0 14px 40px rgba(0,0,0,.12)' : '0 14px 40px rgba(0,0,0,.4)' ?>, 0 0 0 1px color-mix(in srgb,var(--acc) 20%,transparent);
 }
 .p-card-img {
-  width: 100%; aspect-ratio: 1; overflow: hidden;
+  width: 100%; height: 210px; flex-shrink: 0; overflow: hidden;
   background: color-mix(in srgb, var(--acc) 7%, <?= $isLight ? '#f8fafc' : 'var(--card)' ?>);
   display: flex; align-items: center; justify-content: center; position: relative;
 }
-.p-card-img img { width:100%;height:100%;object-fit:cover;transition:transform .34s; }
+/* contain keeps mixed-aspect catalogue photos from stretching or cropping */
+.p-card-img img { width:100%;height:100%;object-fit:contain;padding:.6rem;transition:transform .34s; }
 .p-card:hover .p-card-img img { transform: scale(1.07); }
 .p-card-img-ph { font-size: 2.8rem; opacity: .3; }
 .p-card-badge {
@@ -861,19 +913,37 @@ a { text-decoration: none; color: inherit; }
 .p-card:hover .p-card-quick { opacity: 1; transform: translateX(-50%) translateY(0); }
 .p-card-body { padding: .9rem .9rem 1rem; flex: 1; display: flex; flex-direction: column; }
 .p-card-cat { font-size: .6rem; font-weight: 800; color: var(--acc2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: .3rem; }
-.p-card-name { font-size: .87rem; font-weight: 700; color: <?= $isLight ? '#0f172a' : '#fff' ?>; line-height: 1.35; margin-bottom: .35rem; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.p-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: .35rem; }
-.p-price { font-size: 1.05rem; font-weight: 900; color: <?= $isLight ? 'var(--acc)' : 'var(--acc2)' ?>; line-height: 1.1; }
+.p-card-name {
+  font-size: .87rem; font-weight: 700; color: <?= $isLight ? '#0f172a' : '#fff' ?>;
+  line-height: 1.35; margin-bottom: .45rem; flex: 1;
+  min-height: 2.4em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.p-card-footer { display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto; gap: .5rem; }
+.p-price-wrap { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.p-price { font-size: 1.05rem; font-weight: 900; color: <?= $isLight ? 'var(--acc)' : 'var(--acc2)' ?>; line-height: 1.1; white-space: nowrap; }
 .p-price sub { font-size: .62rem; font-weight: 500; color: var(--txt2); vertical-align: baseline; }
+.p-price-was {
+  font-size: .7rem; font-weight: 600; color: var(--txt2);
+  text-decoration: line-through; white-space: nowrap;
+}
+.p-card-discount {
+  position: absolute; top: .55rem; right: .55rem;
+  background: #16a34a; color: #fff;
+  border-radius: 7px; padding: .2rem .5rem;
+  font-size: .6rem; font-weight: 900; letter-spacing: .3px;
+}
 
 .p-add {
-  width: 36px; height: 36px; border-radius: 10px;
+  min-width: 36px; height: 36px; border-radius: 10px; padding: 0 .8rem;
   background: var(--acc); border: none; color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem; cursor: pointer; transition: all .18s; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: .35rem;
+  font-size: .78rem; font-weight: 800; font-family: var(--font);
+  white-space: nowrap; cursor: pointer; transition: all .18s; flex-shrink: 0;
   box-shadow: 0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent);
 }
-.p-add:hover { background: var(--acc2); transform: scale(1.1); }
+.p-add i { font-size: .95rem; }
+.p-add:hover { background: var(--acc2); transform: translateY(-1px); }
 
 .p-qty-ctrl { display: none; align-items: center; gap: .3rem; }
 .p-card.in-cart .p-add { display: none; }
@@ -1279,6 +1349,28 @@ a { text-decoration: none; color: inherit; }
   font-family:'Inter',sans-serif;
 }
 
+<?php if ($isEditor): ?>
+/* ═══════════════ EDITOR LAYOUT GUIDES ═══════════════
+   Only emitted for the customizer canvas (?preview=1&editor=1). */
+body.s-editor .s-section,
+body.s-editor .s-hero,
+body.s-editor .s-main,
+body.s-editor .s-compare-card,
+body.s-editor .p-card {
+  outline: 1px dotted rgba(99,102,241,.55);
+  outline-offset: -1px;
+}
+body.s-editor .s-section { position: relative; }
+body.s-editor .s-section::before {
+  content: attr(data-guide-label);
+  position: absolute; top: .35rem; left: .35rem;
+  background: rgba(99,102,241,.9); color: #fff;
+  font-size: .58rem; font-weight: 800; letter-spacing: .4px;
+  padding: .1rem .4rem; border-radius: 5px;
+  pointer-events: none; text-transform: uppercase;
+}
+<?php endif; ?>
+
 /* ═══════════════ RESPONSIVE ═══════════════ */
 @media (max-width: 900px) {
   .s-footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
@@ -1289,6 +1381,11 @@ a { text-decoration: none; color: inherit; }
   .hero-stats { gap: 1rem; }
   .hero-stat-num { font-size: 1.3rem; }
   .s-grid { grid-template-columns: repeat(2, 1fr) !important; gap: .7rem; }
+  .p-card-img { height: 150px; }
+  .p-add { padding: 0 .55rem; }
+  .p-add .p-add-label { display: none; }
+  .s-compare-table th, .s-compare-table td { padding: .7rem .6rem; font-size: .75rem; }
+  .s-compare-feature { min-width: 130px; }
   .cat-grid { grid-template-columns: repeat(3, 1fr); gap: .65rem; }
   .s-main { padding: 1.25rem 1rem 7rem; }
   .s-section { padding: 2rem 1rem 0; }
@@ -1303,7 +1400,7 @@ a { text-decoration: none; color: inherit; }
 }
 </style>
 </head>
-<body>
+<body<?= $isEditor ? ' class="s-editor"' : '' ?>>
 
 <?php if ($notFound): ?>
 <div class="nf-wrap">
@@ -1478,7 +1575,7 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
 
 <!-- ═══════════════ CATEGORIES SHOWCASE ═══════════════ -->
 <?php if ($sectionEnabled('categories') && $storeShowCats && count($catList) > 0): ?>
-<div class="s-section">
+<div class="s-section" data-guide-label="Categories">
   <div class="s-section-head">
     <div class="s-section-title-wrap">
       <div class="s-section-eyebrow">Browse</div>
@@ -1511,7 +1608,7 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
 
 <!-- ═══════════════ FEATURED PRODUCTS ═══════════════ -->
 <?php if ($sectionEnabled('featured') && $storeShowFeatured && count($featuredProducts) > 0): ?>
-<div class="s-section">
+<div class="s-section" data-guide-label="Featured">
   <div class="s-section-head">
     <div class="s-section-title-wrap">
       <div class="s-section-eyebrow">Hand Picked</div>
@@ -1526,14 +1623,18 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
       <?php foreach ($featuredProducts as $p):
         $pImg  = !empty($p['image']) ? BASE_URL . '/assets/uploads/'.htmlspecialchars($p['image']) : null;
         $pName = htmlspecialchars($p['name']);
-        $pPrice= number_format((float)$p['retail_price'], 0);
+        $pRetail = (float)$p['retail_price'];
+        $pSale   = effectiveSalePrice($pRetail, (float)($p['sale_price'] ?? 0));
+        $pFinal  = $pSale ?: $pRetail;
+        $pPrice= number_format($pFinal, 0);
+        $pWas  = number_format($pRetail, 0);
         $pCat  = htmlspecialchars($p['cat_name'] ?? '');
         $pId   = (int)$p['id'];
       ?>
       <div class="feat-card"
         data-id="<?=$pId?>"
         data-name="<?= htmlspecialchars($p['name']) ?>"
-        data-price="<?=(float)$p['retail_price']?>"
+        data-price="<?=$pFinal?>"
         data-img="<?= $pImg ? htmlspecialchars($pImg) : '' ?>"
         data-cat="<?= htmlspecialchars($p['cat_name']??'') ?>"
         data-desc="<?= htmlspecialchars($p['description']??'') ?>"
@@ -1552,7 +1653,10 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
           <?php if ($pCat): ?><div class="feat-card-cat"><?=$pCat?></div><?php endif; ?>
           <div class="feat-card-name"><?=$pName?></div>
           <div class="feat-card-footer">
-            <div class="feat-card-price"><?= htmlspecialchars($storeCurrency) ?> <?=$pPrice?></div>
+            <div class="feat-card-price">
+              <?= htmlspecialchars($storeCurrency) ?> <?=$pPrice?>
+              <?php if ($pSale): ?><span class="p-price-was"><?= htmlspecialchars($storeCurrency) ?> <?=$pWas?></span><?php endif; ?>
+            </div>
             <button class="feat-add-btn" onclick="event.stopPropagation();addToCartFromEl(this.closest('.feat-card'))" aria-label="Add to cart">
               <i class="bi bi-plus-lg"></i>
             </button>
@@ -1561,6 +1665,54 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
       </div>
       <?php endforeach; ?>
     </div>
+  </div>
+</div>
+<?php endif; ?>
+
+<!-- ═══════════════ COMPARISON TABLE ═══════════════ -->
+<?php if ($sectionEnabled('comparison')):
+  $compareRows = [
+      ['label' => '100% genuine products',        'store' => true, 'others' => false],
+      ['label' => 'Cash on delivery',             'store' => true, 'others' => false],
+      ['label' => $storeFreeMin > 0
+                    ? 'Free delivery over '.htmlspecialchars($storeCurrency).' '.number_format($storeFreeMin, 0)
+                    : 'Nationwide delivery',      'store' => true, 'others' => true],
+      ['label' => 'Live stock, no fake listings', 'store' => true, 'others' => false],
+      ['label' => 'Direct WhatsApp support',      'store' => true, 'others' => false],
+      ['label' => 'Easy returns & replacement',   'store' => true, 'others' => false],
+  ];
+  $compareCheck = '<svg class="s-compare-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $compareCross = '<svg class="s-compare-cross" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-width="2.4" stroke-linecap="round"/></svg>';
+?>
+<div class="s-section" data-guide-label="Comparison">
+  <div class="s-section-head">
+    <div class="s-section-title-wrap">
+      <div class="s-section-eyebrow">Why Us</div>
+      <div class="s-section-title">How We Compare</div>
+    </div>
+  </div>
+  <div class="s-compare-card">
+    <table class="s-compare-table">
+      <thead>
+        <tr>
+          <th class="s-compare-feature">What you get</th>
+          <th class="is-store"><?= htmlspecialchars($storeName) ?></th>
+          <th>Other Sellers</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($compareRows as $row): ?>
+        <tr>
+          <td class="s-compare-feature"><?= $row['label'] ?></td>
+          <td class="is-store"><?= $row['store'] ? $compareCheck : $compareCross ?></td>
+          <td><?= $row['others'] ? $compareCheck : $compareCross ?></td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+    <?php if ($storeWa): ?>
+    <div class="s-compare-note">Questions before ordering? Message us on WhatsApp — we reply the same day.</div>
+    <?php endif; ?>
   </div>
 </div>
 <?php endif; ?>
@@ -1606,7 +1758,12 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
         $pId   = (int)$p['id'];
         $pName = htmlspecialchars($p['name']);
         $pImg  = !empty($p['image']) ? BASE_URL . '/assets/uploads/'.htmlspecialchars($p['image']) : null;
-        $pPrice= number_format((float)$p['retail_price'], 0);
+        $pRetail = (float)$p['retail_price'];
+        $pSale   = effectiveSalePrice($pRetail, (float)($p['sale_price'] ?? 0));
+        $pFinal  = $pSale ?: $pRetail;
+        $pOff    = $pSale ? (int)round((1 - $pSale / $pRetail) * 100) : 0;
+        $pPrice= number_format($pFinal, 0);
+        $pWas  = number_format($pRetail, 0);
         $pCat  = htmlspecialchars($p['cat_name'] ?? '');
         $pCatId= (int)($p['cat_id'] ?? 0);
         $pDesc = htmlspecialchars(mb_strimwidth($p['description']??'',0,80,'…'));
@@ -1616,7 +1773,7 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
         id="pcard-<?=$pId?>"
         data-id="<?=$pId?>"
         data-name="<?= htmlspecialchars($p['name']) ?>"
-        data-price="<?=(float)$p['retail_price']?>"
+        data-price="<?=$pFinal?>"
         data-img="<?= $pImg ? htmlspecialchars($pImg) : '' ?>"
         data-cat="<?=$pCatId?>"
         data-cat-name="<?=$pCat?>"
@@ -1633,6 +1790,7 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
             <span class="p-card-img-ph">🛒</span>
           <?php endif; ?>
           <?php if ($pCat): ?><div class="p-card-badge"><?=$pCat?></div><?php endif; ?>
+          <?php if ($pOff > 0): ?><div class="p-card-discount"><?=$pOff?>% OFF</div><?php endif; ?>
           <button class="p-card-quick" onclick="event.stopPropagation();openPDPFromEl(this.closest('.p-card'))">
             <i class="bi bi-eye-fill"></i> Quick View
           </button>
@@ -1641,12 +1799,17 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
           <?php if ($pCat): ?><div class="p-card-cat"><?=$pCat?></div><?php endif; ?>
           <div class="p-card-name"><?=$pName?></div>
           <div class="p-card-footer">
-            <div class="p-price">
-              <sub><?= htmlspecialchars($storeCurrency) ?></sub>
-              <?=$pPrice?>
+            <div class="p-price-wrap">
+              <div class="p-price">
+                <sub><?= htmlspecialchars($storeCurrency) ?></sub>
+                <?=$pPrice?>
+              </div>
+              <?php if ($pSale): ?>
+              <div class="p-price-was"><?= htmlspecialchars($storeCurrency) ?> <?=$pWas?></div>
+              <?php endif; ?>
             </div>
             <button class="p-add" onclick="event.stopPropagation();addToCartFromEl(this.closest('.p-card'))" aria-label="Add to cart">
-              <i class="bi bi-plus-lg"></i>
+              <i class="bi bi-plus-lg"></i><span class="p-add-label">Add to Cart</span>
             </button>
             <div class="p-qty-ctrl">
               <button class="p-qty-btn" onclick="event.stopPropagation();chQty(<?=$pId?>,-1)" aria-label="Decrease quantity">−</button>

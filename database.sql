@@ -177,6 +177,7 @@ CREATE TABLE IF NOT EXISTS `products` (
   `sku`             VARCHAR(100)  DEFAULT NULL,
   `company_price`   DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   `retail_price`    DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `sale_price`      DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   `wholesale_price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   `stock_quantity`  INT(11)       NOT NULL DEFAULT 0,
   `min_stock_alert` INT(11)       NOT NULL DEFAULT 5,
