@@ -770,19 +770,34 @@ a { text-decoration: none; color: inherit; }
 }
 .feat-add-btn:hover { background: var(--acc2); transform: scale(1.1); }
 
-/* ═══════════════ COMPARISON TABLE ═══════════════ */
+/* ═══════════════ COMPARISON TABLE ═══════════════
+   #1a1d24 on dark themes, the theme surface on light ones. */
+<?php
+$cmpBg     = $isLight ? '#fff'                : '#1a1d24';
+$cmpLine   = $isLight ? 'rgba(15,23,42,.10)'  : 'rgba(255,255,255,.09)';
+$cmpBorder = $isLight ? 'rgba(15,23,42,.08)'  : 'rgba(255,255,255,.08)';
+$cmpTint   = $isLight ? 'rgba(15,23,42,.03)'  : 'rgba(255,255,255,.03)';
+$cmpTint2  = $isLight ? 'rgba(15,23,42,.02)'  : 'rgba(255,255,255,.02)';
+$cmpHead   = $isLight ? '#0f172a'             : '#fff';
+$cmpText   = $isLight ? '#1e293b'             : '#e6e9ef';
+$cmpMuted  = $isLight ? 'rgba(15,23,42,.55)'  : 'rgba(230,233,239,.62)';
+$cmpFaint  = $isLight ? 'rgba(15,23,42,.42)'  : 'rgba(230,233,239,.45)';
+$cmpCross  = $isLight ? 'rgba(15,23,42,.28)'  : 'rgba(255,255,255,.28)';
+$cmpCheck  = $isLight ? '#16a34a'             : '#22c55e';
+$cmpShadow = $isLight ? '0 10px 30px rgba(15,23,42,.08)' : '0 10px 30px rgba(0,0,0,.28)';
+?>
 .s-compare-card {
-  background: #1a1d24;
-  border: 1px solid rgba(255,255,255,.08);
+  background: <?= $cmpBg ?>;
+  border: 1px solid <?= $cmpBorder ?>;
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0,0,0,.28);
+  box-shadow: <?= $cmpShadow ?>;
 }
 .s-compare-table { width: 100%; border-collapse: collapse; }
 .s-compare-table th,
 .s-compare-table td {
   padding: .85rem 1.1rem;
-  border-bottom: 1px solid rgba(255,255,255,.09);
+  border-bottom: 1px solid <?= $cmpLine ?>;
   font-size: .82rem;
   text-align: center;
   vertical-align: middle;
@@ -790,27 +805,26 @@ a { text-decoration: none; color: inherit; }
 .s-compare-table tr:last-child th,
 .s-compare-table tr:last-child td { border-bottom: none; }
 .s-compare-table thead th {
-  background: rgba(255,255,255,.03);
-  color: #fff; font-weight: 800;
+  background: <?= $cmpTint ?>;
+  color: <?= $cmpHead ?>; font-weight: 800;
   font-size: .74rem; text-transform: uppercase; letter-spacing: .6px;
 }
-/* The card is always dark, so the accent is only safe on dark themes. */
-.s-compare-table thead th.is-store { color: <?= $isLight ? '#fff' : 'var(--acc2)' ?>; }
+.s-compare-table thead th.is-store { color: <?= $isLight ? 'var(--acc)' : 'var(--acc2)' ?>; }
 .s-compare-feature {
-  text-align: left; font-weight: 700; color: #e6e9ef;
-  border-right: 1px solid rgba(255,255,255,.09);
+  text-align: left; font-weight: 700; color: <?= $cmpText ?>;
+  border-right: 1px solid <?= $cmpLine ?>;
   min-width: 180px;
 }
-.s-compare-table td { color: rgba(230,233,239,.62); }
-.s-compare-table td.is-store { border-left: 1px solid rgba(255,255,255,.09); }
+.s-compare-table td { color: <?= $cmpMuted ?>; }
+.s-compare-table td.is-store { border-left: 1px solid <?= $cmpLine ?>; }
 .s-compare-check { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
-.s-compare-check path { stroke: #22c55e; }
+.s-compare-check path { stroke: <?= $cmpCheck ?>; }
 .s-compare-cross { width: 18px; height: 18px; display: inline-block; vertical-align: middle; }
-.s-compare-cross path { stroke: rgba(255,255,255,.28); }
+.s-compare-cross path { stroke: <?= $cmpCross ?>; }
 .s-compare-note {
-  padding: .75rem 1.1rem; font-size: .7rem; color: rgba(230,233,239,.45);
-  background: rgba(255,255,255,.02);
-  border-top: 1px solid rgba(255,255,255,.09);
+  padding: .75rem 1.1rem; font-size: .7rem; color: <?= $cmpFaint ?>;
+  background: <?= $cmpTint2 ?>;
+  border-top: 1px solid <?= $cmpLine ?>;
   text-align: left;
 }
 
