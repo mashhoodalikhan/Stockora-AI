@@ -794,7 +794,8 @@ a { text-decoration: none; color: inherit; }
   color: #fff; font-weight: 800;
   font-size: .74rem; text-transform: uppercase; letter-spacing: .6px;
 }
-.s-compare-table thead th.is-store { color: var(--acc2); }
+/* The card is always dark, so the accent is only safe on dark themes. */
+.s-compare-table thead th.is-store { color: <?= $isLight ? '#fff' : 'var(--acc2)' ?>; }
 .s-compare-feature {
   text-align: left; font-weight: 700; color: #e6e9ef;
   border-right: 1px solid rgba(255,255,255,.09);
