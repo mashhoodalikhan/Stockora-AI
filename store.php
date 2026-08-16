@@ -171,17 +171,26 @@ $waNumRaw         = preg_replace('/[^0-9]/', '', $storeWa ?: $storePhone);
 /* Section visibility is stored by Store Customizer. Stores created before
    this setting existed retain their current visible sections by default. */
 $sectionStates = [];
+$sectionOrder   = [];
 $sectionsConfig = json_decode($settings['sections_config'] ?? '[]', true);
 if (is_array($sectionsConfig)) {
     foreach ($sectionsConfig as $sectionConfig) {
         if (!empty($sectionConfig['id'])) {
             $sectionStates[$sectionConfig['id']] = !empty($sectionConfig['enabled']);
+            $sectionOrder[] = $sectionConfig['id'];
         }
     }
 }
 $sectionEnabled = static function (string $id) use ($sectionStates): bool {
     return !array_key_exists($id, $sectionStates) || $sectionStates[$id];
 };
+
+/* Testimonial cards authored in the customizer's sections panel. */
+$storeTestimonials = json_decode($settings['store_testimonials'] ?? '[]', true);
+if (!is_array($storeTestimonials)) $storeTestimonials = [];
+$storeTestimonials = array_values(array_filter($storeTestimonials, static function ($t): bool {
+    return is_array($t) && trim((string)($t['comment'] ?? '')) !== '';
+}));
 
 /* ═══════════════════════════════════════════
    THEME PALETTE SYSTEM — 6 themes
@@ -827,6 +836,33 @@ $cmpShadow = $isLight ? '0 10px 30px rgba(15,23,42,.08)' : '0 10px 30px rgba(0,0
   border-top: 1px solid <?= $cmpLine ?>;
   text-align: left;
 }
+
+/* ═══════════════ TESTIMONIALS ═══════════════ */
+.tm-grid {
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.tm-card {
+  background: <?= $isLight ? '#fff' : 'var(--card)' ?>;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.15rem;
+  display: flex; flex-direction: column; gap: .7rem;
+}
+.tm-stars { color: #fbbf24; font-size: .82rem; letter-spacing: .1rem; }
+.tm-comment {
+  margin: 0; font-size: .84rem; line-height: 1.6;
+  color: <?= $isLight ? '#1e293b' : 'var(--txt)' ?>;
+}
+.tm-author { display: flex; align-items: center; gap: .6rem; margin-top: auto; }
+.tm-avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  background: color-mix(in srgb, var(--acc) 20%, transparent);
+  color: var(--acc2); font-weight: 900; font-size: .85rem; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center;
+}
+.tm-name { font-size: .78rem; font-weight: 800; color: <?= $isLight ? '#0f172a' : '#fff' ?>; }
+.tm-role { font-size: .66rem; color: var(--txt2); }
 
 /* ═══════════════ PRODUCT GRID ═══════════════ */
 .s-shop-bar {
@@ -1588,6 +1624,12 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
   </div>
 </div>
 
+<?php
+/* Mid-page sections are buffered so the customizer's saved order decides
+   the order they are printed in. */
+$sectionBlocks = [];
+ob_start();
+?>
 <!-- ═══════════════ CATEGORIES SHOWCASE ═══════════════ -->
 <?php if ($sectionEnabled('categories') && $storeShowCats && count($catList) > 0): ?>
 <div class="s-section" data-guide-label="Categories">
@@ -1621,6 +1663,7 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
 </div>
 <?php endif; ?>
 
+<?php $sectionBlocks['categories'] = ob_get_clean(); ob_start(); ?>
 <!-- ═══════════════ FEATURED PRODUCTS ═══════════════ -->
 <?php if ($sectionEnabled('featured') && $storeShowFeatured && count($featuredProducts) > 0): ?>
 <div class="s-section" data-guide-label="Featured">
@@ -1684,6 +1727,7 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
 </div>
 <?php endif; ?>
 
+<?php $sectionBlocks['featured'] = ob_get_clean(); ob_start(); ?>
 <!-- ═══════════════ COMPARISON TABLE ═══════════════ -->
 <?php if ($sectionEnabled('comparison')):
   $compareRows = [
@@ -1731,6 +1775,55 @@ if ($sectionEnabled('announcement') && $storeAnnOn && $storeAnn): ?>
   </div>
 </div>
 <?php endif; ?>
+
+<?php $sectionBlocks['comparison'] = ob_get_clean(); ob_start(); ?>
+<!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+<?php if ($sectionEnabled('testimonials') && count($storeTestimonials) > 0): ?>
+<div class="s-section" data-guide-label="Testimonials">
+  <div class="s-section-head">
+    <div class="s-section-title-wrap">
+      <div class="s-section-eyebrow">Reviews</div>
+      <div class="s-section-title">What Customers Say</div>
+    </div>
+  </div>
+  <div class="tm-grid">
+    <?php foreach ($storeTestimonials as $t):
+      $tRating = max(1, min(5, (int)($t['rating'] ?? 5)));
+    ?>
+    <div class="tm-card">
+      <div class="tm-stars">
+        <?php for ($i = 1; $i <= 5; $i++): ?>
+          <i class="bi <?= $i <= $tRating ? 'bi-star-fill' : 'bi-star' ?>"></i>
+        <?php endfor; ?>
+      </div>
+      <p class="tm-comment"><?= nl2br(htmlspecialchars((string)$t['comment'])) ?></p>
+      <div class="tm-author">
+        <div class="tm-avatar"><?= htmlspecialchars(mb_substr(trim((string)($t['name'] ?? '')) ?: '?', 0, 1)) ?></div>
+        <div>
+          <div class="tm-name"><?= htmlspecialchars((string)($t['name'] ?? 'Customer')) ?></div>
+          <?php if (!empty($t['role'])): ?>
+          <div class="tm-role"><?= htmlspecialchars((string)$t['role']) ?></div>
+          <?php endif; ?>
+        </div>
+      </div>
+    </div>
+    <?php endforeach; ?>
+  </div>
+</div>
+<?php endif; ?>
+<?php
+$sectionBlocks['testimonials'] = ob_get_clean();
+$printed = [];
+foreach ($sectionOrder as $sectionId) {
+    if (isset($sectionBlocks[$sectionId]) && !isset($printed[$sectionId])) {
+        echo $sectionBlocks[$sectionId];
+        $printed[$sectionId] = true;
+    }
+}
+foreach ($sectionBlocks as $sectionId => $html) {
+    if (!isset($printed[$sectionId])) echo $html;
+}
+?>
 
 <!-- ═══════════════ SHOP SECTION — SEARCH + FILTER + GRID ═══════════════ -->
 <div id="s-shop">
